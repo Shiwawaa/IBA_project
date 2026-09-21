@@ -1,4 +1,4 @@
-# NiceTrip — Django project
+# IBA — Django project
 
 Structure:
 
