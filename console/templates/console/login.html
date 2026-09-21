@@ -1,0 +1,47 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Connexion — NiceTrip Console</title>
+  <link rel="icon" href="{% static 'website/img/nicetrip-logo.png' %}" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'website/css/home.css' %}" />
+  <style>
+    .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px;
+                  background: var(--navy-gradient); }
+    .login-card { width: 100%; max-width: 420px; background: #fff; border-radius: var(--radius-lg);
+                  box-shadow: var(--shadow-strong); padding: 36px 32px; }
+    .login-card h1 { font: 700 26px/1.2 var(--font-head); color: var(--navy); margin: 0 0 6px; }
+    .login-card p.sub { margin: 0 0 24px; color: var(--text-subtle); font-size: 14px; }
+    .login-card label { display: block; font: 600 13px var(--font-body); color: var(--text-body); margin: 14px 0 6px; }
+    .login-card input { width: 100%; padding: 13px 14px; border: 1.5px solid var(--divider);
+                        border-radius: var(--radius-sm); font: 500 15px var(--font-body); }
+    .login-card input:focus { outline: none; border-color: var(--navy-bright); }
+    .login-card button { width: 100%; margin-top: 22px; padding: 14px; border: 0; cursor: pointer;
+                         border-radius: var(--radius-sm); background: var(--gold-gradient);
+                         color: var(--ink); font: 700 15px var(--font-head); }
+    .login-err { background: #fdecea; color: #b03a2e; padding: 10px 12px; border-radius: 10px;
+                 font-size: 13px; margin-bottom: 8px; }
+    .login-back { display: block; text-align: center; margin-top: 18px; font-size: 13px; color: var(--text-subtle); }
+  </style>
+</head>
+<body>
+  <div class="login-wrap">
+    <form class="login-card" method="post">
+      {% csrf_token %}
+      <h1>Connexion</h1>
+      <p class="sub">Accédez à la console NiceTrip.</p>
+      {% if form.errors %}<div class="login-err">Identifiant ou mot de passe incorrect.</div>{% endif %}
+      <label for="id_username">Nom d'utilisateur</label>
+      {{ form.username }}
+      <label for="id_password">Mot de passe</label>
+      {{ form.password }}
+      <input type="hidden" name="next" value="{{ next }}" />
+      <button type="submit">Se connecter</button>
+      <a class="login-back" href="{% url 'website:home' %}">← Retour au site</a>
+    </form>
+  </div>
+</body>
+</html>

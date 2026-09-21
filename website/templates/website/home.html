@@ -1,0 +1,523 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>IBA — Le net plus ultra pour votre satisfaction</title>
+  <meta name="description" content="Vols, hôtels, circuits, croisières, location, transferts, assurance et visa — réservez tout votre voyage en Afrique en une seule application. Payez en Mobile Money ou en miles." />
+
+  <meta property="og:title" content="IBA — Voyagez léger, réservez malin" />
+  <meta property="og:description" content="La marketplace de voyage qui connecte l'Afrique au monde." />
+  <meta property="og:image" content="{% static 'website/img/IBA-logo.jpg' %}" />
+  <meta property="og:type" content="website" />
+
+  <link rel="icon" href="{% static 'website/img/IBA-logo.jpeg' %}" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="{% static 'website/css/home.css' %}" />
+  <link rel="stylesheet" href="{% static 'website/css/search.css' %}" />
+</head>
+<body>
+
+  <!-- ============================================================ nav -->
+  <nav class="nav">
+    <div class="container nav-inner">
+      <a href="#top">
+        <img class="nav-logo" src="{% static 'website/img/IBA-logo.jpg' %}" alt="IBA" />
+      </a>
+      <ul class="nav-links">
+        <li><a href="{% url 'website:home' %}">Accueil</a></li>
+        <li><a href="{% url 'website:services' %}">Services</a></li>
+        <li><a href="{% url 'website:team' %}">Équipe</a></li>
+        <li><a href="{% url 'website:contact' %}">Contact</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a class="nav-login" href="{% url 'console:login' %}">
+          <span class="material-symbols-rounded" style="font-size:18px">login</span>
+          Connexion
+        </a>
+        <a class="nav-cta" href="#app">
+          <span class="material-symbols-rounded" style="font-size:18px">download</span>
+          Télécharger l'app
+        </a>
+      </div>
+      <button class="nav-burger" type="button" aria-label="Menu">menu</button>
+    </div>
+    <div class="nav-mobile-menu">
+      <div class="container" style="display:flex; flex-direction:column; gap:4px; padding:12px 24px 20px;">
+        <a href="{% url 'website:home' %}">Accueil</a>
+        <a href="{% url 'website:services' %}">Services</a>
+        <a href="{% url 'website:team' %}">Équipe</a>
+        <a href="{% url 'website:contact' %}">Contact</a>
+        <a href="{% url 'console:login' %}">Connexion</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- =========================================================== hero -->
+  <header class="hero" id="top">
+    <div class="hero-stripes"></div>
+    <div class="hero-glow"></div>
+
+    <video class="hero-video" autoplay muted loop playsinline poster="{% static 'website/img/pexels-lahbabi-20640947.jpg' %}">
+      <source src="{% static 'website/video/hero-flight.mp4' %}" type="video/mp4" />
+    </video>
+    <div class="hero-scrim"></div>
+
+    <div class="container hero-inner">
+      <span class="hero-badge reveal">
+        <span class="material-symbols-rounded" style="font-size:16px">verified</span>
+        Agences partenaires certifiées de nicetrip.
+      </span>
+
+      <h1 class="reveal">Le monde vous attend,<br /><span class="accent">réservez en toute simplicité</span></h1>
+
+      <p class="lead reveal">
+        Vols, hôtels, circuits, croisières, location, transferts, assurance et visa
+        tout votre voyage en une seule application.
+      </p>
+
+      <div class="hero-stage reveal">
+        <svg viewBox="0 0 300 220" class="hero-arc">
+          <ellipse cx="150" cy="118" rx="116" ry="46" fill="none" stroke="url(#heroArcGrad)"
+                    stroke-width="7" stroke-linecap="round" transform="rotate(-14 150 118)" />
+          <defs>
+            <linearGradient id="heroArcGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#F8970C" />
+              <stop offset="1" stop-color="#FFD166" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <span class="hero-plane material-symbols-rounded">flight</span>
+      </div>
+
+      <section class="bk reveal" id="reservation" aria-label="Réservation de vols"
+               data-airports-url="{% url 'booking:airports_api' %}"
+               data-dates-url="{% url 'booking:dates_api' %}">
+        <div class="bk-tabs" role="tablist" aria-label="Type de recherche">
+          <button type="button" role="tab" class="bk-tab is-active" id="bk-tab-flights" aria-controls="bk-panel-flights" aria-selected="true">Vols</button>
+          <button type="button" role="tab" class="bk-tab" id="bk-tab-manage" aria-controls="bk-panel-manage" aria-selected="false" tabindex="-1">Gérer ma réservation</button>
+        </div>
+
+        <div class="bk-card">
+          <!-- ============================== Vols ============================== -->
+          <form class="bk-panel" id="bk-panel-flights" role="tabpanel" aria-labelledby="bk-tab-flights"
+                action="{% url 'booking:results' %}" method="get" novalidate>
+            <div class="bk-options">
+              <label class="bk-radio"><input type="radio" name="trip" value="oneway" /><span class="bk-radio-dot"></span>Aller simple</label>
+              <label class="bk-radio"><input type="radio" name="trip" value="round" checked /><span class="bk-radio-dot"></span>Aller-retour</label>
+              <label class="bk-currency"><span class="bk-sr">Devise</span>
+                <select name="currency"><option value="XAF">XAF</option><option value="EUR">EUR</option></select>
+                <span class="material-symbols-rounded" aria-hidden="true">arrow_drop_down</span>
+              </label>
+            </div>
+
+            <div class="bk-grid">
+              <div class="bk-group">
+                <h3>Itinéraire</h3>
+                <div class="bk-row">
+                  <div class="bk-field" data-field="origin">
+                    <label for="bk-origin">Départ*</label>
+                    <div class="bk-input">
+                      <span class="material-symbols-rounded bk-plane" aria-hidden="true">flight</span>
+                      <input id="bk-origin" class="bk-text" type="text" placeholder="Départ" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="bk-origin-list" aria-autocomplete="list" />
+                      <input type="hidden" name="origin" />
+                    </div>
+                    <ul class="bk-list" id="bk-origin-list" role="listbox" hidden></ul>
+                    <p class="bk-error" role="alert" hidden></p>
+                  </div>
+                  <div class="bk-field" data-field="destination">
+                    <label for="bk-destination">Arrivée*</label>
+                    <div class="bk-input">
+                      <span class="material-symbols-rounded" aria-hidden="true">location_on</span>
+                      <input id="bk-destination" class="bk-text" type="text" placeholder="Arrivée" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="bk-destination-list" aria-autocomplete="list" />
+                      <input type="hidden" name="destination" />
+                    </div>
+                    <ul class="bk-list" id="bk-destination-list" role="listbox" hidden></ul>
+                    <p class="bk-error" role="alert" hidden></p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bk-group">
+                <h3>Dates</h3>
+                <div class="bk-row">
+                  <div class="bk-field" data-field="depart">
+                    <label for="bk-depart">Date de départ*</label>
+                    <div class="bk-input">
+                      <span class="material-symbols-rounded" aria-hidden="true">calendar_month</span>
+                      <input id="bk-depart" type="date" name="depart" disabled />
+                    </div>
+                    <p class="bk-error" role="alert" hidden></p>
+                  </div>
+                  <div class="bk-field" data-field="return">
+                    <label for="bk-return">Date de retour*</label>
+                    <div class="bk-input">
+                      <span class="material-symbols-rounded" aria-hidden="true">calendar_month</span>
+                      <input id="bk-return" type="date" name="return" disabled />
+                    </div>
+                    <p class="bk-error" role="alert" hidden></p>
+                  </div>
+                </div>
+                <p class="bk-hint" id="bk-hint" hidden><span class="material-symbols-rounded" aria-hidden="true">info</span><span></span></p>
+              </div>
+
+              <div class="bk-group">
+                <h3>Passagers</h3>
+                <div class="bk-row bk-row--pax">
+                  <div class="bk-field">
+                    <label class="bk-sr" for="bk-adults">Nombre de passagers</label>
+                    <div class="bk-input bk-input--pax">
+                      <span class="material-symbols-rounded" aria-hidden="true">person</span>
+                      <select id="bk-adults" name="adults">
+                        <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+                        <option>6</option><option>7</option><option>8</option><option>9</option>
+                      </select>
+                    </div>
+                  </div>
+                  <button type="submit" class="bk-submit is-disabled" aria-disabled="true">Chercher</button>
+                </div>
+              </div>
+            </div>
+          </form>
+
+          <!-- ======================= Gérer ma réservation ======================= -->
+          <form class="bk-panel" id="bk-panel-manage" role="tabpanel" aria-labelledby="bk-tab-manage"
+                action="{% url 'booking:manage_lookup' %}" method="post" novalidate hidden>
+            {% csrf_token %}
+            <div class="bk-manage-grid">
+              <div class="bk-field" data-field="pnr">
+                <label for="bk-pnr">Numéro de réservation</label>
+                <div class="bk-input">
+                  <span class="material-symbols-rounded bk-plane" aria-hidden="true">flight</span>
+                  <input id="bk-pnr" name="pnr" type="text" placeholder="ex.: WUKGNM" autocomplete="off" autocapitalize="characters" maxlength="50" />
+                </div>
+                <p class="bk-hint"><span class="material-symbols-rounded" aria-hidden="true">info</span><span>Code alphanumérique de 5 à 50 caractères</span></p>
+                <p class="bk-error" role="alert" hidden></p>
+              </div>
+              <div class="bk-field" data-field="last_name">
+                <label for="bk-lastname">Nom de famille</label>
+                <div class="bk-input">
+                  <span class="material-symbols-rounded" aria-hidden="true">person</span>
+                  <input id="bk-lastname" name="last_name" type="text" placeholder="ej.: Pierre Martin" autocomplete="family-name" maxlength="80" />
+                </div>
+                <p class="bk-hint"><span class="material-symbols-rounded" aria-hidden="true">info</span><span>Nom tel qu'il apparaît sur la réservation (ou code groupe si vous faites partie d'un groupe)</span></p>
+                <p class="bk-error" role="alert" hidden></p>
+              </div>
+              <div class="bk-field bk-field--action">
+                <span class="bk-label-spacer" aria-hidden="true">&nbsp;</span>
+                <button type="submit" class="bk-submit is-disabled" aria-disabled="true">Continuer</button>
+              </div>
+            </div>
+            <p class="bk-error bk-error--form" id="bk-manage-error" role="alert" hidden></p>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <div class="scroll-cue">
+      <span>Découvrir</span>
+      <span class="material-symbols-rounded">expand_more</span>
+    </div>
+  </header>
+
+  <!-- ========================================================== stats -->
+  <section class="stats container">
+    <div class="stats-bar reveal">
+      <div class="stat">
+        <div class="stat-num"><span data-count-to="50000">0</span><span class="unit">+</span></div>
+        <div class="stat-label">Voyageurs satisfaits</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num"><span data-count-to="18">0</span></div>
+        <div class="stat-label">Pays desservis</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num"><span data-count-to="120">0</span><span class="unit">+</span></div>
+        <div class="stat-label">Agences partenaires</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num"><span data-count-to="4.8" data-count-decimals="1">0</span><span class="unit">★</span></div>
+        <div class="stat-label">Note moyenne voyageurs</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------- services -->
+  <section class="services container" id="services">
+    <div class="section-head reveal">
+      <div class="eyebrow">Nos services</div>
+      <h2 class="section-title" style="margin-top:10px">Tout votre voyage, une seule application</h2>
+      <div class="kente-stripe" style="width:88px; margin:18px auto 0"></div>
+    </div>
+    <div class="services-grid reveal-stagger">
+      <article class="service-card">
+        <div class="service-icon" style="background:#E8F1FF; color:#002458"><span class="material-symbols-rounded">flight</span></div>
+        <h3>Vols</h3>
+        <p>Comparez et réservez au meilleur tarif sur les compagnies desservant l'Afrique.</p>
+      </article>
+      <article class="service-card">
+        <div class="service-icon" style="background:#FFF3DF; color:#B26A00"><span class="material-symbols-rounded">hotel</span></div>
+        <h3>Hôtels</h3>
+        <p>Des adresses sélectionnées, du budget au premium, partout sur le continent.</p>
+      </article>
+      <article class="service-card">
+        <div class="service-icon" style="background:#E9F6EE; color:#2E8B57"><span class="material-symbols-rounded">landscape</span></div>
+        <h3>Circuits</h3>
+        <p>Des itinéraires clé en main avec guide bilingue et transferts inclus.</p>
+      </article>
+      <article class="service-card">
+        <div class="service-icon" style="background:#E8F1FF; color:#002458"><span class="material-symbols-rounded">directions_boat</span></div>
+        <h3>Croisières</h3>
+        <p>Explorez les côtes africaines autrement, en toute sérénité.</p>
+      </article>
+      <article class="service-card">
+        <div class="service-icon" style="background:#FFF3DF; color:#B26A00"><span class="material-symbols-rounded">directions_car</span></div>
+        <h3>Location</h3>
+        <p>Une voiture disponible dès votre arrivée, avec ou sans chauffeur.</p>
+      </article>
+      <article class="service-card">
+        <div class="service-icon" style="background:#F0EEFB; color:#4A3E9E"><span class="material-symbols-rounded">airport_shuttle</span></div>
+        <h3>Transferts</h3>
+        <p>Un chauffeur vous attend à l'aéroport, où que vous atterrissiez.</p>
+      </article>
+      <article class="service-card">
+        <div class="service-icon" style="background:#E9F6EE; color:#2E8B57"><span class="material-symbols-rounded">verified_user</span></div>
+        <h3>Assurance</h3>
+        <p>Voyagez couvert, sans mauvaise surprise, où que vous soyez.</p>
+      </article>
+      <article class="service-card">
+        <div class="service-icon" style="background:#FDECEA; color:#B03A2E"><span class="material-symbols-rounded">description</span></div>
+        <h3>Visa &amp; pèlerinage</h3>
+        <p>Un accompagnement pas à pas pour vos démarches, y compris Hajj &amp; Omra.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- --------------------------------------------------- destinations -->
+  <section class="destinations" id="destinations">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="eyebrow">Destinations populaires</div>
+        <h2 class="section-title" style="margin-top:10px">IBA vous emmène ou cette saison</h2>
+      </div>
+      <div class="destinations-grid reveal-stagger">
+        <article class="dest-card">
+          <img src="{% static 'website/img/pattaya-chonburi-thailand-28-may-2019-beautiful-landscape-cityscape-pattaya-city-is-popular-destination-thailand-with-white-cloud-blue-sky.jpg' %}" alt="Vue aérienne d'Abidjan" loading="lazy" />
+          <div class="dest-scrim"></div>
+          <div class="dest-body">
+            <span class="dest-tag">Direct · 2h50</span>
+            <h3>Douala → Abidjan</h3>
+          </div>
+        </article>
+        <article class="dest-card">
+          <img src="{% static 'website/img/view-barcelona-spain.jpg' %}" alt="Architecture européenne" loading="lazy" />
+          <div class="dest-scrim"></div>
+          <div class="dest-body">
+            <span class="dest-tag">Meilleur prix</span>
+            <h3>Yaoundé → Paris</h3>
+          </div>
+        </article>
+        <article class="dest-card">
+          <img src="{% static 'website/img/tropical-beach-with-palm-sri-lanka.jpg' %}" alt="Plage de Kribi" loading="lazy" />
+          <div class="dest-scrim"></div>
+          <div class="dest-body">
+            <span class="dest-tag">Week-end</span>
+            <h3>Circuit Kribi &amp; Lobé</h3>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ----------------------------------------------------- guarantees -->
+  <section class="guarantees container" id="garanties">
+    <div class="guarantees-grid">
+      <div class="reveal">
+        <div class="eyebrow">Pourquoi IBA</div>
+        <h2 class="section-title" style="margin:10px 0 28px">Voyagez l'esprit tranquille</h2>
+        <div class="guarantee-list">
+          <div class="guarantee-item">
+            <div class="guarantee-icon"><span class="material-symbols-rounded">confirmation_number</span></div>
+            <div>
+              <h3>Billet émis et garanti</h3>
+              <p>IBA vous garantit chaque réservation.</p>
+            </div>
+          </div>
+          <div class="guarantee-item">
+            <div class="guarantee-icon"><span class="material-symbols-rounded">event_repeat</span></div>
+            <div>
+              <h3>Annulation gratuite 24h</h3>
+              <p>Changez d'avis sans frais dans les 24 heures suivant l'achat.</p>
+            </div>
+          </div>
+          <div class="guarantee-item">
+            <div class="guarantee-icon"><span class="material-symbols-rounded">lock</span></div>
+            <div>
+              <h3>Paiement sécurisé</h3>
+              <p>Mobile Money MTN &amp; Orange, chiffré de bout en bout.</p>
+            </div>
+          </div>
+          <div class="guarantee-item">
+            <div class="guarantee-icon"><span class="material-symbols-rounded">support_agent</span></div>
+            <div>
+              <h3>Assistance 7j/7</h3>
+              <p>Une équipe bilingue joignable à chaque étape du voyage.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="guarantees-visual reveal">
+        <img src="{% static 'website/img/blue-villa-beautiful-sea-hotel.jpg' %}" alt="Villa en bord de mer" loading="lazy" />
+        <div class="guarantees-visual-scrim"></div>
+        <div class="hero-stripes"></div>
+        <div class="guarantees-visual-content">
+          <span class="material-symbols-rounded">shield</span>
+          <h3 style="color:#fff; font-size:22px">Garantie IBA</h3>
+          <p style="color:var(--text-on-navy-soft); font:500 14px/1.7 var(--font-body); max-width:280px">
+            Sur chaque réservation, quel que soit le produit ou l'agence partenaire.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------ pay -->
+  <section class="pay">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="eyebrow">Paiement</div>
+        <h2 class="section-title" style="margin-top:10px">Payez comme vous voulez</h2>
+      </div>
+      <div class="pay-grid reveal-stagger">
+        <div class="pay-card">
+          <div class="pay-icon" style="background:#FFF3DF; color:#B26A00"><span class="material-symbols-rounded">smartphone</span></div>
+          <div>
+            <h3>Mobile Money</h3>
+            <p>MTN MoMo &amp; Orange Money, en quelques secondes depuis votre téléphone.</p>
+          </div>
+        </div>
+        <div class="pay-card">
+          <div class="pay-icon" style="background:#E8F1FF; color:#002458"><span class="material-symbols-rounded">loyalty</span></div>
+          <div>
+            <h3>Miles de fidélité</h3>
+            <p>sMiles (Air Côte d'Ivoire), Star Miles (Camair-Co) — ou un mix des deux.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------- app promo -->
+  <section class="app-promo container" id="app">
+    <div class="app-promo-inner">
+      <div class="app-promo-copy reveal">
+        <div class="eyebrow on-navy">Application mobile</div>
+        <h2>Toute la puissance de NiceTrip dans votre poche</h2>
+        <p>Recherchez, réservez et suivez vos voyages où que vous soyez. Disponible bientôt sur iOS et Android.</p>
+        <div class="store-badges">
+          <span class="store-badge">
+            <span class="material-symbols-rounded">smartphone</span>
+            <span><small>Bientôt sur</small><strong>App Store</strong></span>
+          </span>
+          <span class="store-badge">
+            <span class="material-symbols-rounded">shop</span>
+            <span><small>Bientôt sur</small><strong>Google Play</strong></span>
+          </span>
+        </div>
+      </div>
+      <div class="phone-mock reveal">
+        <img src="{% static 'website/img/app-preview.png' %}" alt="Aperçu de l'application NiceTrip" />
+      </div>
+    </div>
+  </section>
+
+  <!-- -------------------------------------------------------- avis --- -->
+  <section class="testimonials container" id="avis">
+    <div class="section-head reveal">
+      <div class="eyebrow">Ils voyagent avec NiceTrip</div>
+      <h2 class="section-title" style="margin-top:10px">La confiance de milliers de voyageurs</h2>
+    </div>
+    <div class="testi-grid reveal-stagger">
+      <article class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="quote">« Réservation en 3 minutes depuis mon téléphone, paiement en Orange Money, e-billet immédiat. Exactement ce qu'il me fallait. »</p>
+        <div class="testi-person">
+          <div class="testi-avatar">AN</div>
+          <div><strong>Aïcha N.</strong><span>Douala</span></div>
+        </div>
+      </article>
+      <article class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="quote">« Le circuit Kribi organisé par l'agence partenaire était impeccable, transferts inclus et guide très pro. »</p>
+        <div class="testi-person">
+          <div class="testi-avatar">JB</div>
+          <div><strong>Jean-Baptiste K.</strong><span>Yaoundé</span></div>
+        </div>
+      </article>
+      <article class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="quote">« J'ai pu payer mon vol Paris avec mes sMiles cumulés. Simple, rapide, et l'assistance a répondu en quelques minutes. »</p>
+        <div class="testi-person">
+          <div class="testi-avatar">SM</div>
+          <div><strong>Sarah M.</strong><span>Abidjan</span></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ----------------------------------------------------------- footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <img class="footer-logo" src="{% static 'website/img/IBA-logo.jpg' %}" alt="IBA" />
+          <p class="tag">La marketplace de voyage qui connecte l'Afrique au monde — vols, hôtels, circuits et plus, payables en Mobile Money ou en miles.</p>
+        </div>
+        <div>
+          <h4>Pages</h4>
+          <ul>
+        <a href="{% url 'website:home' %}">Accueil</a>
+        <a href="{% url 'website:services' %}">Services</a>
+        <a href="{% url 'website:team' %}">Équipe</a>
+        <a href="{% url 'website:contact' %}">Contact</a>
+          </ul>
+        </div>
+        <div>
+          <h4>IBA</h4>
+          <ul>
+            <li><a href="#garanties">Garanties</a></li>
+            <li><a href="#avis">Avis voyageurs</a></li>
+            <li><a href="#app">Application</a></li>
+            <li><a href="{% url 'website:contact' %}">Nous contacter</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Légal</h4>
+          <ul>
+            <li><a href="#">Conditions d'utilisation</a></li>
+            <li><a href="#">Contrat d'utilisation</a></li>
+            <li><a href="#">Politique de confidentialité</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© {% now "Y" %} IBA — un produit AfriStack. Tous droits réservés.</span>
+        <div class="footer-socials">
+          <a href="https://www.tiktok.com/@internationalebusinessav?is_from_webapp=1&amp;sender_device=pc" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a>
+          <a href="https://web.facebook.com/agenceIBA" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></a>
+          <a href="https://www.linkedin.com/company/international-business-aviation/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+          <a href="https://l.instagram.com/?u=https%3A%2F%2Fiba-cm.com%2F%3Futm_source%3Dig%26utm_medium%3Dsocial%26utm_content%3Dlink_in_bio%26fbclid%3DPAcGRvZgJleHRuA2FlbQIxMQBzcnRjBmFwcF9pZA85MzY2MTk3NDMzOTI0NTkAAaci1HGyVEv3PJd81Xovn4TCwRYFOdZMiHumAefezex3pwWFd44brdI4I986Wg_aem_vE6TYK1FKcS7D9xZn6mJHw&amp;e=AUBip3LS74LGs2eFrKuyGo--9pVbRDBTFhcaUQ4fVN3Hk508k3PrlHopccTovjvrkqnOLnwoeiz0qpnbGcsbRUKNOV5Cnk8K8VVCvwrtPgjlON3EPwGNusfMcH9wKeVuk2aeMpE" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{% static 'website/js/home.js' %}"></script>
+  <script src="{% static 'website/js/search.js' %}"></script>
+</body>
+</html>

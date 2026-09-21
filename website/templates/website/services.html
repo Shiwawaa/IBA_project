@@ -1,0 +1,52 @@
+{% extends "website/base_page.html" %}
+{% block title %}Nos services — IBA{% endblock %}
+{% block content %}
+<header class="pg-hero">
+  <div class="container">
+    <div class="eyebrow on-navy">Nos services</div>
+    <h1>Tout votre voyage, une seule agence</h1>
+    <p>Découvrez ce qu'IBA peut organiser pour vous. Cliquez sur un service pour nous écrire directement à son sujet.</p>
+  </div>
+</header>
+
+<section class="container pg-section">
+  {% if services %}
+  <div class="svc-grid">
+    {% for s in services %}
+    <article class="svc-card">
+      <div class="service-icon tone-{{ s.tone }}"><span class="material-symbols-rounded">{{ s.icon }}</span></div>
+      <h2>{{ s.title }}</h2>
+      <p>{{ s.description }}</p>
+      {% if s.points %}
+      <ul class="svc-points">{% for point in s.points %}<li>{{ point }}</li>{% endfor %}</ul>
+      {% endif %}
+      <a class="svc-link" href="{% url 'website:contact' %}?sujet={{ s.title|urlencode }}#formulaire">
+        Demander ce service <span class="material-symbols-rounded">arrow_forward</span>
+      </a>
+    </article>
+        {% endfor %}
+    <article class="svc-card">
+      <div class="service-icon tone-blue"><span class="material-symbols-rounded">package_2</span></div>
+      <h2>Envoi de colis</h2>
+      <p>Envoyez et recevez vos colis partout dans le monde, en toute sécurité.</p>
+      <a class="svc-link" href="{% url 'website:contact' %}#formulaire">
+        Demander ce service <span class="material-symbols-rounded">arrow_forward</span>
+      </a>
+    </article>
+  </div>
+  {% else %}
+  <p class="pg-empty">Nos services seront bientôt présentés ici.
+    {% if iba.debug %}<br><small>(Administrateur : lancez <code>python manage.py seed_services</code> ou ajoutez des services dans l'administration.)</small>{% endif %}</p>
+  {% endif %}
+</section>
+
+<section class="container pg-section">
+  <div class="pg-cta">
+    <div>
+      <h2>Un projet de voyage ? Parlons-en.</h2>
+      <p>Dites-nous où vous voulez aller, nous nous occupons du reste.</p>
+    </div>
+    <a class="nav-cta" href="{% url 'website:contact' %}#formulaire">Nous contacter <span class="material-symbols-rounded" style="font-size:18px">arrow_forward</span></a>
+  </div>
+</section>
+{% endblock %}

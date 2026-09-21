@@ -1,0 +1,65 @@
+{% extends "booking/base.html" %}
+{% load static booking_extras %}
+{% block title %}Résultats — NiceTrip{% endblock %}
+{% block content %}
+{% if error %}
+  <div class="bkp-panel bkp-empty">
+    <span class="material-symbols-rounded">error</span>
+    <h1>{{ error }}</h1>
+    <a class="bkp-btn" href="{% url 'website:home' %}#reservation">Retour à la recherche</a>
+  </div>
+{% else %}
+  <div class="bkp-summary">
+    <div>
+      <h1>{{ origin.city }} <span class="material-symbols-rounded">{% if p.trip == "round" %}sync_alt{% else %}arrow_right_alt{% endif %}</span> {{ destination.city }}</h1>
+      <p>{{ p.depart|date:"l j F Y" }}{% if p.return %} · retour {{ p.return|date:"l j F Y" }}{% endif %} · {{ p.adults }} passager{{ p.adults|pluralize }}</p>
+    </div>
+    <a class="bkp-link" href="{% url 'website:home' %}#reservation">Modifier</a>
+  </div>
+
+  <form method="get" action="{% url 'booking:checkout' %}" id="bkp-select" data-adults="{{ p.adults }}" data-round="{{ p.trip }}" data-currency="{{ p.currency }}">
+    <input type="hidden" name="adults" value="{{ p.adults }}" />
+    <input type="hidden" name="currency" value="{{ p.currency }}" />
+
+    <section class="bkp-section">
+      <h2>Vol aller · {{ origin.code }} → {{ destination.code }}</h2>
+      <div class="bkp-strip" role="list">
+        {% for d in out_strip %}
+          <a role="listitem" class="bkp-day{% if d.active %} is-active{% endif %}{% if not d.price %} is-empty{% endif %}" href="{{ d.url }}">
+            <span>{{ d.date|date:"D j M" }}</span><strong>{% if d.price %}{{ d.price|price:p.currency }}{% else %}—{% endif %}</strong>
+          </a>
+        {% endfor %}
+      </div>
+      {% for f in outbound %}
+        {% include "booking/_flight.html" with f=f name="out" %}
+      {% empty %}
+        <p class="bkp-none">Aucun vol disponible ce jour-là pour {{ p.adults }} passager{{ p.adults|pluralize }}. Choisissez un autre jour dans la barre ci-dessus.</p>
+      {% endfor %}
+    </section>
+
+    {% if p.trip == "round" %}
+    <section class="bkp-section">
+      <h2>Vol retour · {{ destination.code }} → {{ origin.code }}</h2>
+      <div class="bkp-strip" role="list">
+        {% for d in in_strip %}
+          <a role="listitem" class="bkp-day{% if d.active %} is-active{% endif %}{% if not d.price %} is-empty{% endif %}" href="{{ d.url }}">
+            <span>{{ d.date|date:"D j M" }}</span><strong>{% if d.price %}{{ d.price|price:p.currency }}{% else %}—{% endif %}</strong>
+          </a>
+        {% endfor %}
+      </div>
+      {% for f in inbound %}
+        {% include "booking/_flight.html" with f=f name="in" %}
+      {% empty %}
+        <p class="bkp-none">Aucun vol retour disponible ce jour-là pour {{ p.adults }} passager{{ p.adults|pluralize }}.</p>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    <div class="bkp-bar">
+      <div><small>Total estimé</small><strong id="bkp-total">—</strong></div>
+      <button class="bkp-btn" id="bkp-continue" type="submit" disabled>Continuer</button>
+    </div>
+  </form>
+  <script src="{% static 'booking/js/results.js' %}"></script>
+{% endif %}
+{% endblock %}

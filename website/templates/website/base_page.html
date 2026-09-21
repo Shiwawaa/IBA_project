@@ -1,0 +1,28 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}IBA — International Business Aviation{% endblock %}</title>
+  <link rel="icon" href="{% static 'website/img/nicetrip-logo.png' %}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'website/css/home.css' %}" />
+  <link rel="stylesheet" href="{% static 'website/css/pages.css' %}" />
+</head>
+<body class="pg-page">
+  {% include "website/_nav.html" %}
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  {% include "website/_footer.html" %}
+  <script>
+    (function () {
+      var b = document.querySelector(".nav-burger"), m = document.querySelector(".nav-mobile-menu");
+      if (!b || !m) return;
+      b.addEventListener("click", function () { var o = m.classList.toggle("is-open"); b.textContent = o ? "close" : "menu"; });
+    })();
+  </script>
+</body>
+</html>

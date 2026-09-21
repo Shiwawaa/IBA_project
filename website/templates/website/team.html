@@ -1,0 +1,34 @@
+{% extends "website/base_page.html" %}
+{% block title %}Notre équipe — IBA{% endblock %}
+{% block content %}
+<header class="pg-hero">
+  <div class="container">
+    <div class="eyebrow on-navy">Notre équipe</div>
+    <h1>Les personnes qui préparent votre voyage</h1>
+    <p>Une équipe à votre écoute, avant, pendant et après votre départ.</p>
+  </div>
+</header>
+
+<section class="container pg-section">
+  {% if members %}
+  <div class="team-grid">
+    {% for m in members %}
+    <article class="team-card">
+      <div class="team-photo">
+        {% if m.photo %}<img src="{{ m.photo.url }}" alt="{{ m.name }}" loading="lazy" />
+        {% else %}<span class="team-initials" aria-hidden="true">{{ m.initials }}</span>{% endif %}
+      </div>
+      <div class="team-body">
+        <h2>{{ m.name }}</h2>
+        <div class="team-role">{{ m.role }}</div>
+        {% if m.bio %}<p>{{ m.bio }}</p>{% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="pg-empty">L'équipe sera bientôt présentée ici.
+    {% if iba.debug %}<br><small>(Administrateur : ajoutez les membres et leurs photos dans l'administration → Personnel.)</small>{% endif %}</p>
+  {% endif %}
+</section>
+{% endblock %}
