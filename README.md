@@ -3,7 +3,7 @@
 Structure:
 
 ```
-nicetrip_project/
+IBA_project/
 ├── manage.py
 ├── requirements.txt
 ├── config/                      # settings, urls
@@ -16,7 +16,7 @@ nicetrip_project/
 ## 1. Open PowerShell in the project folder
 
 ```powershell
-cd path\to\nicetrip_project
+cd path\to\IBA_project
 ```
 
 ## 2. Create the virtual environment
