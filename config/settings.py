@@ -132,11 +132,30 @@ LOGOUT_REDIRECT_URL = 'website:home'
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+IBA_SMTP_HOST = "smtp.gmail.com"
+IBA_SMTP_PORT = 587      # 587 (TLS) ou 465 (SSL) : voir la documentation de votre fournisseur de mail
+IBA_SMTP_USER = ""       # adresse qui ENVOIE le mail (ex. un compte Gmail)
+IBA_SMTP_PASSWORD = ""   # pour Gmail : « mot de passe d'application » (pas le mot de passe normal)
+DEFAULT_FROM_EMAIL = IBA_SMTP_USER or "IBA <noreply@localhost>"
+
+if django.VERSION >= (6, 1):      # Django 6.1 : réglage MAILERS (remplace celui de la fin du fichier)
+    if IBA_SMTP_USER:
+        MAILERS = {"default": {
+            "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+            "OPTIONS": {"host": IBA_SMTP_HOST, "port": IBA_SMTP_PORT,
+                        "use_tls": IBA_SMTP_PORT != 465, "use_ssl": IBA_SMTP_PORT == 465,
+                        "username": IBA_SMTP_USER, "password": IBA_SMTP_PASSWORD, "timeout": 10},
+        }}
+    else:
+        MAILERS = {"default": {"BACKEND": "django.core.mail.backends.console.EmailBackend"}}
+else:                             # Django 5.x
+    if IBA_SMTP_USER:
+        EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+        EMAIL_HOST, EMAIL_PORT = IBA_SMTP_HOST, IBA_SMTP_PORT
+        EMAIL_USE_TLS, EMAIL_USE_SSL = IBA_SMTP_PORT != 465, IBA_SMTP_PORT == 465
+        EMAIL_HOST_USER, EMAIL_HOST_PASSWORD, EMAIL_TIMEOUT = IBA_SMTP_USER, IBA_SMTP_PASSWORD, 10
+    else:
+        EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 
 # ====================================================================
