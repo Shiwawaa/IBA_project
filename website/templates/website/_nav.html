@@ -10,16 +10,6 @@
       <li><a href="{% url 'website:team' %}"{% if active == "team" %} aria-current="page"{% endif %}>Équipe</a></li>
       <li><a href="{% url 'website:contact' %}"{% if active == "contact" %} aria-current="page"{% endif %}>Contact</a></li>
     </ul>
-    <div class="nav-actions">
-      <a class="nav-login" href="{% url 'console:login' %}">
-        <span class="material-symbols-rounded" style="font-size:18px">login</span>
-        Connexion
-      </a>
-      <a class="nav-cta" href="{% url 'website:home' %}#reservation">
-        <span class="material-symbols-rounded" style="font-size:18px">flight</span>
-        Réserver un vol
-      </a>
-    </div>
     <button class="nav-burger" type="button" aria-label="Menu">menu</button>
   </div>
   <div class="nav-mobile-menu">
@@ -28,7 +18,6 @@
       <a href="{% url 'website:services' %}">Services</a>
       <a href="{% url 'website:team' %}">Équipe</a>
       <a href="{% url 'website:contact' %}">Contact</a>
-      <a href="{% url 'console:login' %}">Connexion</a>
     </div>
   </div>
 </nav>
