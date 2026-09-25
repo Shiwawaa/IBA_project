@@ -85,3 +85,22 @@ body.pg-page { background: #f7f9fc; }
 
 @media (max-width: 1024px) { .svc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .team-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ct-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 720px) { .svc-grid { grid-template-columns: minmax(0, 1fr); } .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ct-row { grid-template-columns: minmax(0, 1fr); } .pg-hero { padding-top: 120px; } .ct-form { padding: 24px 20px; } .ct-map iframe { height: 320px; } }
+
+
+
+/* ---- popup "Demander ce service" (WhatsApp / e-mail) ---- */
+button.svc-link { border: 0; background: none; cursor: pointer; font: inherit; padding: 0; }
+.svc-modal[hidden] { display: none; }
+.svc-modal { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.svc-modal-backdrop { position: absolute; inset: 0; background: rgba(0, 36, 88, .55); backdrop-filter: blur(2px); }
+.svc-modal-panel { position: relative; background: #fff; border-radius: var(--radius-lg); box-shadow: var(--shadow-strong); padding: 32px; max-width: 420px; width: 100%; text-align: center; }
+.svc-modal-close { position: absolute; top: 14px; right: 14px; border: 0; background: none; cursor: pointer; color: var(--text-muted); }
+.svc-modal-panel h3 { font: 700 20px var(--font-head); color: var(--navy); margin: 0 0 8px; }
+.svc-modal-panel > p { color: var(--text-subtle); font: 500 14px/1.6 var(--font-body); margin: 0 0 24px; }
+.svc-modal-actions { display: grid; gap: 12px; }
+.svc-modal-btn { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px; border-radius: 12px; font: 700 14px var(--font-body); text-decoration: none; transition: transform .2s; }
+.svc-modal-btn:hover { transform: translateY(-2px); }
+.svc-modal-btn--whatsapp { background: #25D366; color: #fff; }
+.svc-modal-btn--whatsapp svg { width: 20px; height: 20px; fill: currentColor; }
+.svc-modal-btn--email { background: var(--navy); color: #fff; }
+.svc-modal-note { margin: 16px 0 0; font: 500 12px/1.5 var(--font-body); color: var(--text-muted); }

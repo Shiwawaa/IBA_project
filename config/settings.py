@@ -142,7 +142,7 @@ MEDIA_ROOT = BASE_DIR / "media"
 # --- À REMPLIR avec les vraies informations d'IBA (laisser "" = l'élément n'est pas affiché) ---
 # Si vos gabarits construisent "https://wa.me/<numéro>", utilisez plutôt "237655255996"
 # (indicatif pays + numéro, sans "+" ni espaces). Ici, c'est un lien complet.
-IBA_WHATSAPP = "https://wa.me/message/GED6VZXZ3J7SL1"
+IBA_WHATSAPP = "237655255996"   # your number, country code, no + and no spaces
 IBA_WHATSAPP_MESSAGE = "Bonjour IBA, j'aimerais avoir des informations."
 IBA_PHONE = "+237 655 25 59 96"            # affiché tel quel
 IBA_EMAIL = "Ibatouring@gmail.com"        # adresse qui REÇOIT les messages du formulaire de contact
