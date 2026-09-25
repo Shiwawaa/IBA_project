@@ -20,9 +20,9 @@
       {% if s.points %}
       <ul class="svc-points">{% for point in s.points %}<li>{{ point }}</li>{% endfor %}</ul>
       {% endif %}
-      <button type="button" class="svc-link" data-service-request data-service="{{ s.title }}">
+      <a class="svc-link" href="{% url 'website:contact' %}?sujet={{ s.title|urlencode }}#formulaire">
         Demander ce service <span class="material-symbols-rounded">arrow_forward</span>
-      </button>
+      </a>
     </article>
     {% endfor %}
   </div>
@@ -41,83 +41,4 @@
     <a class="nav-cta" href="{% url 'website:contact' %}#formulaire">Nous contacter <span class="material-symbols-rounded" style="font-size:18px">arrow_forward</span></a>
   </div>
 </section>
-
-<div class="svc-modal" id="svc-modal" hidden>
-  <div class="svc-modal-backdrop" data-close></div>
-  <div class="svc-modal-panel" role="dialog" aria-modal="true" aria-labelledby="svc-modal-title">
-    <button type="button" class="svc-modal-close" data-close aria-label="Fermer">
-      <span class="material-symbols-rounded">close</span>
-    </button>
-    <h3 id="svc-modal-title">Demander : <span id="svc-modal-service"></span></h3>
-    <p>Choisissez comment nous contacter à propos de ce service.</p>
-    <div class="svc-modal-actions">
-      <a id="svc-modal-whatsapp" class="svc-modal-btn svc-modal-btn--whatsapp" target="_blank" rel="noopener noreferrer" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-        WhatsApp
-      </a>
-      <a id="svc-modal-email" class="svc-modal-btn svc-modal-btn--email" hidden>
-        <span class="material-symbols-rounded">mail</span> E-mail
-      </a>
-    </div>
-    <p class="svc-modal-note" id="svc-modal-note" hidden></p>
-  </div>
-</div>
-
-<script>
-(function () {
-  var modal = document.getElementById("svc-modal");
-  if (!modal) return;
-  var titleEl = document.getElementById("svc-modal-service");
-  var waLink = document.getElementById("svc-modal-whatsapp");
-  var mailLink = document.getElementById("svc-modal-email");
-  var noteEl = document.getElementById("svc-modal-note");
-  var waBase = "{{ iba.whatsapp_base|escapejs }}";
-  var waSupportsText = {{ iba.whatsapp_supports_text|yesno:"true,false" }};
-  var email = "{{ iba.email|escapejs }}";
-
-  function openModal(service) {
-    titleEl.textContent = service;
-    var waText = "Bonjour IBA, je suis intéressé(e) par votre service \u00ab " + service + " \u00bb. Pourriez-vous m'en dire plus ?";
-    var mailSubject = "Demande d'information \u2014 " + service;
-    var mailBody = "Bonjour,\n\nJe souhaite obtenir des informations sur le service \u00ab " + service + " \u00bb.\n\nMerci,";
-
-    if (waBase) {
-      waLink.href = waBase + (waSupportsText ? ("?text=" + encodeURIComponent(waText)) : "");
-      waLink.hidden = false;
-    } else {
-      waLink.hidden = true;
-    }
-    if (email) {
-      mailLink.href = "mailto:" + email + "?subject=" + encodeURIComponent(mailSubject) + "&body=" + encodeURIComponent(mailBody);
-      mailLink.hidden = false;
-    } else {
-      mailLink.hidden = true;
-    }
-    if (waBase && !waSupportsText) {
-      noteEl.textContent = "Le bouton WhatsApp ouvre la conversation, mais le message ci-dessus n'est pas pré-rempli avec ce type de lien.";
-      noteEl.hidden = false;
-    } else {
-      noteEl.hidden = true;
-    }
-
-    modal.hidden = false;
-    document.body.style.overflow = "hidden";
-  }
-
-  function closeModal() {
-    modal.hidden = true;
-    document.body.style.overflow = "";
-  }
-
-  document.querySelectorAll("[data-service-request]").forEach(function (btn) {
-    btn.addEventListener("click", function () { openModal(btn.dataset.service); });
-  });
-  modal.querySelectorAll("[data-close]").forEach(function (el) {
-    el.addEventListener("click", closeModal);
-  });
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && !modal.hidden) closeModal();
-  });
-})();
-</script>
 {% endblock %}
