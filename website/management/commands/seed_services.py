@@ -11,11 +11,12 @@ SERVICES = [
     ("Transferts", "airport_shuttle", "violet", "Un chauffeur vous attend à l'aéroport, où que vous atterrissiez."),
     ("Assurance", "verified_user", "green", "Voyagez couvert, sans mauvaise surprise, où que vous soyez."),
     ("Visa & pèlerinage", "description", "red", "Un accompagnement pas à pas pour vos démarches, y compris Hajj & Omra."),
+    ("Envoi de colis", "package_2", "blue", "Envoyez et recevez vos colis partout dans le monde, en toute sécurité."),
 ]
 
 
 class Command(BaseCommand):
-    help = "Crée les 8 services de la page d'accueil (sans écraser ceux qui existent déjà)."
+    help = "Crée les 9 services de la page d'accueil (sans écraser ceux qui existent déjà)."
 
     def handle(self, *args, **opts):
         created = 0
