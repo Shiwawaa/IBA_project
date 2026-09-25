@@ -72,7 +72,7 @@
   var mailLink = document.getElementById("svc-modal-email");
   var noteEl = document.getElementById("svc-modal-note");
   var waBase = "{{ iba.whatsapp_base|escapejs }}";
-  var waSupportsText = {{ iba.whatsapp_supports_text|yesno:"true,false" }};
+ var waSupportsText = "{{ iba.whatsapp_supports_text|yesno:'true,false' }}" === "true";
   var email = "{{ iba.email|escapejs }}";
 
   function openModal(service) {
