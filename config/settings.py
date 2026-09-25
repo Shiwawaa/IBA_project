@@ -10,7 +10,10 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
+
+import django
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -129,54 +132,26 @@ LOGIN_REDIRECT_URL = 'console:dashboard'
 LOGOUT_REDIRECT_URL = 'website:home'
 
 
-# Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
-
-IBA_SMTP_HOST = "smtp.gmail.com"
-IBA_SMTP_PORT = 587      # 587 (TLS) ou 465 (SSL) : voir la documentation de votre fournisseur de mail
-IBA_SMTP_USER = ""       # adresse qui ENVOIE le mail (ex. un compte Gmail)
-IBA_SMTP_PASSWORD = ""   # pour Gmail : « mot de passe d'application » (pas le mot de passe normal)
-DEFAULT_FROM_EMAIL = IBA_SMTP_USER or "IBA <noreply@localhost>"
-
-if django.VERSION >= (6, 1):      # Django 6.1 : réglage MAILERS (remplace celui de la fin du fichier)
-    if IBA_SMTP_USER:
-        MAILERS = {"default": {
-            "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
-            "OPTIONS": {"host": IBA_SMTP_HOST, "port": IBA_SMTP_PORT,
-                        "use_tls": IBA_SMTP_PORT != 465, "use_ssl": IBA_SMTP_PORT == 465,
-                        "username": IBA_SMTP_USER, "password": IBA_SMTP_PASSWORD, "timeout": 10},
-        }}
-    else:
-        MAILERS = {"default": {"BACKEND": "django.core.mail.backends.console.EmailBackend"}}
-else:                             # Django 5.x
-    if IBA_SMTP_USER:
-        EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-        EMAIL_HOST, EMAIL_PORT = IBA_SMTP_HOST, IBA_SMTP_PORT
-        EMAIL_USE_TLS, EMAIL_USE_SSL = IBA_SMTP_PORT != 465, IBA_SMTP_PORT == 465
-        EMAIL_HOST_USER, EMAIL_HOST_PASSWORD, EMAIL_TIMEOUT = IBA_SMTP_USER, IBA_SMTP_PASSWORD, 10
-    else:
-        EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
-
-
 # ====================================================================
 #  IBA — coordonnées, médias et e-mails du site
 # ====================================================================
-import os
-
-import django
 
 MEDIA_URL = "/media/"                      # photos du personnel envoyées depuis l'administration
 MEDIA_ROOT = BASE_DIR / "media"
 
 # --- À REMPLIR avec les vraies informations d'IBA (laisser "" = l'élément n'est pas affiché) ---
-IBA_WHATSAPP = " https://wa.me/message/GED6VZXZ3J7SL1"        # indicatif pays + numéro, sans "+" ni espaces. Exemple : "237600000000"
+# Si vos gabarits construisent "https://wa.me/<numéro>", utilisez plutôt "237655255996"
+# (indicatif pays + numéro, sans "+" ni espaces). Ici, c'est un lien complet.
+IBA_WHATSAPP = "https://wa.me/message/GED6VZXZ3J7SL1"
 IBA_WHATSAPP_MESSAGE = "Bonjour IBA, j'aimerais avoir des informations."
-IBA_PHONE = "+237 655 25 59 96"           # affiché tel quel. Exemple : "+237 600 00 00 00"
-IBA_EMAIL = "Ibatouring@gmail.com"           # adresse qui REÇOIT les messages du formulaire de contact
-IBA_ADDRESS = "BP 14228, Yaoundé"         # affichée sur la page Contact
-IBA_HOURS = "Lun–Ven : 8h–18h, le samedi : 9h-15h"           # Exemple : "Lun–Ven : 8h–17h"
-IBA_MAP_QUERY = "IBA, Yaoundé, Cameroun"       # ce que Google Maps doit chercher. Exemple : "IBA, Yaoundé, Cameroun"
-IBA_MAP_EMBED_URL = "https://maps.app.goo.gl/17XMSatWjesfqt2d6"   # (facultatif, plus précis) collez le code « Intégrer une carte » de Google Maps
+IBA_PHONE = "+237 655 25 59 96"            # affiché tel quel
+IBA_EMAIL = "Ibatouring@gmail.com"        # adresse qui REÇOIT les messages du formulaire de contact
+IBA_ADDRESS = "BP 14228, Yaoundé"          # affichée sur la page Contact
+IBA_HOURS = "Lun–Ven : 8h–18h, le samedi : 9h-15h"
+IBA_MAP_QUERY = "IBA, Yaoundé, Cameroun"   # ce que Google Maps doit chercher
+# (facultatif, plus précis) URL "src" du code « Intégrer une carte » de Google Maps.
+# Les liens courts maps.app.goo.gl ne fonctionnent PAS dans un iframe : laissez "" sinon.
+IBA_MAP_EMBED_URL = ""
 
 # --- Envoi des e-mails : laissez IBA_SMTP_USER vide pendant vos tests (le mail s'affiche dans le terminal) ---
 IBA_SMTP_HOST = "smtp.gmail.com"
@@ -184,7 +159,7 @@ IBA_SMTP_USER = ""       # adresse qui ENVOIE le mail (ex. un compte Gmail)
 IBA_SMTP_PASSWORD = ""   # pour Gmail : « mot de passe d'application » (pas le mot de passe normal)
 DEFAULT_FROM_EMAIL = IBA_SMTP_USER or "IBA <noreply@localhost>"
 
-if django.VERSION >= (6, 1):      # Django 6.1 : réglage MAILERS (remplace celui de la fin du fichier)
+if django.VERSION >= (6, 1):      # Django 6.1 : réglage MAILERS
     if IBA_SMTP_USER:
         MAILERS = {"default": {
             "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
@@ -201,7 +176,6 @@ else:                             # Django 5.x
     else:
         EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
-        
 
 # ====================================================================
 #  PRODUCTION — only active when the environment variable IBA_PRODUCTION is 1

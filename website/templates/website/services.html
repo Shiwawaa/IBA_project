@@ -4,7 +4,7 @@
 <header class="pg-hero">
   <div class="container">
     <div class="eyebrow on-navy">Nos services</div>
-    <h1>Tout vos voyage, une seule agence</h1>
+    <h1>Tout votre voyage, une seule agence</h1>
     <p>Découvrez ce qu'IBA peut organiser pour vous. Cliquez sur un service pour nous écrire directement à son sujet.</p>
   </div>
 </header>
@@ -24,15 +24,7 @@
         Demander ce service <span class="material-symbols-rounded">arrow_forward</span>
       </a>
     </article>
-        {% endfor %}
-    <article class="svc-card">
-      <div class="service-icon tone-blue"><span class="material-symbols-rounded">package_2</span></div>
-      <h2>Envoi de colis</h2>
-      <p>Envoyez et recevez vos colis partout dans le monde, en toute sécurité.</p>
-      <a class="svc-link" href="{% url 'website:contact' %}#formulaire">
-        Demander ce service <span class="material-symbols-rounded">arrow_forward</span>
-      </a>
-    </article>
+    {% endfor %}
   </div>
   {% else %}
   <p class="pg-empty">Nos services seront bientôt présentés ici.
