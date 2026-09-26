@@ -221,3 +221,7 @@ if os.environ.get("IBA_PRODUCTION") == "1":
     LOGGING = {"version": 1, "disable_existing_loggers": False,
                "handlers": {"console": {"class": "logging.StreamHandler"}},
                "root": {"handlers": ["console"], "level": "WARNING"}}
+
+
+# Allow Django to load inside VS Code extension iframes during local development
+X_FRAME_OPTIONS = "SAMEORIGIN"
