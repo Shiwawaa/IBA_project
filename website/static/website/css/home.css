@@ -426,7 +426,7 @@ h1, h2, h3 { font-family: var(--font-head); color: var(--navy); margin: 0; }
 
 .service-card {
   position: relative;
-  padding: 26px 20px;
+  overflow: hidden;
   border-radius: var(--radius-md);
   background: #fff;
   box-shadow: 0 12px 30px rgba(0, 36, 88, 0.07);
@@ -438,22 +438,28 @@ h1, h2, h3 { font-family: var(--font-head); color: var(--navy); margin: 0; }
   box-shadow: 0 24px 46px rgba(0, 36, 88, 0.14);
 }
 
-.service-icon {
-  width: 54px;
-  height: 54px;
-  border-radius: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: "Material Symbols Rounded";
-  font-size: 26px;
-  margin-bottom: 16px;
+.service-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
 }
+
+.service-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.service-card:hover .service-photo img { transform: scale(1.06); }
+
+.service-body { padding: 20px; }
 
 .service-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
 
 .service-card p { margin: 0; font: 500 12.5px/1.6 var(--font-body); color: var(--text-muted); }
-
 /* -------------------------------------------------------- destinations -- */
 .destinations { padding: 90px 0; background: var(--bg-alt); }
 
