@@ -13,16 +13,23 @@
   {% if services %}
   <div class="svc-grid">
     {% for s in services %}
-    <article class="svc-card">
-      <div class="service-icon tone-{{ s.tone }}"><span class="material-symbols-rounded">{{ s.icon }}</span></div>
-      <h2>{{ s.title }}</h2>
-      <p>{{ s.description }}</p>
-      {% if s.points %}
-      <ul class="svc-points">{% for point in s.points %}<li>{{ point }}</li>{% endfor %}</ul>
+        <article class="svc-card">
+      {% if s.image_url %}
+      <div class="svc-photo"><img src="{{ s.image_url }}" alt="{{ s.title }}" loading="lazy" /></div>
       {% endif %}
-      <button type="button" class="svc-link" data-service-request data-service="{{ s.title }}">
-        Demander ce service <span class="material-symbols-rounded">arrow_forward</span>
-      </button>
+      <div class="svc-body">
+        {% if not s.image_url %}
+        <div class="service-icon tone-{{ s.tone }}"><span class="material-symbols-rounded">{{ s.icon }}</span></div>
+        {% endif %}
+        <h2>{{ s.title }}</h2>
+        <p>{{ s.description }}</p>
+        {% if s.points %}
+        <ul class="svc-points">{% for point in s.points %}<li>{{ point }}</li>{% endfor %}</ul>
+        {% endif %}
+        <button type="button" class="svc-link" data-service-request data-service="{{ s.title }}">
+          Demander ce service <span class="material-symbols-rounded">arrow_forward</span>
+        </button>
+      </div>
     </article>
     {% endfor %}
   </div>

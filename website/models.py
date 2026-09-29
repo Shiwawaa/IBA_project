@@ -1,4 +1,5 @@
 from django.db import models
+from django.templatetags.static import static
 
 
 class Service(models.Model):
@@ -12,6 +13,12 @@ class Service(models.Model):
         help_text="Nom d'une icône Material Symbols, ex. : flight, hotel, landscape, verified_user "
                   "(liste : fonts.google.com/icons).")
     tone = models.CharField("Couleur", max_length=10, choices=TONES, default="blue")
+    photo = models.ImageField(
+        "Photo", upload_to="services/", blank=True,
+        help_text="Photo affichée sur la page Services. Si vide, l'image du site (champ suivant) est utilisée.")
+    static_image = models.CharField(
+        "Image du site", max_length=100, blank=True,
+        help_text="Nom d'un fichier du dossier static/website/img/services/, ex. : vols.jpg")
     order = models.PositiveSmallIntegerField("Ordre d'affichage", default=0)
     is_active = models.BooleanField("Affiché sur le site", default=True)
 
@@ -25,6 +32,15 @@ class Service(models.Model):
 
     def points(self):
         return [line.strip() for line in self.details.splitlines() if line.strip()]
+
+    @property
+    def image_url(self):
+        """Photo envoyée depuis l'administration, sinon image du dossier static, sinon rien."""
+        if self.photo:
+            return self.photo.url
+        if self.static_image:
+            return static(f"website/img/services/{self.static_image}")
+        return ""
 
 
 class StaffMember(models.Model):

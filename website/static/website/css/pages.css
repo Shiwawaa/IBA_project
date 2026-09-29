@@ -21,10 +21,15 @@ body.pg-page { background: #f7f9fc; }
 
 /* ---- services ---- */
 .svc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.svc-card { background: #fff; border-radius: var(--radius-md); padding: 28px 24px; box-shadow: var(--shadow-soft); display: flex; flex-direction: column; gap: 10px;
+.svc-card { background: #fff; border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-soft); display: flex; flex-direction: column;
   transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease; }
 .svc-card:hover { transform: translateY(-6px); box-shadow: 0 24px 46px rgba(0, 36, 88, 0.16); }
-.svc-card .service-icon { margin-bottom: 6px; }
+.svc-card .service-icon { width: 54px; height: 54px; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 6px; }
+.svc-card .service-icon .material-symbols-rounded { font-size: 26px; }
+.svc-photo { aspect-ratio: 16 / 10; overflow: hidden; background: var(--bg-alt); }
+.svc-photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.svc-card:hover .svc-photo img { transform: scale(1.06); }
+.svc-body { padding: 22px 24px 26px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
 .svc-card h2 { font: 700 20px var(--font-head); color: var(--navy); }
 .svc-card p { margin: 0; font: 500 14px/1.7 var(--font-body); color: var(--text-subtle); }
 .svc-points { margin: 4px 0 0; padding-left: 18px; color: var(--text-body); font: 500 13.5px/1.7 var(--font-body); }
@@ -89,7 +94,7 @@ body.pg-page { background: #f7f9fc; }
 
 
 /* ---- popup "Demander ce service" (WhatsApp / e-mail) ---- */
-button.svc-link { border: 0; background: none; cursor: pointer; font: inherit; padding: 0; }
+button.svc-link { border: 0; background: none; cursor: pointer; padding: 0; text-align: left; }
 .svc-modal[hidden] { display: none; }
 .svc-modal { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; }
 .svc-modal-backdrop { position: absolute; inset: 0; background: rgba(0, 36, 88, .55); backdrop-filter: blur(2px); }
