@@ -30,9 +30,6 @@
 .bk-radio input:checked + .bk-radio-dot { background: var(--navy); }
 .bk-radio input:checked + .bk-radio-dot::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #fff; }
 .bk-radio input:focus-visible + .bk-radio-dot { outline: 3px solid var(--gold); outline-offset: 2px; }
-.bk-currency { position: relative; display: inline-flex; align-items: center; }
-.bk-currency select { appearance: none; border: 0; background: transparent; font: 600 14.5px var(--font-body); color: var(--text-body); padding: 6px 26px 6px 4px; cursor: pointer; }
-.bk-currency .material-symbols-rounded { position: absolute; right: 0; pointer-events: none; color: var(--text-faint); }
 
 /* ---- grille Itinéraire / Dates / Passagers ---- */
 .bk-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px 28px; align-items: start; }
@@ -88,10 +85,14 @@
 .bk-opt { display: grid; grid-template-columns: 1fr auto; column-gap: 10px; padding: 10px 12px; border-radius: 8px; cursor: pointer; }
 .bk-opt strong { font: 700 14px var(--font-head); color: var(--navy); }
 .bk-opt .bk-code { display: inline-flex; align-items: center; gap: 8px; font: 700 12px var(--font-body); color: var(--orange); align-self: center; grid-row: 1; grid-column: 2; }
-.bk-served { font-style: normal; font: 700 10px var(--font-body); letter-spacing: .04em; padding: 3px 7px; border-radius: 6px; background: rgba(46, 139, 87, 0.14); color: var(--success); }
 .bk-opt small { grid-column: 1 / -1; color: var(--text-muted); font-size: 12px; }
 .bk-opt.is-active, .bk-opt:hover { background: var(--bg-alt); }
 .bk-empty { padding: 12px; color: var(--text-muted); font-size: 13px; }
+
+/* ---- envoi de la demande à l'agence (WhatsApp) ---- */
+.bk-wa-note { display: flex; align-items: center; gap: 10px; margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--divider); color: var(--text-subtle); font: 500 13px/1.5 var(--font-body); }
+.bk-wa-note svg { width: 22px; height: 22px; flex: 0 0 auto; fill: #25D366; }
+.bk-sent { margin: 12px 0 0; padding: 12px 14px; border-radius: 10px; background: rgba(37, 211, 102, 0.12); color: #146c3a; font: 600 13.5px/1.5 var(--font-body); }
 
 /* ---- Gérer ma réservation ---- */
 .bk-manage-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 350px)) minmax(0, 350px); gap: 20px; align-items: start; }

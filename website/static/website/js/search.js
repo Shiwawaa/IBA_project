@@ -10,7 +10,34 @@
   const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
   const pad = (n) => String(n).padStart(2, "0");
   const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
-  const prettyDate = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
+  const longDate = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+  /* ------------------------------------------------ envoi à l'agence (WhatsApp) */
+  // Plus de réservation en ligne : chaque formulaire compose un message pour l'agence
+  // et ouvre WhatsApp (application sur mobile, WhatsApp Web sur ordinateur).
+  const waBase = root.dataset.whatsapp || "";
+  const waSupportsText = root.dataset.whatsappText === "1";
+  const sendToAgency = (text, status) => {
+    if (!waBase) {
+      status.textContent = "Le numéro WhatsApp de l'agence n'est pas encore configuré. Contactez-nous depuis la page Contact.";
+      status.hidden = false;
+      return;
+    }
+    // Lien cliqué pendant le clic de l'utilisateur : ouvert dans un nouvel onglet sans être bloqué.
+    const a = document.createElement("a");
+    a.href = waBase + (waSupportsText ? "?text=" + encodeURIComponent(text) : "");
+    a.target = "_blank";
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    // Un lien WhatsApp Business (wa.me/message/…) n'accepte pas de texte : on le copie pour le coller.
+    if (!waSupportsText && navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+    status.textContent = waSupportsText
+      ? "WhatsApp s'est ouvert avec votre demande : il ne reste qu'à appuyer sur Envoyer."
+      : "WhatsApp s'est ouvert : collez-y votre demande, elle a été copiée.";
+    status.hidden = false;
+  };
 
   /* ------------------------------------------------------------------ onglets */
   const tabs = $$(".bk-tab");
@@ -59,14 +86,14 @@
   };
   const originCode = $('input[name="origin"]'), destCode = $('input[name="destination"]');
   const departInput = $("#bk-depart"), returnInput = $("#bk-return");
-  const hint = $("#bk-hint"), submit = $(".bk-submit", form);
-  const state = { touched: new Set(), routeDates: null, routeError: "", routeToken: 0 };
+  const submit = $(".bk-submit", form), sent = $(".bk-sent", form);
+  const state = { touched: new Set(), routeError: "" };
   const isRound = () => form.elements.trip.value === "round";
 
   /* -- liste d'aéroports en temps réel (autocomplétion) -- */
   let openLists = 0;
   const heroInner = root.closest(".hero-inner");
-  function airportCombobox(field, otherCode, markServed) {
+  function airportCombobox(field, otherCode) {
     const input = $(".bk-text", field), hidden = $('input[type="hidden"]', field), list = $(".bk-list", field);
     const wrap = $(".bk-input", field);
     let items = [], active = -1, ctrl = null;
@@ -117,7 +144,7 @@
     };
     const render = () => {
       list.innerHTML = items.length
-        ? items.map((a, i) => `<li role="option" id="${list.id}-${i}" class="bk-opt" data-i="${i}"><strong>${esc(a.city)}</strong><span class="bk-code">${a.served ? '<i class="bk-served">Vols</i>' : ""}${esc(a.code)}</span><small>${esc(a.name)} · ${esc(a.country)}</small></li>`).join("")
+        ? items.map((a, i) => `<li role="option" id="${list.id}-${i}" class="bk-opt" data-i="${i}"><strong>${esc(a.city)}</strong><span class="bk-code">${esc(a.code)}</span><small>${esc(a.name)} · ${esc(a.country)}</small></li>`).join("")
         : '<li class="bk-empty">Aucun aéroport trouvé</li>';
       open();
     };
@@ -127,7 +154,6 @@
       const url = new URL(root.dataset.airportsUrl, location.origin);
       url.searchParams.set("q", q);
       if (otherCode.value) url.searchParams.set("exclude", otherCode.value);
-      if (markServed && otherCode.value) url.searchParams.set("origin", otherCode.value);
       try {
         const r = await fetch(url, { signal: ctrl.signal, headers: { Accept: "application/json" } });
         if (!r.ok) throw new Error(r.status);
@@ -175,34 +201,15 @@
     });
     return { input, hidden, clear() { input.value = ""; hidden.value = ""; } };
   }
-  const originBox = airportCombobox(f.origin, destCode, false);
-  const destBox = airportCombobox(f.destination, originCode, true);
+  const originBox = airportCombobox(f.origin, destCode);
+  const destBox = airportCombobox(f.destination, originCode);
 
-  /* -- disponibilité réelle de la ligne : jours ayant des vols vendables -- */
-  async function onRouteChange() {
-    const token = ++state.routeToken;
-    state.routeDates = null;
+  /* -- trajet : seule règle, deux aéroports différents (aucune vérification des vols) -- */
+  function onRouteChange() {
     state.routeError = "";
-    hint.hidden = true;
     if (originCode.value && destCode.value && originCode.value === destCode.value) {
       state.routeError = "L'arrivée doit être différente du départ";
       state.touched.add("destination");
-    } else if (originCode.value && destCode.value) {
-      try {
-        const url = new URL(root.dataset.datesUrl, location.origin);
-        url.searchParams.set("origin", originCode.value);
-        url.searchParams.set("destination", destCode.value);
-        const r = await fetch(url, { headers: { Accept: "application/json" } });
-        const data = await r.json();
-        if (token !== state.routeToken) return;
-        state.routeDates = data.dates;
-        if (!data.dates.length) { state.routeError = "Aucun vol programmé entre ces deux villes pour le moment"; state.touched.add("destination"); }
-        else {
-          hint.hidden = false;
-          $("span:last-child", hint).textContent =
-            "Prochains vols : " + data.dates.slice(0, 4).map(prettyDate).join(", ") + (data.dates.length > 4 ? " …" : "");
-        }
-      } catch (_) { /* si le service est injoignable, la page de résultats revérifie de toute façon */ }
     }
     refresh();
   }
@@ -214,26 +221,18 @@
     if (!originCode.value) e.origin = typedO ? "Sélectionnez un aéroport dans la liste" : "Le champ Départ est obligatoire";
     if (!destCode.value) e.destination = typedD ? "Sélectionnez un aéroport dans la liste" : "Le champ Arrivée est obligatoire";
     else if (state.routeError) e.destination = state.routeError;
-    const routeOk = originCode.value && destCode.value && !state.routeError;
-    if (routeOk) {
-      if (!departInput.value) e.depart = "Le champ Date de départ est obligatoire";
-      else if (departInput.value < todayISO()) e.depart = "La date de départ est déjà passée";
-      if (isRound()) {
-        if (!returnInput.value) e.ret = "Le champ Retour est obligatoire";
-        else if (departInput.value && returnInput.value < departInput.value) e.ret = "Le retour doit être après le départ";
-      }
-    } else {
-      e.depart = "Le champ Date de départ est obligatoire";
-      if (isRound()) e.ret = "Le champ Retour est obligatoire";
+    if (!departInput.value) e.depart = "Le champ Date de départ est obligatoire";
+    else if (departInput.value < todayISO()) e.depart = "La date de départ est déjà passée";
+    if (isRound()) {
+      if (!returnInput.value) e.ret = "Le champ Retour est obligatoire";
+      else if (departInput.value && returnInput.value < departInput.value) e.ret = "Le retour doit être après le départ";
     }
     return e;
   };
   const keyToField = { origin: "origin", destination: "destination", depart: "depart", ret: "return" };
 
   function refresh(force = false) {
-    const routeOk = originCode.value && destCode.value && !state.routeError;
-    departInput.disabled = !routeOk;
-    returnInput.disabled = !routeOk || !isRound();
+    returnInput.disabled = !isRound();
     if (!isRound()) returnInput.value = "";
     departInput.min = todayISO();
     returnInput.min = departInput.value || todayISO();
@@ -256,22 +255,33 @@
   $$('input[name="trip"]', form).forEach((r) => r.addEventListener("change", () => refresh()));
 
   form.addEventListener("submit", (e) => {
+    e.preventDefault();
     const errs = refresh(true);
     const first = Object.keys(errs)[0];
     if (first) {
-      e.preventDefault();
+      sent.hidden = true;
       const target = { origin: originBox.input, destination: destBox.input, depart: departInput, ret: returnInput }[first];
       if (target && !target.disabled) target.focus();
       return;
     }
-    submit.classList.add("is-loading");
+    const adults = Number(form.elements.adults.value);
+    const lines = [
+      "Bonjour IBA, je souhaite réserver un vol.",
+      "",
+      `✈️ Trajet : ${originBox.input.value} → ${destBox.input.value}`,
+      `🔁 Type : ${isRound() ? "Aller-retour" : "Aller simple"}`,
+      `📅 Départ : ${longDate(departInput.value)}`,
+    ];
+    if (isRound()) lines.push(`📅 Retour : ${longDate(returnInput.value)}`);
+    lines.push(`👤 Passagers : ${adults}`, "", "Pouvez-vous m'indiquer les disponibilités et les tarifs ? Merci.");
+    sendToAgency(lines.join("\n"), sent);
   });
   refresh();
 
   /* ====================================================== GÉRER RÉSERVATION */
   const mform = $("#bk-panel-manage");
   const pnr = $("#bk-pnr"), lastName = $("#bk-lastname");
-  const mSubmit = $(".bk-submit", mform), mError = $("#bk-manage-error");
+  const mSubmit = $(".bk-submit", mform), mSent = $(".bk-sent", mform);
   const mTouched = new Set();
   const mErrors = () => {
     const e = {};
@@ -291,30 +301,23 @@
     return errs;
   };
   [pnr, lastName].forEach((el) => {
-    el.addEventListener("input", () => { mError.hidden = true; mRefresh(); });
+    el.addEventListener("input", () => { mSent.hidden = true; mRefresh(); });
     el.addEventListener("blur", () => { mTouched.add(el === pnr ? "pnr" : "last_name"); mRefresh(); });
   });
   pnr.addEventListener("input", () => { pnr.value = pnr.value.toUpperCase(); });
 
-  mform.addEventListener("submit", async (e) => {
+  mform.addEventListener("submit", (e) => {
     e.preventDefault();
     const errs = mRefresh(true);
     if (Object.keys(errs).length) { (errs.pnr ? pnr : lastName).focus(); return; }
-    mSubmit.classList.add("is-loading");
-    mError.hidden = true;
-    try {
-      const r = await fetch(mform.action, {
-        method: "POST", body: new FormData(mform),
-        headers: { "X-Requested-With": "XMLHttpRequest", Accept: "application/json" },
-      });
-      const data = await r.json();
-      if (r.ok && data.ok) { window.location.assign(data.url); return; }
-      mError.textContent = data.error || "Une erreur est survenue.";
-    } catch (_) {
-      mError.textContent = "Connexion impossible. Vérifiez votre réseau et réessayez.";
-    }
-    mError.hidden = false;
-    mSubmit.classList.remove("is-loading");
+    sendToAgency([
+      "Bonjour IBA, je souhaite gérer ma réservation.",
+      "",
+      `🎫 Numéro de réservation : ${pnr.value.trim()}`,
+      `👤 Nom : ${lastName.value.trim()}`,
+      "",
+      "Merci de me recontacter.",
+    ].join("\n"), mSent);
   });
   mRefresh();
 })();
