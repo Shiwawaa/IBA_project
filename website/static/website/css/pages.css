@@ -109,3 +109,26 @@ button.svc-link { border: 0; background: none; cursor: pointer; padding: 0; text
 .svc-modal-btn--whatsapp svg { width: 20px; height: 20px; fill: currentColor; }
 .svc-modal-btn--email { background: var(--navy); color: #fff; }
 .svc-modal-note { margin: 16px 0 0; font: 500 12px/1.5 var(--font-body); color: var(--text-muted); }
+/* ---- responsive complémentaire (tablette ≤ 1024, mobile ≤ 720, petit mobile ≤ 420) ---- */
+@media (max-width: 1024px) {
+  .ct-map iframe { height: 360px; }
+}
+@media (max-width: 720px) {
+  .pg-hero { padding: 108px 0 48px; }
+  .pg-hero p { font-size: 15.5px; }
+  .pg-section { padding-top: 40px; }
+  .pg-section:last-of-type { padding-bottom: 64px; }
+  .svc-body { padding: 18px 20px 22px; }
+  .pg-cta { padding: 26px 22px; gap: 18px; }
+  .pg-cta h2 { font-size: 20px; }
+  .pg-cta .nav-cta { width: 100%; justify-content: center; }
+  .ct-whatsapp { padding: 16px 18px; }
+  .ct-list { padding: 4px 18px; }
+  .svc-modal-panel { padding: 26px 20px; }
+}
+@media (max-width: 420px) {
+  .team-grid { gap: 14px; }
+  .team-body { padding: 14px 14px 16px; }
+  .team-body h2 { font-size: 15px; }
+  .team-body p { font-size: 12.5px; }
+}

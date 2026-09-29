@@ -92,3 +92,32 @@
   .bkp-fare { width: 100%; text-align: left; }
   .bkp-pnr { font-size: 30px; }
 }
+
+.bkp-logo { border-radius: 8px; }
+.bkp-strip { scroll-snap-type: x proximity; scrollbar-width: thin; }
+.bkp-day { scroll-snap-align: start; }
+
+/* ---- mobile ---- */
+@media (max-width: 560px) {
+  .bkp-header { padding: 10px 0; }
+  .bkp-logo { height: 32px; }
+  .bkp-main { padding-top: 22px; padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+  .bkp-title, .bkp-summary h1 { font-size: 21px; }
+  .bkp-summary { flex-wrap: wrap; gap: 8px 16px; }
+  .bkp-summary h1 { flex-wrap: wrap; gap: 6px; }
+  .bkp-panel { padding: 18px; }
+  .bkp-day { flex: 0 0 88px; }
+  .bkp-flight { padding: 14px 16px; gap: 12px; }
+  .bkp-times strong { font-size: 18px; }
+  .bkp-bar { padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
+  .bkp-bar strong { font-size: 19px; }
+  .bkp-btn { padding: 13px 22px; }
+  .bkp-head { flex-wrap: wrap; }
+  .bkp-pnr { font-size: 26px; }
+  .bkp-total { flex-wrap: wrap; gap: 4px 12px; }
+  .bkp-empty { padding: 36px 18px; }
+}
+@media (max-width: 380px) {
+  .bkp-back-label { display: none; }
+  .bkp-back { padding: 9px; }
+}

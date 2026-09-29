@@ -1,4 +1,4 @@
-/* NiceTrip — Site Vitrine */
+/* IBA — Site vitrine */
 
 /* -------------------------------------------------------- Variables & Root -- */
 :root {
@@ -312,7 +312,7 @@ ul {
   display: flex;
   align-items: center;
   overflow: hidden;
-  background: var(--navy-gradient);
+  background: #000;
   padding-top: 96px;
 }
 
@@ -325,35 +325,18 @@ ul {
   animation: driftSlow 8s ease-in-out infinite alternate;
 }
 
-.hero-glow {
-  position: absolute;
-  inset: -20% -10% auto -10%;
-  height: 70%;
-  background:
-    radial-gradient(45% 60% at 30% 40%, rgba(255, 255, 255, 0.16), transparent 70%),
-    radial-gradient(35% 50% at 75% 30%, rgba(255, 214, 102, 0.14), transparent 70%);
-  will-change: transform;
-  animation: drift 9s ease-in-out infinite alternate;
-}
-
 .hero video.hero-video {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0;
-  transition: opacity 0.8s ease;
-}
-
-.hero video.hero-video.is-ready {
-  opacity: 0.62;
 }
 
 .hero-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0, 20, 48, 0.42) 0%, rgba(0, 20, 48, 0.38) 55%, var(--bg) 100%);
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.55) 22%, rgba(0, 0, 0, 0.18) 48%, rgba(0, 0, 0, 0) 70%);
 }
 
 .hero-inner {
@@ -938,10 +921,11 @@ ul {
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
+/* Le logo est un JPEG sur fond blanc : un filtre "invert" le transformait en rectangle blanc. */
 .footer-logo {
-  height: 34px;
+  height: 40px;
   margin-bottom: 14px;
-  filter: brightness(0) invert(1);
+  border-radius: 8px;
 }
 
 .footer p.tag {

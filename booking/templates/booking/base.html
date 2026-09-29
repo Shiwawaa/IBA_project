@@ -3,19 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{% block title %}NiceTrip — Vols{% endblock %}</title>
-  <link rel="icon" href="{% static 'website/img/nicetrip-logo.png' %}" />
+  <title>{% block title %}IBA — Vols{% endblock %}</title>
+  <link rel="icon" href="{% static 'website/img/IBA-logo.jpeg' %}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="{{ icon_font_url }}" rel="stylesheet" />
   <link rel="stylesheet" href="{% static 'website/css/home.css' %}" />
   <link rel="stylesheet" href="{% static 'booking/css/booking.css' %}" />
 </head>
 <body class="bkp">
   <header class="bkp-header">
     <div class="container bkp-header-inner">
-      <a href="{% url 'website:home' %}"><img class="bkp-logo" src="{% static 'website/img/nicetrip-logo.png' %}" alt="NiceTrip" /></a>
-      <a class="bkp-back" href="{% url 'website:home' %}#reservation"><span class="material-symbols-rounded">search</span>Nouvelle recherche</a>
+      <a href="{% url 'website:home' %}"><img class="bkp-logo" src="{% static 'website/img/IBA-logo.jpeg' %}" alt="IBA" /></a>
+      <a class="bkp-back" href="{% url 'website:home' %}#reservation" aria-label="Nouvelle recherche"><span class="material-symbols-rounded" aria-hidden="true">search</span><span class="bkp-back-label">Nouvelle recherche</span></a>
     </div>
   </header>
   <main class="container bkp-main">

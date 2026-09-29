@@ -4,11 +4,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Console — NiceTrip</title>
+  <title>Console — IBA</title>
   <link rel="stylesheet" href="{% static 'website/css/home.css' %}" />
 </head>
 <body style="padding:48px 24px; text-align:center">
-  <h1 style="font-family:var(--font-head); color:var(--navy)">Console NiceTrip</h1>
+  <h1 style="font-family:var(--font-head); color:var(--navy)">Console IBA</h1>
   <p>Bienvenue, {{ request.user.get_username }}. Cette page est un point de départ pour votre tableau de bord.</p>
   <form method="post" action="{% url 'console:logout' %}">
     {% csrf_token %}

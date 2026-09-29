@@ -2,6 +2,8 @@ import re
 from urllib.parse import quote
 
 from django.conf import settings
+from django.db import DatabaseError
+from django.utils.functional import lazy
 
 WHATSAPP_HOSTS = ("https://wa.me/", "https://wa.link/", "https://api.whatsapp.com/")
 MAP_LINK_HOSTS = ("https://maps.app.goo.gl/", "https://goo.gl/maps/", "https://www.google.com/maps", "https://maps.google.com")
@@ -54,3 +56,35 @@ def iba(request):
         "map_link": map_link,
         "debug": settings.DEBUG,
     }}
+
+# Icônes Material Symbols écrites dans les gabarits, les scripts (menu/close) et le CSS
+# (content: "flight_takeoff"). À compléter si un gabarit utilise une nouvelle icône.
+TEMPLATE_ICONS = {
+    "arrow_drop_down", "arrow_forward", "arrow_right_alt", "calendar_month", "call", "close",
+    "confirmation_number", "error", "event_repeat", "expand_more", "flight", "flight_takeoff",
+    "info", "location_on", "lock", "loyalty", "mail", "menu", "open_in_new", "person",
+    "schedule", "search", "shield", "shop", "smartphone", "support_agent", "sync_alt", "verified",
+}
+ICON_NAME = re.compile(r"^[a-z0-9_]+$")
+ICON_FONT = "https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0"
+
+
+def _icon_font_url():
+    from .models import Service
+
+    names = set(TEMPLATE_ICONS)
+    try:  # icônes choisies dans l'administration pour les services
+        names.update(i for i in Service.objects.filter(is_active=True).values_list("icon", flat=True) if ICON_NAME.match(i or ""))
+    except DatabaseError:
+        pass
+    # Google Fonts exige les noms triés par ordre alphabétique.
+    return f"{ICON_FONT}&icon_names={','.join(sorted(names))}&display=block"
+
+
+def icon_font(request):
+    """{{ icon_font_url }} : police d'icônes réduite aux icônes du site (~3 Ko au lieu de ~365 Ko).
+
+    Avec la police complète, les icônes restaient absentes (ou écrites en toutes lettres)
+    plusieurs secondes sur une connexion lente. Calculée seulement si le gabarit l'utilise.
+    """
+    return {"icon_font_url": lazy(_icon_font_url, str)()}
