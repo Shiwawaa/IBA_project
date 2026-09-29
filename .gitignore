@@ -2,9 +2,8 @@ venv/
 .venv/
 __pycache__/
 *.pyc
-db.sqlite3
 staticfiles/
-media/
+# db.sqlite3 et media/ sont versionnés : le site en ligne est livré avec (voir DEPLOIEMENT.md)
 
 # Secrets et exports de données : ne jamais les versionner
 .env

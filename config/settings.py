@@ -91,6 +91,8 @@ DATABASES = {
     }
 }
 
+SQLITE_SNAPSHOT = False   # passe à True en production sans DATABASE_URL (voir plus bas)
+
 # PostgreSQL dès qu'une adresse de base est fournie (Vercel, ou sur votre PC pour
 # lancer migrate / loaddata / createsuperuser sur la base de production).
 # POSTGRES_URL est le nom donné par les intégrations Vercel (Supabase, Neon).
@@ -215,9 +217,29 @@ if os.environ.get("IBA_PRODUCTION") == "1" or os.environ.get("VERCEL") == "1":
     if not SECRET_KEY:
         raise ImproperlyConfigured("Variable d'environnement IBA_SECRET_KEY manquante (voir DEPLOIEMENT.md).")
     if not DATABASE_URL:
-        raise ImproperlyConfigured(
-            "Aucune base de données : définissez DATABASE_URL (ou reliez une base Postgres au projet Vercel). "
-            "SQLite ne fonctionne pas sur Vercel (disque en lecture seule, effacé à chaque exécution).")
+        # --- Mode « SQLite embarquée » : le fichier db.sqlite3 du dépôt est livré avec le site. ---
+        # Sur Vercel le disque est en lecture seule ; seule /tmp est modifiable, et chaque instance
+        # du site repart de sa propre copie. Donc :
+        #   - tout ce qui est LU (services, aéroports, équipe…) vient de db.sqlite3 tel que commité ;
+        #   - ce qui est ÉCRIT en ligne n'est pas conservé → l'administration est désactivée en ligne
+        #     (voir config/urls.py) : on modifie le contenu en local, puis on commite db.sqlite3.
+        SQLITE_SNAPSHOT = True
+        _snapshot = BASE_DIR / "db.sqlite3"
+        if not _snapshot.exists():
+            raise ImproperlyConfigured(
+                "db.sqlite3 introuvable : commitez-le (git add -f db.sqlite3) ou définissez DATABASE_URL (voir DEPLOIEMENT.md).")
+        if os.environ.get("IBA_SQLITE_IN_PLACE") == "1":      # build.py : migrations sur le fichier livré
+            DATABASES["default"]["NAME"] = _snapshot
+        else:
+            _runtime = Path("/tmp/iba-db.sqlite3")
+            if not _runtime.exists():                        # une copie par instance, faite au démarrage
+                import shutil
+                _partial = _runtime.with_suffix(f".{os.getpid()}.part")
+                shutil.copyfile(_snapshot, _partial)
+                os.replace(_partial, _runtime)               # copie atomique
+            DATABASES["default"]["NAME"] = _runtime
+        # Sessions dans un cookie signé : elles ne dépendent pas de la copie de la base de l'instance.
+        SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
 
     # Domaines autorisés : ceux que Vercel fournit (adresse de production, de branche, de déploiement)
     # + vos domaines personnalisés dans IBA_ALLOWED_HOSTS (séparés par des virgules).
