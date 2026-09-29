@@ -73,3 +73,7 @@ The images in `website/static/website/img/` are generated placeholders. Overwrit
 real files, **keeping the same file names** (the template references them by name).
 Put your hero video at `website/static/website/video/hero-flight.mp4`
 (without it the hero simply shows the gradient background).
+
+## Mise en ligne (Vercel)
+
+Voir [DEPLOIEMENT.md](DEPLOIEMENT.md) : base PostgreSQL, stockage des photos, variables d'environnement et transfert des données.

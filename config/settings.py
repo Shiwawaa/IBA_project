@@ -12,8 +12,10 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 import os
 from pathlib import Path
+from urllib.parse import parse_qsl, unquote, urlparse
 
 import django
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -88,6 +90,30 @@ DATABASES = {
         'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
+
+# PostgreSQL dès qu'une adresse de base est fournie (Vercel, ou sur votre PC pour
+# lancer migrate / loaddata / createsuperuser sur la base de production).
+# POSTGRES_URL est le nom donné par les intégrations Vercel (Supabase, Neon).
+DATABASE_URL = os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL")
+if DATABASE_URL:
+    _db = urlparse(DATABASE_URL)
+    _query = dict(parse_qsl(_db.query))
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": unquote(_db.path.lstrip("/")),
+            "USER": unquote(_db.username or ""),
+            "PASSWORD": unquote(_db.password or ""),
+            "HOST": _db.hostname,
+            "PORT": _db.port or 5432,
+            # seuls les paramètres compris par PostgreSQL sont transmis (les URL Supabase en ajoutent d'autres)
+            "OPTIONS": {"sslmode": _query.get("sslmode", "require"),
+                        **{k: _query[k] for k in ("channel_binding", "options") if k in _query}},
+            # Fonctions serverless : une connexion par requête, via le « pooler » du fournisseur.
+            "CONN_MAX_AGE": 0,
+            "DISABLE_SERVER_SIDE_CURSORS": True,   # requis derrière un pooler en mode transaction
+        }
+    }
 
 
 # Password validation
@@ -179,14 +205,27 @@ else:                             # Django 5.x
 
 
 # ====================================================================
-#  PRODUCTION — only active when the environment variable IBA_PRODUCTION is 1
-#  (on your PC, without this variable, the site stays in development mode)
+#  PRODUCTION — active sur Vercel (variable VERCEL=1, fournie automatiquement)
+#  ou partout où IBA_PRODUCTION=1. Sur votre PC, le site reste en mode développement.
+#  Liste des variables à définir : voir .env.example et DEPLOIEMENT.md
 # ====================================================================
-if os.environ.get("IBA_PRODUCTION") == "1":
+if os.environ.get("IBA_PRODUCTION") == "1" or os.environ.get("VERCEL") == "1":
     DEBUG = False
-    SECRET_KEY = os.environ["IBA_SECRET_KEY"]                       # required: the site refuses to start without it
-    ALLOWED_HOSTS = [h.strip() for h in os.environ["IBA_ALLOWED_HOSTS"].split(",") if h.strip()]
-    CSRF_TRUSTED_ORIGINS = [f"https://{h}" for h in ALLOWED_HOSTS]
+    SECRET_KEY = os.environ.get("IBA_SECRET_KEY", "")
+    if not SECRET_KEY:
+        raise ImproperlyConfigured("Variable d'environnement IBA_SECRET_KEY manquante (voir DEPLOIEMENT.md).")
+    if not DATABASE_URL:
+        raise ImproperlyConfigured(
+            "Aucune base de données : définissez DATABASE_URL (ou reliez une base Postgres au projet Vercel). "
+            "SQLite ne fonctionne pas sur Vercel (disque en lecture seule, effacé à chaque exécution).")
+
+    # Domaines autorisés : ceux que Vercel fournit (adresse de production, de branche, de déploiement)
+    # + vos domaines personnalisés dans IBA_ALLOWED_HOSTS (séparés par des virgules).
+    ALLOWED_HOSTS = [h.strip() for h in os.environ.get("IBA_ALLOWED_HOSTS", "").split(",") if h.strip()]
+    for _var in ("VERCEL_PROJECT_PRODUCTION_URL", "VERCEL_BRANCH_URL", "VERCEL_URL"):
+        if os.environ.get(_var):
+            ALLOWED_HOSTS.append(os.environ[_var])
+    CSRF_TRUSTED_ORIGINS = [f"https://{h}" for h in ALLOWED_HOSTS if not h.startswith(".")]
 
     # HTTPS
     SECURE_SSL_REDIRECT = True
@@ -211,12 +250,36 @@ if os.environ.get("IBA_PRODUCTION") == "1":
         EMAIL_HOST, EMAIL_PORT, EMAIL_USE_TLS = IBA_SMTP_HOST, 587, True
         EMAIL_HOST_USER, EMAIL_HOST_PASSWORD, EMAIL_TIMEOUT = IBA_SMTP_USER, IBA_SMTP_PASSWORD, 10
 
-    # Static files (site CSS, JS, images) served by WhiteNoise
+    # Fichiers statiques (CSS, JS, images, vidéo du site) : Vercel lance collectstatic au build
+    # et les sert depuis son CDN. WhiteNoise sert de roue de secours si une requête
+    # /static/ arrive quand même jusqu'à Django (il lit alors directement les dossiers des apps).
     MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
+    WHITENOISE_USE_FINDERS = True
     STORAGES = {
         "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-        "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
     }
+
+    # Photos envoyées depuis l'administration (services, personnel) : sur Vercel le disque est
+    # en lecture seule, elles vont donc dans un stockage compatible S3 (Supabase Storage,
+    # Cloudflare R2, AWS S3…). Sans ces variables, l'envoi de photos échouera en ligne.
+    if os.environ.get("MEDIA_S3_BUCKET"):
+        STORAGES["default"] = {
+            "BACKEND": "storages.backends.s3.S3Storage",
+            "OPTIONS": {
+                "bucket_name": os.environ["MEDIA_S3_BUCKET"],
+                "endpoint_url": os.environ.get("MEDIA_S3_ENDPOINT") or None,
+                "region_name": os.environ.get("MEDIA_S3_REGION") or None,
+                "access_key": os.environ.get("MEDIA_S3_ACCESS_KEY"),
+                "secret_key": os.environ.get("MEDIA_S3_SECRET_KEY"),
+                # adresse publique des fichiers, sans « https:// »
+                # ex. Supabase : <projet>.supabase.co/storage/v1/object/public/<bucket>
+                "custom_domain": os.environ.get("MEDIA_PUBLIC_URL", "").removeprefix("https://").rstrip("/") or None,
+                "querystring_auth": False,     # bucket public : liens simples, sans signature qui expire
+                "file_overwrite": False,       # deux photos du même nom ne s'écrasent pas
+                "addressing_style": "path",
+            },
+        }
 
     # Server errors (500) are written to the server log
     LOGGING = {"version": 1, "disable_existing_loggers": False,
@@ -225,4 +288,5 @@ if os.environ.get("IBA_PRODUCTION") == "1":
 
 
 # Allow Django to load inside VS Code extension iframes during local development
-X_FRAME_OPTIONS = "SAMEORIGIN"
+# (en production, le site refuse d'être affiché dans le cadre d'un autre site).
+X_FRAME_OPTIONS = "SAMEORIGIN" if DEBUG else "DENY"

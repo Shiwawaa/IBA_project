@@ -1,5 +1,16 @@
 venv/
+.venv/
 __pycache__/
 *.pyc
 db.sqlite3
 staticfiles/
+media/
+
+# Secrets et exports de données : ne jamais les versionner
+.env
+.env.*
+!.env.example
+data.json
+
+# Dossier local créé par la CLI Vercel
+.vercel/

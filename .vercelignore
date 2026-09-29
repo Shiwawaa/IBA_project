@@ -1,0 +1,15 @@
+# Fichiers à ne pas envoyer à Vercel lors d'un « vercel deploy » depuis le PC
+# (un déploiement depuis GitHub n'envoie de toute façon que les fichiers suivis par git).
+venv/
+.venv/
+__pycache__/
+*.pyc
+db.sqlite3
+media/
+staticfiles/
+data.json
+.env
+.env.*
+!.env.example
+.vscode/
+.DS_Store
