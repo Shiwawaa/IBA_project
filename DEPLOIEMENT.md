@@ -10,6 +10,7 @@ Le site Django est détecté automatiquement par Vercel (grâce à `manage.py`).
 | Photos envoyées depuis l'admin | dossier `media/`, commité | stockage Supabase |
 
 
+
 | Mise en place | quelques minutes | un compte Supabase + ~10 variables |
 
 > **Pourquoi l'admin est désactivé en mode A ?** Sur Vercel, le disque est en lecture seule et chaque instance
