@@ -1,5 +1,19 @@
 /* IBA — Habillage « aviation » de la page d'accueil (chargé après home.css, uniquement sur l'accueil). */
 
+/* ---------------------------------------------------------- Logo de la nav -- */
+/* Surcharge de .nav-logo (home.css) : uniquement sur la page d'accueil,
+   les autres pages (base_page.html) n'incluent pas ce fichier. */
+.nav-logo {
+  height: 96px;
+  width: auto;
+}
+
+@media (max-width: 760px) {
+  .nav-logo {
+    height: 80px;
+  }
+}
+
 /* ------------------------------------------------ Ciel : avion en pointillé -- */
 /* Calque fixe derrière le contenu : placé avant le hero dans le DOM, il passe
    sous tout élément positionné qui le suit (hero, sections ci-dessous). */

@@ -926,6 +926,28 @@ ul {
   height: 40px;
   margin-bottom: 14px;
   border-radius: 8px;
+
+  /* Position horizontale desktop, mesurée depuis le bord gauche de la fenêtre.
+     135px = pile sous le bouton « Accueil » de la barre d'outils Chrome
+     (les boutons retour / avancer / actualiser / accueil occupent ~0-160px).
+     Augmenter cette valeur décale le logo vers la droite, le diminuer vers la gauche. */
+  --logo-x: 135px;
+}
+
+/* Desktop uniquement — le mobile reste intact. */
+@media (min-width: 761px) and (max-width: 1180px) {
+  /* Sous 1180px la colonne centrée touche déjà les bords (padding 24px). */
+  .footer-logo {
+    margin-left: calc(var(--logo-x) - 24px);
+  }
+}
+
+@media (min-width: 1181px) {
+  /* ((1180 - 100vw) / 2) annule le centrage du .container : le logo se retrouve
+     exactement à --logo-x du bord gauche de la fenêtre, quel que soit l'écran. */
+  .footer-logo {
+    margin-left: calc((1180px - 100vw) / 2 + var(--logo-x) - 16px);
+  }
 }
 
 .footer p.tag {
@@ -1127,5 +1149,67 @@ ul {
 
   .guarantees-visual {
     min-height: 280px;
+  }
+}
+
+/* ------------------------------------------------ Pied de page mobile -- */
+/*
+  Sur petit écran le pied de page garde ses colonnes sur la même ligne :
+  logo pleine largeur, « Pages » + « IBA » (ou « Nous joindre ») côte à côte,
+  puis « Légal » avec les icônes sociales alignées à sa droite.
+  Les deux blocs HTML sont « dépliés » (display: contents) pour que leurs
+  enfants deviennent directement les éléments de la grille du .container.
+*/
+@media (max-width: 760px) {
+  .footer .container {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+    row-gap: 28px;
+  }
+
+  .footer-grid,
+  .footer-bottom {
+    display: contents;
+  }
+
+  .footer-grid > :first-child {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .footer-grid > :nth-child(2) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .footer-grid > :nth-child(3) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .footer-grid > :nth-child(4) {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  /* Réseaux sociaux : à droite de « Légal », sur 2 rangées pour rester tactiles. */
+  .footer-socials {
+    grid-column: 2;
+    grid-row: 3;
+    align-self: start;
+    justify-self: end;
+    display: grid;
+    grid-template-columns: repeat(2, 44px);
+    gap: 10px;
+  }
+
+  .footer-bottom > span {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    padding-top: 22px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font: 500 11.5px var(--font-body);
+    text-align: left;
   }
 }
