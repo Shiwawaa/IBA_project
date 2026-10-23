@@ -1,20 +1,20 @@
 {% extends "booking/base.html" %}
-{% load static booking_extras %}
-{% block title %}Résultats — IBA{% endblock %}
+{% load static booking_extras i18n %}
+{% block title %}{% trans "Résultats" %} — IBA{% endblock %}
 {% block content %}
 {% if error %}
   <div class="bkp-panel bkp-empty">
     <span class="material-symbols-rounded">error</span>
     <h1>{{ error }}</h1>
-    <a class="bkp-btn" href="{% url 'website:home' %}#reservation">Retour à la recherche</a>
+    <a class="bkp-btn" href="{% url 'website:home' %}#reservation">{% trans "Retour à la recherche" %}</a>
   </div>
 {% else %}
   <div class="bkp-summary">
     <div>
       <h1>{{ origin.city }} <span class="material-symbols-rounded">{% if p.trip == "round" %}sync_alt{% else %}arrow_right_alt{% endif %}</span> {{ destination.city }}</h1>
-      <p>{{ p.depart|date:"l j F Y" }}{% if p.return %} · retour {{ p.return|date:"l j F Y" }}{% endif %} · {{ p.adults }} passager{{ p.adults|pluralize }}</p>
+      <p>{{ p.depart|date:"l j F Y" }}{% if p.return %} · {% trans "retour" %} {{ p.return|date:"l j F Y" }}{% endif %} · {% blocktrans count counter=p.adults %}{{ counter }} passager{% plural %}{{ counter }} passagers{% endblocktrans %}</p>
     </div>
-    <a class="bkp-link" href="{% url 'website:home' %}#reservation">Modifier</a>
+    <a class="bkp-link" href="{% url 'website:home' %}#reservation">{% trans "Modifier" %}</a>
   </div>
 
   <form method="get" action="{% url 'booking:checkout' %}" id="bkp-select" data-adults="{{ p.adults }}" data-round="{{ p.trip }}" data-currency="{{ p.currency }}">
@@ -22,7 +22,7 @@
     <input type="hidden" name="currency" value="{{ p.currency }}" />
 
     <section class="bkp-section">
-      <h2>Vol aller · {{ origin.code }} → {{ destination.code }}</h2>
+      <h2>{% trans "Vol aller" %} · {{ origin.code }} → {{ destination.code }}</h2>
       <div class="bkp-strip" role="list">
         {% for d in out_strip %}
           <a role="listitem" class="bkp-day{% if d.active %} is-active{% endif %}{% if not d.price %} is-empty{% endif %}" href="{{ d.url }}">
@@ -33,13 +33,13 @@
       {% for f in outbound %}
         {% include "booking/_flight.html" with f=f name="out" %}
       {% empty %}
-        <p class="bkp-none">Aucun vol disponible ce jour-là pour {{ p.adults }} passager{{ p.adults|pluralize }}. Choisissez un autre jour dans la barre ci-dessus.</p>
+        <p class="bkp-none">{% blocktrans count counter=p.adults %}Aucun vol disponible ce jour-là pour {{ counter }} passager. Choisissez un autre jour dans la barre ci-dessus.{% plural %}Aucun vol disponible ce jour-là pour {{ counter }} passagers. Choisissez un autre jour dans la barre ci-dessus.{% endblocktrans %}</p>
       {% endfor %}
     </section>
 
     {% if p.trip == "round" %}
     <section class="bkp-section">
-      <h2>Vol retour · {{ destination.code }} → {{ origin.code }}</h2>
+      <h2>{% trans "Vol retour" %} · {{ destination.code }} → {{ origin.code }}</h2>
       <div class="bkp-strip" role="list">
         {% for d in in_strip %}
           <a role="listitem" class="bkp-day{% if d.active %} is-active{% endif %}{% if not d.price %} is-empty{% endif %}" href="{{ d.url }}">
@@ -50,14 +50,14 @@
       {% for f in inbound %}
         {% include "booking/_flight.html" with f=f name="in" %}
       {% empty %}
-        <p class="bkp-none">Aucun vol retour disponible ce jour-là pour {{ p.adults }} passager{{ p.adults|pluralize }}.</p>
+        <p class="bkp-none">{% blocktrans count counter=p.adults %}Aucun vol retour disponible ce jour-là pour {{ counter }} passager.{% plural %}Aucun vol retour disponible ce jour-là pour {{ counter }} passagers.{% endblocktrans %}</p>
       {% endfor %}
     </section>
     {% endif %}
 
     <div class="bkp-bar">
-      <div><small>Total estimé</small><strong id="bkp-total">—</strong></div>
-      <button class="bkp-btn" id="bkp-continue" type="submit" disabled>Continuer</button>
+      <div><small>{% trans "Total estimé" %}</small><strong id="bkp-total">—</strong></div>
+      <button class="bkp-btn" id="bkp-continue" type="submit" disabled>{% trans "Continuer" %}</button>
     </div>
   </form>
   <script src="{% static 'booking/js/results.js' %}"></script>

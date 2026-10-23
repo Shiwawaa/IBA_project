@@ -1,15 +1,17 @@
 {% extends "booking/base.html" %}
-{% load booking_extras %}
-{% block title %}Passagers — IBA{% endblock %}
+{% load booking_extras i18n %}
+{% block title %}{% trans "Passagers" %} — IBA{% endblock %}
 {% block content %}
+{% trans "Aller" as lbl_out %}
+{% trans "Retour" as lbl_in %}
 {% if fatal %}
   <div class="bkp-panel bkp-empty">
     <span class="material-symbols-rounded">error</span>
     <h1>{{ fatal }}</h1>
-    <a class="bkp-btn" href="{% url 'website:home' %}#reservation">Nouvelle recherche</a>
+    <a class="bkp-btn" href="{% url 'website:home' %}#reservation">{% trans "Nouvelle recherche" %}</a>
   </div>
 {% else %}
-  <h1 class="bkp-title">Vos informations</h1>
+  <h1 class="bkp-title">{% trans "Vos informations" %}</h1>
   <div class="bkp-cols">
     <form method="post" class="bkp-panel" novalidate>
       {% csrf_token %}
@@ -24,27 +26,27 @@
 
       {% for r in rows %}
         <fieldset class="bkp-fieldset">
-          <legend>Passager {{ forloop.counter }} (adulte)</legend>
-          <label>Prénom<input name="first_name_{{ r.i }}" value="{{ r.first }}" autocomplete="given-name" required /></label>
-          <label>Nom<input name="last_name_{{ r.i }}" value="{{ r.last }}" autocomplete="family-name" required /></label>
+          <legend>{% blocktrans with n=forloop.counter %}Passager {{ n }} (adulte){% endblocktrans %}</legend>
+          <label>{% trans "Prénom" %}<input name="first_name_{{ r.i }}" value="{{ r.first }}" autocomplete="given-name" required /></label>
+          <label>{% trans "Nom" %}<input name="last_name_{{ r.i }}" value="{{ r.last }}" autocomplete="family-name" required /></label>
         </fieldset>
       {% endfor %}
-      <p class="bkp-note">Saisissez les noms exactement comme sur la pièce d'identité ou le passeport.</p>
+      <p class="bkp-note">{% trans "Saisissez les noms exactement comme sur la pièce d'identité ou le passeport." %}</p>
 
       <fieldset class="bkp-fieldset">
-        <legend>Contact</legend>
-        <label>E-mail<input type="email" name="email" value="{{ values.email }}" autocomplete="email" required /></label>
-        <label>Téléphone<input type="tel" name="phone" value="{{ values.phone }}" autocomplete="tel" placeholder="+237 6XX XX XX XX" required /></label>
+        <legend>{% trans "Contact" %}</legend>
+        <label>{% trans "E-mail" %}<input type="email" name="email" value="{{ values.email }}" autocomplete="email" required /></label>
+        <label>{% trans "Téléphone" %}<input type="tel" name="phone" value="{{ values.phone }}" autocomplete="tel" placeholder="+237 6XX XX XX XX" required /></label>
       </fieldset>
-      <button class="bkp-btn" type="submit">Réserver et bloquer mes places</button>
+      <button class="bkp-btn" type="submit">{% trans "Réserver et bloquer mes places" %}</button>
     </form>
 
     <aside class="bkp-panel bkp-recap">
-      <h2>Récapitulatif</h2>
-      {% include "booking/_leg.html" with f=out label="Aller" %}
-      {% if inn %}{% include "booking/_leg.html" with f=inn label="Retour" %}{% endif %}
-      <p class="bkp-total"><span>{{ adults }} adulte{{ adults|pluralize }}</span><strong>{{ total|price:currency }}</strong></p>
-      <small>Vos places sont bloquées 24 h (ou jusqu'à 2 h avant le départ). Sans paiement dans ce délai, la réservation est annulée automatiquement.</small>
+      <h2>{% trans "Récapitulatif" %}</h2>
+      {% include "booking/_leg.html" with f=out label=lbl_out %}
+      {% if inn %}{% include "booking/_leg.html" with f=inn label=lbl_in %}{% endif %}
+      <p class="bkp-total"><span>{% blocktrans count counter=adults %}{{ counter }} adulte{% plural %}{{ counter }} adultes{% endblocktrans %}</span><strong>{{ total|price:currency }}</strong></p>
+      <small>{% trans "Vos places sont bloquées 24 h (ou jusqu'à 2 h avant le départ). Sans paiement dans ce délai, la réservation est annulée automatiquement." %}</small>
     </aside>
   </div>
 {% endif %}

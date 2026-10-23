@@ -1,6 +1,6 @@
 /* Pages Services / Équipe / Contact. Utilise les variables de home.css. */
 body.pg-page { background: #f7f9fc; }
-.nav--solid { background: var(--navy); box-shadow: 0 8px 28px rgba(0, 36, 88, 0.25); padding: 14px 0; }
+.nav--solid { background: var(--navy); box-shadow: 0 8px 28px rgba(0, 36, 88, 0.25); }
 .nav--solid .nav-links a[aria-current="page"] { background: rgba(255, 255, 255, 0.16); color: #fff; }
 
 .pg-hero { background: var(--navy-gradient); padding: 150px 0 72px; color: #fff; position: relative; overflow: hidden; }

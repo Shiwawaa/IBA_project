@@ -1,15 +1,16 @@
-{% load static %}
+{% load static i18n %}
+{% get_current_language as LANGUAGE_CODE %}
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IBA — Le Nec plus ultra pour votre satisfaction</title>
-  <meta name="description" content="Vols, hôtels, circuits, croisières, location, transferts, assurance et visa — réservez tout votre voyage en Afrique en une seule application. Payez en Mobile Money ou en miles." />
+  <title>{% trans "IBA — Le Nec plus ultra pour votre satisfaction" %}</title>
+  <meta name="description" content="{% trans "Vols, hôtels, circuits, croisières, location, transferts, assurance et visa — réservez tout votre voyage en Afrique en une seule application. Payez en Mobile Money ou en miles." %}" />
 
   <!-- Open Graph -->
-  <meta property="og:title" content="IBA — Voyagez léger, réservez malin" />
-  <meta property="og:description" content="La marketplace de voyage qui connecte l'Afrique au monde." />
+  <meta property="og:title" content="{% trans "IBA — Voyagez léger, réservez malin" %}" />
+  <meta property="og:description" content="{% trans "La marketplace de voyage qui connecte l'Afrique au monde." %}" />
   <meta property="og:image" content="{% static 'website/img/IBA-logo.png' %}" />
   <meta property="og:type" content="website" />
 
@@ -33,24 +34,30 @@
   <!-- ============================================================ Navigation -->
   <nav class="nav">
     <div class="container nav-inner">
-      <a href="#top" aria-label="Retour en haut">
-        <img class="nav-logo" src="{% static 'website/img/IBA-logo.png' %}" alt="IBA Logo" />
+      <a class="nav-brand" href="#top" aria-label="Retour en haut">
+        <img class="nav-logo" src="{% static 'website/img/IBA-logo-nav.png' %}" alt="IBA Logo" />
       </a>
       <ul class="nav-links">
-        <li><a href="{% url 'website:home' %}">Accueil</a></li>
-        <li><a href="{% url 'website:services' %}">Services</a></li>
-        <li><a href="{% url 'website:team' %}">Équipe</a></li>
-        <li><a href="{% url 'website:contact' %}">Contact</a></li>
+        <li><a href="{% url 'website:home' %}">{% trans "Accueil" %}</a></li>
+        <li><a href="{% url 'website:services' %}">{% trans "Services" %}</a></li>
+        <li><a href="{% url 'website:team' %}">{% trans "Équipe" %}</a></li>
+        <li><a href="{% url 'website:contact' %}">{% trans "Contact" %}</a></li>
       </ul>
-      <div class="nav-mobile-menu" aria-label="Navigation mobile">
+      <form class="lang-switch" method="post" action="{% url 'set_language' %}" aria-label="{% trans 'Langue' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+        <button type="submit" name="language" value="fr"{% if LANGUAGE_CODE == "fr" %} aria-current="true"{% endif %}>FR</button>
+        <button type="submit" name="language" value="en"{% if LANGUAGE_CODE == "en" %} aria-current="true"{% endif %}>EN</button>
+      </form>
+      <div class="nav-mobile-menu" aria-label="{% trans 'Navigation mobile' %}">
         <div class="container" style="display:flex; flex-direction:column; gap:4px; padding:12px 24px 20px;">
-          <a href="{% url 'website:home' %}">Accueil</a>
-          <a href="{% url 'website:services' %}">Services</a>
-          <a href="{% url 'website:team' %}">Équipe</a>
-          <a href="{% url 'website:contact' %}">Contact</a>
+          <a href="{% url 'website:home' %}">{% trans "Accueil" %}</a>
+          <a href="{% url 'website:services' %}">{% trans "Services" %}</a>
+          <a href="{% url 'website:team' %}">{% trans "Équipe" %}</a>
+          <a href="{% url 'website:contact' %}">{% trans "Contact" %}</a>
         </div>
       </div>
-      <button class="nav-burger material-symbols-rounded" type="button" aria-label="Menu" aria-expanded="false">menu</button>
+      <button class="nav-burger material-symbols-rounded" type="button" aria-label="{% trans 'Menu' %}" aria-expanded="false">menu</button>
     </div>
   </nav>
 
@@ -93,28 +100,29 @@
     <div class="container hero-inner">
       <h1 class="reveal">International Business Aviation</h1>
 
-      <p class="hero-slogan reveal">Le Nec plus ultra pour votre satisfaction.</p>
+      <p class="hero-slogan reveal">{% trans "Le Nec plus ultra pour votre satisfaction." %}</p>
 
       <!-- Mobile : le formulaire est replié dans un panneau qui monte depuis le bas -->
       <button type="button" class="bk-launch reveal" aria-controls="reservation" aria-expanded="false">
         <span class="material-symbols-rounded" aria-hidden="true">flight_takeoff</span>
-        Rechercher un vol
+        {% trans "Rechercher un vol" %}
       </button>
       <div class="bk-backdrop" aria-hidden="true"></div>
 
       <!-- Booking Component -->
-      <section class="bk reveal" id="reservation" aria-label="Réservation de vols" tabindex="-1"
+      <section class="bk reveal" id="reservation" aria-label="{% trans 'Réservation de vols' %}" tabindex="-1"
+             data-lang="{{ LANGUAGE_CODE }}"
              data-airports-url="{% url 'booking:airports_api' %}"
              data-whatsapp="{{ iba.whatsapp_base }}"
              data-whatsapp-text="{{ iba.whatsapp_supports_text|yesno:'1,0' }}">
         <div class="bk-sheet-head">
           <span class="bk-sheet-grip" aria-hidden="true"></span>
-          <h2 class="bk-sheet-title">Réserver un vol</h2>
-          <button type="button" class="bk-sheet-close material-symbols-rounded" aria-label="Fermer">close</button>
+          <h2 class="bk-sheet-title">{% trans "Réserver un vol" %}</h2>
+          <button type="button" class="bk-sheet-close material-symbols-rounded" aria-label="{% trans 'Fermer' %}">close</button>
         </div>
-        <div class="bk-tabs" role="tablist" aria-label="Type de recherche">
-          <button type="button" role="tab" class="bk-tab is-active" id="bk-tab-flights" aria-controls="bk-panel-flights" aria-selected="true">Vols</button>
-          <button type="button" role="tab" class="bk-tab" id="bk-tab-manage" aria-controls="bk-panel-manage" aria-selected="false" tabindex="-1">Gérer ma réservation</button>
+        <div class="bk-tabs" role="tablist" aria-label="{% trans 'Type de recherche' %}">
+          <button type="button" role="tab" class="bk-tab is-active" id="bk-tab-flights" aria-controls="bk-panel-flights" aria-selected="true">{% trans "Vols" %}</button>
+          <button type="button" role="tab" class="bk-tab" id="bk-tab-manage" aria-controls="bk-panel-manage" aria-selected="false" tabindex="-1">{% trans "Gérer ma réservation" %}</button>
         </div>
 
         <div class="bk-card">
@@ -124,24 +132,24 @@
             <div class="bk-options">
               <label class="bk-radio">
                 <input type="radio" name="trip" value="oneway" />
-                <span class="bk-radio-dot"></span>Aller simple
+                <span class="bk-radio-dot"></span>{% trans "Aller simple" %}
               </label>
               <label class="bk-radio">
                 <input type="radio" name="trip" value="round" checked />
-                <span class="bk-radio-dot"></span>Aller-retour
+                <span class="bk-radio-dot"></span>{% trans "Aller-retour" %}
               </label>
             </div>
 
             <div class="bk-grid">
               <!-- Route Selection -->
               <div class="bk-group">
-                <h3>Itinéraire</h3>
+                <h3>{% trans "Itinéraire" %}</h3>
                 <div class="bk-row">
                   <div class="bk-field" data-field="origin">
-                    <label for="bk-origin">Départ*</label>
+                    <label for="bk-origin">{% trans "Départ*" %}</label>
                     <div class="bk-input">
                       <span class="material-symbols-rounded bk-plane" aria-hidden="true">flight</span>
-                      <input id="bk-origin" class="bk-text" type="text" placeholder="Départ" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="bk-origin-list" aria-autocomplete="list" />
+                      <input id="bk-origin" class="bk-text" type="text" placeholder="{% trans 'Départ' %}" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="bk-origin-list" aria-autocomplete="list" />
                       <input type="hidden" name="origin" />
                     </div>
                     <ul class="bk-list" id="bk-origin-list" role="listbox" hidden></ul>
@@ -149,10 +157,10 @@
                   </div>
 
                   <div class="bk-field" data-field="destination">
-                    <label for="bk-destination">Arrivée*</label>
+                    <label for="bk-destination">{% trans "Arrivée*" %}</label>
                     <div class="bk-input">
                       <span class="material-symbols-rounded" aria-hidden="true">location_on</span>
-                      <input id="bk-destination" class="bk-text" type="text" placeholder="Arrivée" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="bk-destination-list" aria-autocomplete="list" />
+                      <input id="bk-destination" class="bk-text" type="text" placeholder="{% trans 'Arrivée' %}" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="bk-destination-list" aria-autocomplete="list" />
                       <input type="hidden" name="destination" />
                     </div>
                     <ul class="bk-list" id="bk-destination-list" role="listbox" hidden></ul>
@@ -163,10 +171,10 @@
 
               <!-- Date Selection -->
               <div class="bk-group">
-                <h3>Dates</h3>
+                <h3>{% trans "Dates" %}</h3>
                 <div class="bk-row">
                   <div class="bk-field" data-field="depart">
-                    <label for="bk-depart">Date de départ*</label>
+                    <label for="bk-depart">{% trans "Date de départ*" %}</label>
                     <div class="bk-input">
                       <span class="material-symbols-rounded" aria-hidden="true">calendar_month</span>
                       <input id="bk-depart" type="date" name="depart" />
@@ -175,7 +183,7 @@
                   </div>
 
                   <div class="bk-field" data-field="return">
-                    <label for="bk-return">Date de retour*</label>
+                    <label for="bk-return">{% trans "Date de retour*" %}</label>
                     <div class="bk-input">
                       <span class="material-symbols-rounded" aria-hidden="true">calendar_month</span>
                       <input id="bk-return" type="date" name="return" />
@@ -187,10 +195,10 @@
 
               <!-- Passengers -->
               <div class="bk-group">
-                <h3>Passagers</h3>
+                <h3>{% trans "Passagers" %}</h3>
                 <div class="bk-row bk-row--pax">
                   <div class="bk-field">
-                    <label class="bk-sr" for="bk-adults">Nombre de passagers</label>
+                    <label class="bk-sr" for="bk-adults">{% trans "Nombre de passagers" %}</label>
                     <div class="bk-input bk-input--pax">
                       <span class="material-symbols-rounded" aria-hidden="true">person</span>
                       <select id="bk-adults" name="adults">
@@ -200,11 +208,11 @@
                       </select>
                     </div>
                   </div>
-                  <button type="submit" class="bk-submit is-disabled" aria-disabled="true">Chercher</button>
+                  <button type="submit" class="bk-submit is-disabled" aria-disabled="true">{% trans "Chercher" %}</button>
                 </div>
               </div>
             </div>
-            <p class="bk-wa-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><span>Votre demande est envoyée à l'agence sur WhatsApp : un conseiller vous répond avec les disponibilités et les tarifs.</span></p>
+            <p class="bk-wa-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><span>{% trans "Votre demande est envoyée à l'agence sur WhatsApp : un conseiller vous répond avec les disponibilités et les tarifs." %}</span></p>
             <p class="bk-sent" role="status" hidden></p>
           </form>
 
@@ -212,31 +220,31 @@
           <form class="bk-panel" id="bk-panel-manage" role="tabpanel" aria-labelledby="bk-tab-manage" novalidate hidden>
             <div class="bk-manage-grid">
               <div class="bk-field" data-field="pnr">
-                <label for="bk-pnr">Numéro de réservation</label>
+                <label for="bk-pnr">{% trans "Numéro de réservation" %}</label>
                 <div class="bk-input">
                   <span class="material-symbols-rounded bk-plane" aria-hidden="true">flight</span>
-                  <input id="bk-pnr" name="pnr" type="text" placeholder="ex.: WUKGNM" autocomplete="off" autocapitalize="characters" maxlength="50" />
+                  <input id="bk-pnr" name="pnr" type="text" placeholder="{% trans 'ex.: WUKGNM' %}" autocomplete="off" autocapitalize="characters" maxlength="50" />
                 </div>
-                <p class="bk-hint"><span class="material-symbols-rounded" aria-hidden="true">info</span><span>Code alphanumérique de 5 à 50 caractères</span></p>
+                <p class="bk-hint"><span class="material-symbols-rounded" aria-hidden="true">info</span><span>{% trans "Code alphanumérique de 5 à 50 caractères" %}</span></p>
                 <p class="bk-error" role="alert" hidden></p>
               </div>
 
               <div class="bk-field" data-field="last_name">
-                <label for="bk-lastname">Nom de famille</label>
+                <label for="bk-lastname">{% trans "Nom de famille" %}</label>
                 <div class="bk-input">
                   <span class="material-symbols-rounded" aria-hidden="true">person</span>
-                  <input id="bk-lastname" name="last_name" type="text" placeholder="ex.: Pierre Martin" autocomplete="family-name" maxlength="80" />
+                  <input id="bk-lastname" name="last_name" type="text" placeholder="{% trans 'ex.: Pierre Martin' %}" autocomplete="family-name" maxlength="80" />
                 </div>
-                <p class="bk-hint"><span class="material-symbols-rounded" aria-hidden="true">info</span><span>Nom tel qu'il apparaît sur la réservation (ou code groupe)</span></p>
+                <p class="bk-hint"><span class="material-symbols-rounded" aria-hidden="true">info</span><span>{% trans "Nom tel qu'il apparaît sur la réservation (ou code groupe)" %}</span></p>
                 <p class="bk-error" role="alert" hidden></p>
               </div>
 
               <div class="bk-field bk-field--action">
                 <span class="bk-label-spacer" aria-hidden="true">&nbsp;</span>
-                <button type="submit" class="bk-submit is-disabled" aria-disabled="true">Continuer</button>
+                <button type="submit" class="bk-submit is-disabled" aria-disabled="true">{% trans "Continuer" %}</button>
               </div>
             </div>
-            <p class="bk-wa-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><span>Votre demande est envoyée à l'agence sur WhatsApp : un conseiller vous aide à modifier ou annuler votre réservation.</span></p>
+            <p class="bk-wa-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><span>{% trans "Votre demande est envoyée à l'agence sur WhatsApp : un conseiller vous aide à modifier ou annuler votre réservation." %}</span></p>
             <p class="bk-sent" role="status" hidden></p>
           </form>
         </div>
@@ -244,7 +252,7 @@
     </div>
 
     <div class="scroll-cue">
-      <span>Découvrir</span>
+      <span>{% trans "Découvrir" %}</span>
       <span class="material-symbols-rounded" aria-hidden="true">expand_more</span>
     </div>
   </header>
@@ -253,25 +261,25 @@
   <section class="stats container">
     <div class="board reveal">
       <div class="board-head">
-        <span class="board-title"><span class="material-symbols-rounded" aria-hidden="true">flight_takeoff</span>Départs · IBA</span>
-        <span class="board-status">À l'heure</span>
+        <span class="board-title"><span class="material-symbols-rounded" aria-hidden="true">flight_takeoff</span>{% trans "Départs · IBA" %}</span>
+        <span class="board-status">{% trans "À l'heure" %}</span>
       </div>
       <div class="stats-bar">
         <div class="stat">
           <div class="stat-num"><span data-count-to="50000">0</span><span class="unit">+</span></div>
-          <div class="stat-label">Voyageurs satisfaits</div>
+          <div class="stat-label">{% trans "Voyageurs satisfaits" %}</div>
         </div>
         <div class="stat">
           <div class="stat-num"><span data-count-to="18">0</span></div>
-          <div class="stat-label">Pays desservis</div>
+          <div class="stat-label">{% trans "Pays desservis" %}</div>
         </div>
         <div class="stat">
           <div class="stat-num"><span data-count-to="120">0</span><span class="unit">+</span></div>
-          <div class="stat-label">Agences partenaires</div>
+          <div class="stat-label">{% trans "Agences partenaires" %}</div>
         </div>
         <div class="stat">
           <div class="stat-num"><span data-count-to="4.8" data-count-decimals="1">0</span><span class="unit">★</span></div>
-          <div class="stat-label">Note moyenne voyageurs</div>
+          <div class="stat-label">{% trans "Note moyenne voyageurs" %}</div>
         </div>
       </div>
     </div>
@@ -280,8 +288,8 @@
   <!-- ============================================================ Services -->
   <section class="services container" id="services">
     <div class="section-head reveal">
-      <div class="eyebrow">Nos services</div>
-      <h2 class="section-title" style="margin-top:10px">Votre carte d'embarquement pour tout le voyage</h2>
+      <div class="eyebrow">{% trans "Nos services" %}</div>
+      <h2 class="section-title" style="margin-top:10px">{% trans "Votre carte d'embarquement pour tout le voyage" %}</h2>
     </div>
 
     <div class="tickets-grid">
@@ -289,19 +297,19 @@
         <div class="ticket-inner">
           <div class="ticket-main">
             <div class="ticket-top">
-              <span class="ticket-brand"><span class="material-symbols-rounded" aria-hidden="true">flight</span>Carte d'embarquement</span>
-              <span class="ticket-gate">Porte 01</span>
+              <span class="ticket-brand"><span class="material-symbols-rounded" aria-hidden="true">flight</span>{% trans "Carte d'embarquement" %}</span>
+              <span class="ticket-gate">{% trans "Porte 01" %}</span>
             </div>
             <div class="ticket-route" aria-hidden="true">
               <span class="ticket-code">IBA</span>
               <span class="ticket-path"><span class="material-symbols-rounded">flight</span></span>
               <span class="ticket-code">VOL</span>
             </div>
-            <h3>Vols</h3>
-            <p>Comparez et réservez au meilleur tarif sur les compagnies desservant l'Afrique.</p>
+            <h3>{% trans "Vols" %}</h3>
+            <p>{% trans "Comparez et réservez au meilleur tarif sur les compagnies desservant l'Afrique." %}</p>
           </div>
           <div class="ticket-stub">
-            <img src="{% static 'website/img/services/vols.jpg' %}" alt="Réservation de vols" loading="lazy" />
+            <img src="{% static 'website/img/services/vols.jpg' %}" alt="{% trans 'Réservation de vols' %}" loading="lazy" />
             <div class="ticket-stub-foot">
               <span class="ticket-barcode" aria-hidden="true"></span>
               <span class="ticket-no">IBA-VOL-01</span>
@@ -314,19 +322,19 @@
         <div class="ticket-inner">
           <div class="ticket-main">
             <div class="ticket-top">
-              <span class="ticket-brand"><span class="material-symbols-rounded" aria-hidden="true">flight</span>Carte d'embarquement</span>
-              <span class="ticket-gate">Porte 02</span>
+              <span class="ticket-brand"><span class="material-symbols-rounded" aria-hidden="true">flight</span>{% trans "Carte d'embarquement" %}</span>
+              <span class="ticket-gate">{% trans "Porte 02" %}</span>
             </div>
             <div class="ticket-route" aria-hidden="true">
               <span class="ticket-code">IBA</span>
               <span class="ticket-path"><span class="material-symbols-rounded">flight</span></span>
               <span class="ticket-code">HTL</span>
             </div>
-            <h3>Hôtels</h3>
-            <p>Des adresses sélectionnées, du budget au premium, partout sur le continent.</p>
+            <h3>{% trans "Hôtels" %}</h3>
+            <p>{% trans "Des adresses sélectionnées, du budget au premium, partout sur le continent." %}</p>
           </div>
           <div class="ticket-stub">
-            <img src="{% static 'website/img/services/hotels.jpg' %}" alt="Réservation d'hôtels" loading="lazy" />
+            <img src="{% static 'website/img/services/hotels.jpg' %}" alt="{% trans "Réservation d'hôtels" %}" loading="lazy" />
             <div class="ticket-stub-foot">
               <span class="ticket-barcode" aria-hidden="true"></span>
               <span class="ticket-no">IBA-HTL-02</span>
@@ -339,19 +347,19 @@
         <div class="ticket-inner">
           <div class="ticket-main">
             <div class="ticket-top">
-              <span class="ticket-brand"><span class="material-symbols-rounded" aria-hidden="true">flight</span>Carte d'embarquement</span>
-              <span class="ticket-gate">Porte 03</span>
+              <span class="ticket-brand"><span class="material-symbols-rounded" aria-hidden="true">flight</span>{% trans "Carte d'embarquement" %}</span>
+              <span class="ticket-gate">{% trans "Porte 03" %}</span>
             </div>
             <div class="ticket-route" aria-hidden="true">
               <span class="ticket-code">IBA</span>
               <span class="ticket-path"><span class="material-symbols-rounded">flight</span></span>
               <span class="ticket-code">CRT</span>
             </div>
-            <h3>Circuits</h3>
-            <p>Des itinéraires clé en main avec guide bilingue et transferts inclus.</p>
+            <h3>{% trans "Circuits" %}</h3>
+            <p>{% trans "Des itinéraires clé en main avec guide bilingue et transferts inclus." %}</p>
           </div>
           <div class="ticket-stub">
-            <img src="{% static 'website/img/services/circuits.jpg' %}" alt="Circuits touristiques" loading="lazy" />
+            <img src="{% static 'website/img/services/circuits.jpg' %}" alt="{% trans 'Circuits touristiques' %}" loading="lazy" />
             <div class="ticket-stub-foot">
               <span class="ticket-barcode" aria-hidden="true"></span>
               <span class="ticket-no">IBA-CRT-03</span>
@@ -364,19 +372,19 @@
         <div class="ticket-inner">
           <div class="ticket-main">
             <div class="ticket-top">
-              <span class="ticket-brand"><span class="material-symbols-rounded" aria-hidden="true">flight</span>Carte d'embarquement</span>
-              <span class="ticket-gate">Porte 04</span>
+              <span class="ticket-brand"><span class="material-symbols-rounded" aria-hidden="true">flight</span>{% trans "Carte d'embarquement" %}</span>
+              <span class="ticket-gate">{% trans "Porte 04" %}</span>
             </div>
             <div class="ticket-route" aria-hidden="true">
               <span class="ticket-code">IBA</span>
               <span class="ticket-path"><span class="material-symbols-rounded">flight</span></span>
               <span class="ticket-code">CRS</span>
             </div>
-            <h3>Croisières</h3>
-            <p>Explorez les côtes africaines autrement, en toute sérénité.</p>
+            <h3>{% trans "Croisières" %}</h3>
+            <p>{% trans "Explorez les côtes africaines autrement, en toute sérénité." %}</p>
           </div>
           <div class="ticket-stub">
-            <img src="{% static 'website/img/services/croisieres.jpg' %}" alt="Croisières" loading="lazy" />
+            <img src="{% static 'website/img/services/croisieres.jpg' %}" alt="{% trans 'Croisières' %}" loading="lazy" />
             <div class="ticket-stub-foot">
               <span class="ticket-barcode" aria-hidden="true"></span>
               <span class="ticket-no">IBA-CRS-04</span>
@@ -389,19 +397,19 @@
         <div class="ticket-inner">
           <div class="ticket-main">
             <div class="ticket-top">
-              <span class="ticket-brand"><span class="material-symbols-rounded" aria-hidden="true">flight</span>Carte d'embarquement</span>
-              <span class="ticket-gate">Porte 05</span>
+              <span class="ticket-brand"><span class="material-symbols-rounded" aria-hidden="true">flight</span>{% trans "Carte d'embarquement" %}</span>
+              <span class="ticket-gate">{% trans "Porte 05" %}</span>
             </div>
             <div class="ticket-route" aria-hidden="true">
               <span class="ticket-code">IBA</span>
               <span class="ticket-path"><span class="material-symbols-rounded">flight</span></span>
               <span class="ticket-code">LOC</span>
             </div>
-            <h3>Location</h3>
-            <p>Une voiture disponible dès votre arrivée, avec ou sans chauffeur.</p>
+            <h3>{% trans "Location" %}</h3>
+            <p>{% trans "Une voiture disponible dès votre arrivée, avec ou sans chauffeur." %}</p>
           </div>
           <div class="ticket-stub">
-            <img src="{% static 'website/img/services/location.jpg' %}" alt="Location de véhicules" loading="lazy" />
+            <img src="{% static 'website/img/services/location.jpg' %}" alt="{% trans 'Location de véhicules' %}" loading="lazy" />
             <div class="ticket-stub-foot">
               <span class="ticket-barcode" aria-hidden="true"></span>
               <span class="ticket-no">IBA-LOC-05</span>
@@ -414,19 +422,19 @@
         <div class="ticket-inner">
           <div class="ticket-main">
             <div class="ticket-top">
-              <span class="ticket-brand"><span class="material-symbols-rounded" aria-hidden="true">flight</span>Carte d'embarquement</span>
-              <span class="ticket-gate">Porte 06</span>
+              <span class="ticket-brand"><span class="material-symbols-rounded" aria-hidden="true">flight</span>{% trans "Carte d'embarquement" %}</span>
+              <span class="ticket-gate">{% trans "Porte 06" %}</span>
             </div>
             <div class="ticket-route" aria-hidden="true">
               <span class="ticket-code">IBA</span>
               <span class="ticket-path"><span class="material-symbols-rounded">flight</span></span>
               <span class="ticket-code">TRF</span>
             </div>
-            <h3>Transferts</h3>
-            <p>Un chauffeur vous attend à l'aéroport, où que vous atterrissiez.</p>
+            <h3>{% trans "Transferts" %}</h3>
+            <p>{% trans "Un chauffeur vous attend à l'aéroport, où que vous atterrissiez." %}</p>
           </div>
           <div class="ticket-stub">
-            <img src="{% static 'website/img/services/transferts.jpg' %}" alt="Transferts aéroport" loading="lazy" />
+            <img src="{% static 'website/img/services/transferts.jpg' %}" alt="{% trans 'Transferts aéroport' %}" loading="lazy" />
             <div class="ticket-stub-foot">
               <span class="ticket-barcode" aria-hidden="true"></span>
               <span class="ticket-no">IBA-TRF-06</span>
@@ -439,19 +447,19 @@
         <div class="ticket-inner">
           <div class="ticket-main">
             <div class="ticket-top">
-              <span class="ticket-brand"><span class="material-symbols-rounded" aria-hidden="true">flight</span>Carte d'embarquement</span>
-              <span class="ticket-gate">Porte 07</span>
+              <span class="ticket-brand"><span class="material-symbols-rounded" aria-hidden="true">flight</span>{% trans "Carte d'embarquement" %}</span>
+              <span class="ticket-gate">{% trans "Porte 07" %}</span>
             </div>
             <div class="ticket-route" aria-hidden="true">
               <span class="ticket-code">IBA</span>
               <span class="ticket-path"><span class="material-symbols-rounded">flight</span></span>
               <span class="ticket-code">ASR</span>
             </div>
-            <h3>Assurance</h3>
-            <p>Voyagez couvert, sans mauvaise surprise, où que vous soyez.</p>
+            <h3>{% trans "Assurance" %}</h3>
+            <p>{% trans "Voyagez couvert, sans mauvaise surprise, où que vous soyez." %}</p>
           </div>
           <div class="ticket-stub">
-            <img src="{% static 'website/img/services/assurance.jpg' %}" alt="Assurance voyage" loading="lazy" />
+            <img src="{% static 'website/img/services/assurance.jpg' %}" alt="{% trans 'Assurance voyage' %}" loading="lazy" />
             <div class="ticket-stub-foot">
               <span class="ticket-barcode" aria-hidden="true"></span>
               <span class="ticket-no">IBA-ASR-07</span>
@@ -464,19 +472,19 @@
         <div class="ticket-inner">
           <div class="ticket-main">
             <div class="ticket-top">
-              <span class="ticket-brand"><span class="material-symbols-rounded" aria-hidden="true">flight</span>Carte d'embarquement</span>
-              <span class="ticket-gate">Porte 08</span>
+              <span class="ticket-brand"><span class="material-symbols-rounded" aria-hidden="true">flight</span>{% trans "Carte d'embarquement" %}</span>
+              <span class="ticket-gate">{% trans "Porte 08" %}</span>
             </div>
             <div class="ticket-route" aria-hidden="true">
               <span class="ticket-code">IBA</span>
               <span class="ticket-path"><span class="material-symbols-rounded">flight</span></span>
               <span class="ticket-code">VSA</span>
             </div>
-            <h3>Visa &amp; pèlerinage</h3>
-            <p>Un accompagnement pas à pas pour vos démarches, y compris Hajj &amp; Omra.</p>
+            <h3>{% trans "Visa & pèlerinage" %}</h3>
+            <p>{% trans "Un accompagnement pas à pas pour vos démarches, y compris Hajj & Omra." %}</p>
           </div>
           <div class="ticket-stub">
-            <img src="{% static 'website/img/services/visa.jpg' %}" alt="Assistance visa et pèlerinage" loading="lazy" />
+            <img src="{% static 'website/img/services/visa.jpg' %}" alt="{% trans 'Assistance visa et pèlerinage' %}" loading="lazy" />
             <div class="ticket-stub-foot">
               <span class="ticket-barcode" aria-hidden="true"></span>
               <span class="ticket-no">IBA-VSA-08</span>
@@ -491,35 +499,35 @@
   <section class="destinations" id="destinations">
     <div class="container">
       <div class="section-head reveal">
-        <div class="eyebrow">Destinations populaires</div>
-        <h2 class="section-title" style="margin-top:10px">IBA vous emmène où cette saison</h2>
+        <div class="eyebrow">{% trans "Destinations populaires" %}</div>
+        <h2 class="section-title" style="margin-top:10px">{% trans "IBA vous emmène où cette saison" %}</h2>
       </div>
 
       <div class="destinations-grid reveal-stagger">
         <article class="dest-card">
-          <img src="{% static 'website/img/pattaya-chonburi-thailand-28-may-2019-beautiful-landscape-cityscape-pattaya-city-is-popular-destination-thailand-with-white-cloud-blue-sky.jpg' %}" alt="Vue aérienne d'Abidjan" loading="lazy" />
+          <img src="{% static 'website/img/pattaya-chonburi-thailand-28-may-2019-beautiful-landscape-cityscape-pattaya-city-is-popular-destination-thailand-with-white-cloud-blue-sky.jpg' %}" alt="{% trans "Vue aérienne d'Abidjan" %}" loading="lazy" />
           <div class="dest-scrim"></div>
           <div class="dest-body">
-            <span class="dest-tag">Direct · 2h50</span>
-            <h3>Douala <span class="material-symbols-rounded dest-plane" aria-hidden="true">flight</span><span class="bk-sr">vers</span> Abidjan</h3>
+            <span class="dest-tag">{% trans "Direct · 2h50" %}</span>
+            <h3>{% trans "Douala" %} <span class="material-symbols-rounded dest-plane" aria-hidden="true">flight</span><span class="bk-sr">{% trans "vers" %}</span> {% trans "Abidjan" %}</h3>
           </div>
         </article>
 
         <article class="dest-card">
-          <img src="{% static 'website/img/view-barcelona-spain.jpg' %}" alt="Architecture européenne" loading="lazy" />
+          <img src="{% static 'website/img/view-barcelona-spain.jpg' %}" alt="{% trans "Architecture européenne" %}" loading="lazy" />
           <div class="dest-scrim"></div>
           <div class="dest-body">
-            <span class="dest-tag">Meilleur prix</span>
-            <h3>Yaoundé <span class="material-symbols-rounded dest-plane" aria-hidden="true">flight</span><span class="bk-sr">vers</span> Paris</h3>
+            <span class="dest-tag">{% trans "Meilleur prix" %}</span>
+            <h3>{% trans "Yaoundé" %} <span class="material-symbols-rounded dest-plane" aria-hidden="true">flight</span><span class="bk-sr">{% trans "vers" %}</span> {% trans "Paris" %}</h3>
           </div>
         </article>
 
         <article class="dest-card">
-          <img src="{% static 'website/img/tropical-beach-with-palm-sri-lanka.jpg' %}" alt="Plage de Kribi" loading="lazy" />
+          <img src="{% static 'website/img/tropical-beach-with-palm-sri-lanka.jpg' %}" alt="{% trans "Plage de Kribi" %}" loading="lazy" />
           <div class="dest-scrim"></div>
           <div class="dest-body">
-            <span class="dest-tag">Week-end</span>
-            <h3>Circuit Kribi &amp; Lobé</h3>
+            <span class="dest-tag">{% trans "Week-end" %}</span>
+            <h3>{% trans "Circuit Kribi & Lobé" %}</h3>
           </div>
         </article>
       </div>
@@ -530,39 +538,39 @@
   <section class="guarantees container" id="garanties">
     <div class="guarantees-grid">
       <div class="reveal">
-        <div class="eyebrow">Pourquoi IBA</div>
-        <h2 class="section-title" style="margin:10px 0 28px">Voyagez l'esprit tranquille</h2>
+        <div class="eyebrow">{% trans "Pourquoi IBA" %}</div>
+        <h2 class="section-title" style="margin:10px 0 28px">{% trans "Voyagez l'esprit tranquille" %}</h2>
 
         <div class="guarantee-list">
           <div class="guarantee-item">
             <div class="guarantee-icon"><span class="material-symbols-rounded" aria-hidden="true">confirmation_number</span></div>
             <div>
-              <h3>Billet émis et garanti</h3>
-              <p>IBA vous garantit chaque réservation.</p>
+              <h3>{% trans "Billet émis et garanti" %}</h3>
+              <p>{% trans "IBA vous garantit chaque réservation." %}</p>
             </div>
           </div>
 
           <div class="guarantee-item">
             <div class="guarantee-icon"><span class="material-symbols-rounded" aria-hidden="true">event_repeat</span></div>
             <div>
-              <h3>Annulation gratuite 24h</h3>
-              <p>Changez d'avis sans frais dans les 24 heures suivant l'achat.</p>
+              <h3>{% trans "Annulation gratuite 24h" %}</h3>
+              <p>{% trans "Changez d'avis sans frais dans les 24 heures suivant l'achat." %}</p>
             </div>
           </div>
 
           <div class="guarantee-item">
             <div class="guarantee-icon"><span class="material-symbols-rounded" aria-hidden="true">lock</span></div>
             <div>
-              <h3>Paiement sécurisé</h3>
-              <p>Mobile Money MTN &amp; Orange, chiffré de bout en bout.</p>
+              <h3>{% trans "Paiement sécurisé" %}</h3>
+              <p>{% trans "Mobile Money MTN & Orange, chiffré de bout en bout." %}</p>
             </div>
           </div>
 
           <div class="guarantee-item">
             <div class="guarantee-icon"><span class="material-symbols-rounded" aria-hidden="true">support_agent</span></div>
             <div>
-              <h3>Assistance 7j/7</h3>
-              <p>Une équipe bilingue joignable à chaque étape du voyage.</p>
+              <h3>{% trans "Assistance 7j/7" %}</h3>
+              <p>{% trans "Une équipe bilingue joignable à chaque étape du voyage." %}</p>
             </div>
           </div>
         </div>
@@ -574,9 +582,9 @@
         <div class="hero-stripes"></div>
         <div class="guarantees-visual-content">
           <span class="material-symbols-rounded" aria-hidden="true">shield</span>
-          <h3 style="color:#fff; font-size:22px">Garantie IBA</h3>
-          <p style="color:var(--text-on-navy-soft); font:500 14px/1.7 var(--font-body); max-width:280px">
-            Sur chaque réservation, quel que soit le produit ou l'agence partenaire.
+        <h3 style="color:#fff; font-size:22px">{% trans "Garantie IBA" %}</h3>
+        <p style="color:var(--text-on-navy-soft); font:500 14px/1.7 var(--font-body); max-width:280px">
+            {% trans "Sur chaque réservation, quel que soit le produit ou l'agence partenaire." %}
           </p>
         </div>
       </div>
@@ -587,24 +595,24 @@
   <section class="pay">
     <div class="container">
       <div class="section-head reveal">
-        <div class="eyebrow">Paiement</div>
-        <h2 class="section-title" style="margin-top:10px">Payez comme vous voulez</h2>
+        <div class="eyebrow">{% trans "Paiement" %}</div>
+        <h2 class="section-title" style="margin-top:10px">{% trans "Payez comme vous voulez" %}</h2>
       </div>
 
       <div class="pay-grid reveal-stagger">
         <div class="pay-card">
           <div class="pay-icon" style="background:#FFF3DF; color:#B26A00"><span class="material-symbols-rounded" aria-hidden="true">smartphone</span></div>
           <div>
-            <h3>Mobile Money</h3>
-            <p>MTN MoMo &amp; Orange Money, en quelques secondes depuis votre téléphone.</p>
+            <h3>{% trans "Mobile Money" %}</h3>
+            <p>{% trans "MTN MoMo & Orange Money, en quelques secondes depuis votre téléphone." %}</p>
           </div>
         </div>
 
         <div class="pay-card">
           <div class="pay-icon" style="background:#E8F1FF; color:#002458"><span class="material-symbols-rounded" aria-hidden="true">loyalty</span></div>
           <div>
-            <h3>Miles de fidélité</h3>
-            <p>sMiles (Air Côte d'Ivoire), Star Miles (Camair-Co) — ou un mix des deux.</p>
+            <h3>{% trans "Miles de fidélité" %}</h3>
+            <p>{% trans "sMiles (Air Côte d'Ivoire), Star Miles (Camair-Co) — ou un mix des deux." %}</p>
           </div>
         </div>
       </div>
@@ -615,22 +623,22 @@
   <section class="app-promo container" id="app">
     <div class="app-promo-inner">
       <div class="app-promo-copy reveal">
-        <div class="eyebrow on-navy">Application mobile</div>
-        <h2>Toute la puissance d'IBA dans votre poche</h2>
-        <p>Recherchez, réservez et suivez vos voyages où que vous soyez. Disponible bientôt sur iOS et Android.</p>
+        <div class="eyebrow on-navy">{% trans "Application mobile" %}</div>
+        <h2>{% trans "Toute la puissance d'IBA dans votre poche" %}</h2>
+        <p>{% trans "Recherchez, réservez et suivez vos voyages où que vous soyez. Disponible bientôt sur iOS et Android." %}</p>
         <div class="store-badges">
           <span class="store-badge">
             <span class="material-symbols-rounded" aria-hidden="true">smartphone</span>
-            <span><small>Bientôt sur</small><strong>App Store</strong></span>
+            <span><small>{% trans "Bientôt sur" %}</small><strong>App Store</strong></span>
           </span>
           <span class="store-badge">
             <span class="material-symbols-rounded" aria-hidden="true">shop</span>
-            <span><small>Bientôt sur</small><strong>Google Play</strong></span>
+            <span><small>{% trans "Bientôt sur" %}</small><strong>Google Play</strong></span>
           </span>
         </div>
       </div>
       <div class="phone-mock reveal">
-        <img src="{% static 'website/img/app-preview.png' %}" alt="Aperçu de l'application IBA" />
+        <img src="{% static 'website/img/app-preview.png' %}" alt="{% trans "Aperçu de l'application IBA" %}" />
       </div>
     </div>
   </section>
@@ -638,35 +646,35 @@
   <!-- ============================================================ Testimonials -->
   <section class="testimonials container" id="avis">
     <div class="section-head reveal">
-      <div class="eyebrow">Ils voyagent avec IBA</div>
-      <h2 class="section-title" style="margin-top:10px">La confiance de milliers de voyageurs</h2>
+      <div class="eyebrow">{% trans "Ils voyagent avec IBA" %}</div>
+      <h2 class="section-title" style="margin-top:10px">{% trans "La confiance de milliers de voyageurs" %}</h2>
     </div>
 
     <div class="testi-grid reveal-stagger">
       <article class="testi-card">
-        <div class="testi-stars" aria-label="5 étoiles sur 5">★★★★★</div>
-        <p class="quote">« Réservation en 3 minutes depuis mon téléphone, paiement en Orange Money, e-billet immédiat. Exactement ce qu'il me fallait. »</p>
+        <div class="testi-stars" aria-label="{% trans '5 étoiles sur 5' %}">★★★★★</div>
+        <p class="quote">{% trans "« Réservation en 3 minutes depuis mon téléphone, paiement en Orange Money, e-billet immédiat. Exactement ce qu'il me fallait. »" %}</p>
         <div class="testi-person">
           <div class="testi-avatar">AN</div>
-          <div><strong>Aïcha N.</strong><span>Douala</span></div>
+          <div><strong>Aïcha N.</strong><span>{% trans "Douala" %}</span></div>
         </div>
       </article>
 
       <article class="testi-card">
-        <div class="testi-stars" aria-label="5 étoiles sur 5">★★★★★</div>
-        <p class="quote">« Le circuit Kribi organisé par l'agence partenaire était impeccable, transferts inclus et guide très pro. »</p>
+        <div class="testi-stars" aria-label="{% trans '5 étoiles sur 5' %}">★★★★★</div>
+        <p class="quote">{% trans "« Le circuit Kribi organisé par l'agence partenaire était impeccable, transferts inclus et guide très pro. »" %}</p>
         <div class="testi-person">
           <div class="testi-avatar">JB</div>
-          <div><strong>Jean-Baptiste K.</strong><span>Yaoundé</span></div>
+          <div><strong>Jean-Baptiste K.</strong><span>{% trans "Yaoundé" %}</span></div>
         </div>
       </article>
 
       <article class="testi-card">
-        <div class="testi-stars" aria-label="5 étoiles sur 5">★★★★★</div>
-        <p class="quote">« J'ai pu payer mon vol Paris avec mes sMiles cumulés. Simple, rapide, et l'assistance a répondu en quelques minutes. »</p>
+        <div class="testi-stars" aria-label="{% trans '5 étoiles sur 5' %}">★★★★★</div>
+        <p class="quote">{% trans "« J'ai pu payer mon vol Paris avec mes sMiles cumulés. Simple, rapide, et l'assistance a répondu en quelques minutes. »" %}</p>
         <div class="testi-person">
           <div class="testi-avatar">SM</div>
-          <div><strong>Sarah M.</strong><span>Abidjan</span></div>
+          <div><strong>Sarah M.</strong><span>{% trans "Abidjan" %}</span></div>
         </div>
       </article>
     </div>
@@ -678,41 +686,42 @@
       <div class="footer-grid">
         <div>
           <img class="footer-logo" src="{% static 'website/img/IBA-logo.png' %}" alt="IBA Logo" />
-          <p class="tag">La marketplace de voyage qui connecte l'Afrique au monde — vols, hôtels, circuits et plus, payables en Mobile Money ou en miles.</p>
+          <p class="tag">{% trans "La marketplace de voyage qui connecte l'Afrique au monde — vols, hôtels, circuits et plus, payables en Mobile Money ou en miles." %}</p>
         </div>
 
         <div>
-          <h4>Pages</h4>
+          <h4>{% trans "Pages" %}</h4>
           <ul>
-            <li><a href="{% url 'website:home' %}">Accueil</a></li>
-            <li><a href="{% url 'website:services' %}">Services</a></li>
-            <li><a href="{% url 'website:team' %}">Équipe</a></li>
-            <li><a href="{% url 'website:contact' %}">Contact</a></li>
+            <li><a href="{% url 'website:home' %}">{% trans "Accueil" %}</a></li>
+            <li><a href="{% url 'website:services' %}">{% trans "Services" %}</a></li>
+            <li><a href="{% url 'website:team' %}">{% trans "Équipe" %}</a></li>
+            <li><a href="{% url 'website:contact' %}">{% trans "Contact" %}</a></li>
           </ul>
         </div>
 
         <div>
           <h4>IBA</h4>
           <ul>
-            <li><a href="#garanties">Garanties</a></li>
-            <li><a href="#avis">Avis voyageurs</a></li>
-            <li><a href="#app">Application</a></li>
-            <li><a href="{% url 'website:contact' %}">Nous contacter</a></li>
+            <li><a href="#garanties">{% trans "Garanties" %}</a></li>
+            <li><a href="#avis">{% trans "Avis voyageurs" %}</a></li>
+            <li><a href="#app">{% trans "Application" %}</a></li>
+            <li><a href="mailto:{{ iba.email }}">{{ iba.email }}</a></li>
+            <li><a href="{% url 'website:contact' %}">{% trans "Nous contacter" %}</a></li>
           </ul>
         </div>
 
         <div>
-          <h4>Légal</h4>
+          <h4>{% trans "Légal" %}</h4>
           <ul>
-            <li><a href="#">Conditions d'utilisation</a></li>
-            <li><a href="#">Contrat d'utilisation</a></li>
-            <li><a href="#">Politique de confidentialité</a></li>  
+            <li><a href="#">{% trans "Conditions d'utilisation" %}</a></li>
+            <li><a href="#">{% trans "Contrat d'utilisation" %}</a></li>
+            <li><a href="#">{% trans "Politique de confidentialité" %}</a></li>
           </ul>
         </div>
       </div>
 
       <div class="footer-bottom">
-        <span>© {% now "Y" %} IBA — un produit de AMG. Tous droits réservés.</span>
+        <span>© {% now "Y" %} IBA — {% trans "un produit de AMG. Tous droits réservés." %}</span>
         <div class="footer-socials">
           <a href="https://www.tiktok.com/@internationalebusinessav?is_from_webapp=1&amp;sender_device=pc" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
@@ -732,6 +741,68 @@
   </footer>
 
   <!-- Scripts -->
+  {% trans "Le numéro WhatsApp de l'agence n'est pas encore configuré. Contactez-nous depuis la page Contact." as t_wa_not_configured %}
+  {% trans "WhatsApp s'est ouvert avec votre demande : il ne reste qu'à appuyer sur Envoyer." as t_wa_ready %}
+  {% trans "WhatsApp s'est ouvert : collez-y votre demande, elle a été copiée." as t_wa_ready_copy %}
+  {% trans "Aucun aéroport trouvé" as t_no_airport %}
+  {% trans "Service indisponible, réessayez." as t_service_unavailable %}
+  {% trans "L'arrivée doit être différente du départ" as t_route_same %}
+  {% trans "Sélectionnez un aéroport dans la liste" as t_select_airport %}
+  {% trans "Le champ Départ est obligatoire" as t_origin_required %}
+  {% trans "Le champ Arrivée est obligatoire" as t_dest_required %}
+  {% trans "Le champ Date de départ est obligatoire" as t_depart_required %}
+  {% trans "La date de départ est déjà passée" as t_depart_past %}
+  {% trans "Le champ Retour est obligatoire" as t_return_required %}
+  {% trans "Le retour doit être après le départ" as t_return_after %}
+  {% trans "Le champ Numéro de réservation est obligatoire" as t_pnr_required %}
+  {% trans "Numéro invalide : lettres et chiffres uniquement, 5 à 50 caractères" as t_pnr_invalid %}
+  {% trans "Le champ Nom de famille est obligatoire" as t_last_name_required %}
+  {% trans "Bonjour IBA, je souhaite réserver un vol." as t_wa_flight_greeting %}
+  {% trans "Trajet" as t_wa_route %}
+  {% trans "Type" as t_wa_trip_type %}
+  {% trans "Aller-retour" as t_wa_round %}
+  {% trans "Aller simple" as t_wa_oneway %}
+  {% trans "Départ" as t_wa_depart %}
+  {% trans "Retour" as t_wa_return %}
+  {% trans "Passagers" as t_wa_passengers %}
+  {% trans "Pouvez-vous m'indiquer les disponibilités et les tarifs ? Merci." as t_wa_flight_ask %}
+  {% trans "Bonjour IBA, je souhaite gérer ma réservation." as t_wa_manage_greeting %}
+  {% trans "Numéro de réservation" as t_wa_pnr %}
+  {% trans "Nom" as t_wa_name %}
+  {% trans "Merci de me recontacter." as t_wa_manage_thanks %}
+  <script>
+    window.IBA_I18N = {
+      waNotConfigured: "{{ t_wa_not_configured|escapejs }}",
+      waReady: "{{ t_wa_ready|escapejs }}",
+      waReadyCopy: "{{ t_wa_ready_copy|escapejs }}",
+      noAirport: "{{ t_no_airport|escapejs }}",
+      serviceUnavailable: "{{ t_service_unavailable|escapejs }}",
+      routeSame: "{{ t_route_same|escapejs }}",
+      selectAirport: "{{ t_select_airport|escapejs }}",
+      originRequired: "{{ t_origin_required|escapejs }}",
+      destRequired: "{{ t_dest_required|escapejs }}",
+      departRequired: "{{ t_depart_required|escapejs }}",
+      departPast: "{{ t_depart_past|escapejs }}",
+      returnRequired: "{{ t_return_required|escapejs }}",
+      returnAfterDepart: "{{ t_return_after|escapejs }}",
+      pnrRequired: "{{ t_pnr_required|escapejs }}",
+      pnrInvalid: "{{ t_pnr_invalid|escapejs }}",
+      lastNameRequired: "{{ t_last_name_required|escapejs }}",
+      waFlightGreeting: "{{ t_wa_flight_greeting|escapejs }}",
+      waRoute: "{{ t_wa_route|escapejs }}",
+      waTripType: "{{ t_wa_trip_type|escapejs }}",
+      waRound: "{{ t_wa_round|escapejs }}",
+      waOneway: "{{ t_wa_oneway|escapejs }}",
+      waDepart: "{{ t_wa_depart|escapejs }}",
+      waReturn: "{{ t_wa_return|escapejs }}",
+      waPassengers: "{{ t_wa_passengers|escapejs }}",
+      waFlightAsk: "{{ t_wa_flight_ask|escapejs }}",
+      waManageGreeting: "{{ t_wa_manage_greeting|escapejs }}",
+      waPnr: "{{ t_wa_pnr|escapejs }}",
+      waName: "{{ t_wa_name|escapejs }}",
+      waManageThanks: "{{ t_wa_manage_thanks|escapejs }}"
+    };
+  </script>
   <script src="{% static 'website/js/home.js' %}"></script>
   <script src="{% static 'website/js/search.js' %}"></script>
 </body>

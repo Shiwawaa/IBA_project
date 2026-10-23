@@ -2,6 +2,7 @@
 .bkp { background: var(--bg); }
 .bkp-header { background: var(--navy); padding: 14px 0; }
 .bkp-header-inner { display: flex; align-items: center; justify-content: space-between; }
+.bkp-actions { display: flex; align-items: center; gap: 12px; }
 .bkp-logo { height: 36px; width: auto; }
 .bkp-back { display: inline-flex; align-items: center; gap: 8px; color: #fff; font: 600 13.5px var(--font-body); padding: 9px 14px; border-radius: 10px; border: 1.5px solid rgba(255,255,255,.3); }
 .bkp-back:hover { background: rgba(255,255,255,.12); }

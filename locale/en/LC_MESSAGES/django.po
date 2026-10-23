@@ -1,0 +1,882 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: IBA\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "(Administrateur : ajoutez les membres et leurs photos dans l'administration → Personnel.)"
+msgstr "(Administrator: add team members and photos in the admin → Staff.)"
+
+msgid "(Administrateur : lancez python manage.py seed_services ou ajoutez des services dans l'administration.)"
+msgstr "(Administrator: run python manage.py seed_services or add services in the admin.)"
+
+msgid "5 étoiles sur 5"
+msgstr "5 out of 5 stars"
+
+msgid "Abidjan"
+msgstr "Abidjan"
+
+msgid "Accueil"
+msgstr "Home"
+
+msgid "Accédez à la console IBA."
+msgstr "Access the IBA console."
+
+msgid "Administrateur : renseignez IBA_MAP_QUERY (ou IBA_MAP_EMBED_URL) dans config/settings.py pour afficher la carte Google Maps."
+msgstr "Administrator: set IBA_MAP_QUERY (or IBA_MAP_EMBED_URL) in config/settings.py to display the Google Maps map."
+
+msgid "Administrateur : renseignez IBA_WHATSAPP, IBA_PHONE, IBA_EMAIL et IBA_ADDRESS dans config/settings.py pour les afficher ici."
+msgstr "Administrator: set IBA_WHATSAPP, IBA_PHONE, IBA_EMAIL and IBA_ADDRESS in config/settings.py to display them here."
+
+msgid "Adresse"
+msgstr "Address"
+
+msgid "Adresse e-mail"
+msgstr "Email address"
+
+msgid "Adresse e-mail invalide."
+msgstr "Invalid email address."
+
+msgid "Adresse e-mail*"
+msgstr "Email address*"
+
+msgid "Agences partenaires"
+msgstr "Partner agencies"
+
+msgid "Aller"
+msgstr "Outbound"
+
+msgid "Aller simple"
+msgstr "One way"
+
+msgid "Aller-retour"
+msgstr "Round trip"
+
+msgid "Annulation gratuite 24h"
+msgstr "Free cancellation within 24h"
+
+msgid "Annuler cette réservation ?"
+msgstr "Cancel this booking?"
+
+msgid "Annuler la réservation"
+msgstr "Cancel booking"
+
+msgid "Annulée"
+msgstr "Cancelled"
+
+msgid "Aperçu de l'application IBA"
+msgstr "IBA app preview"
+
+msgid "Application"
+msgstr "App"
+
+msgid "Application mobile"
+msgstr "Mobile app"
+
+msgid "Architecture européenne"
+msgstr "European architecture"
+
+msgid "Arrivée"
+msgstr "To"
+
+msgid "Arrivée*"
+msgstr "To*"
+
+msgid "Assistance 7j/7"
+msgstr "24/7 assistance"
+
+msgid "Assistance visa et pèlerinage"
+msgstr "Visa and pilgrimage assistance"
+
+msgid "Assurance"
+msgstr "Insurance"
+
+msgid "Assurance voyage"
+msgstr "Travel insurance"
+
+msgid "Aucun aéroport trouvé"
+msgstr "No airport found"
+
+msgid "Aucune réservation ne correspond à ces informations."
+msgstr "No booking matches this information."
+
+msgid "Autre demande"
+msgstr "Other request"
+
+msgid "Avis voyageurs"
+msgstr "Traveller reviews"
+
+msgid "Aéroport de départ ou d'arrivée invalide."
+msgstr "Invalid departure or arrival airport."
+
+msgid "Bientôt sur"
+msgstr "Coming soon on"
+
+msgid "Bienvenue, %(username)s. Cette page est un point de départ pour votre tableau de bord."
+msgstr "Welcome, %(username)s. This page is a starting point for your dashboard."
+
+msgid "Billet émis et garanti"
+msgstr "Ticket issued and guaranteed"
+
+msgid "Bonjour IBA, je souhaite gérer ma réservation."
+msgstr "Hello IBA, I would like to manage my booking."
+
+msgid "Bonjour IBA, je souhaite obtenir des informations sur le service"
+msgstr "Hello IBA, I would like information about the service"
+
+msgid "Bonjour IBA, je souhaite réserver un vol."
+msgstr "Hello IBA, I would like to book a flight."
+
+msgid "Carte d'embarquement"
+msgstr "Boarding pass"
+
+msgid "Ce vol n'existe plus."
+msgstr "This flight no longer exists."
+
+msgid "Cette réservation ne peut plus être annulée."
+msgstr "This booking can no longer be cancelled."
+
+msgid "Changez d'avis sans frais dans les 24 heures suivant l'achat."
+msgstr "Change your mind free of charge within 24 hours of purchase."
+
+msgid "Chercher"
+msgstr "Search"
+
+msgid "Choisissez comment nous contacter à propos de ce service."
+msgstr "Choose how to contact us about this service."
+
+msgid "Choisissez un sujet dans la liste."
+msgstr "Choose a subject from the list."
+
+msgid "Circuit Kribi & Lobé"
+msgstr "Kribi & Lobé tour"
+
+msgid "Circuits"
+msgstr "Tours"
+
+msgid "Circuits touristiques"
+msgstr "Sightseeing tours"
+
+msgid "Code alphanumérique de 5 à 50 caractères"
+msgstr "Alphanumeric code, 5 to 50 characters"
+
+msgid "Comparez et réservez au meilleur tarif sur les compagnies desservant l'Afrique."
+msgstr "Compare and book the best fares on airlines serving Africa."
+
+msgid "Conditions d'utilisation"
+msgstr "Terms of use"
+
+msgid "Confirmée"
+msgstr "Confirmed"
+
+msgid "Connexion"
+msgstr "Sign in"
+
+msgid "Console"
+msgstr "Console"
+
+msgid "Console IBA"
+msgstr "IBA Console"
+
+msgid "Contact"
+msgstr "Contact"
+
+msgid "Continuer"
+msgstr "Continue"
+
+msgid "Contrat d'utilisation"
+msgstr "User agreement"
+
+msgid "Croisières"
+msgstr "Cruises"
+
+msgid "Date de départ invalide."
+msgstr "Invalid departure date."
+
+msgid "Date de départ*"
+msgstr "Departure date*"
+
+msgid "Date de retour invalide."
+msgstr "Invalid return date."
+
+msgid "Date de retour*"
+msgstr "Return date*"
+
+msgid "Dates"
+msgstr "Dates"
+
+msgid "Demande d'information"
+msgstr "Information request"
+
+msgid "Demander :"
+msgstr "Ask about:"
+
+msgid "Demander ce service"
+msgstr "Request this service"
+
+msgid "Des adresses sélectionnées, du budget au premium, partout sur le continent."
+msgstr "Selected addresses, from budget to premium, across the continent."
+
+msgid "Des itinéraires clé en main avec guide bilingue et transferts inclus."
+msgstr "Ready-made itineraries with a bilingual guide and transfers included."
+
+msgid "Destinations populaires"
+msgstr "Popular destinations"
+
+msgid "Direct · 2h50"
+msgstr "Direct · 2h50"
+
+msgid "Dites-nous où vous voulez aller, nous nous occupons du reste."
+msgstr "Tell us where you want to go, we'll handle the rest."
+
+msgid "Douala"
+msgstr "Douala"
+
+msgid "Découvrez ce qu'IBA peut organiser pour vous. Cliquez sur un service pour nous écrire directement à son sujet."
+msgstr "Discover what IBA can organise for you. Click a service to write to us directly about it."
+
+msgid "Découvrir"
+msgstr "Discover"
+
+msgid "Départ"
+msgstr "From"
+
+msgid "Départ*"
+msgstr "From*"
+
+msgid "Départs · IBA"
+msgstr "Departures · IBA"
+
+msgid "Désolé, il n'y a plus assez de places sur ce vol. Relancez la recherche."
+msgstr "Sorry, there are no longer enough seats on this flight. Please search again."
+
+msgid "E-mail"
+msgstr "Email"
+
+msgid "En attente de paiement"
+msgstr "Awaiting payment"
+
+msgid "Envoyer le message"
+msgstr "Send message"
+
+msgid "Envoyez-nous un message"
+msgstr "Send us a message"
+
+msgid "Expirée"
+msgstr "Expired"
+
+msgid "Explorez les côtes africaines autrement, en toute sérénité."
+msgstr "Explore the African coast differently, with complete peace of mind."
+
+msgid "Fermer"
+msgstr "Close"
+
+msgid "Formulaire de contact"
+msgstr "Contact form"
+
+msgid "Garantie IBA"
+msgstr "IBA Guarantee"
+
+msgid "Garanties"
+msgstr "Guarantees"
+
+msgid "Gérer ma réservation"
+msgstr "Manage my booking"
+
+msgid "Horaires"
+msgstr "Opening hours"
+
+msgid "Hôtels"
+msgstr "Hotels"
+
+msgid "IBA vous emmène où cette saison"
+msgstr "Where IBA takes you this season"
+
+msgid "IBA vous garantit chaque réservation."
+msgstr "IBA guarantees every booking."
+
+msgid "IBA — International Business Aviation. Flights, hotels, tours and more: we organise your whole trip."
+msgstr "IBA — International Business Aviation. Flights, hotels, tours and more: we organise your whole trip."
+
+msgid "IBA — Le Nec plus ultra pour votre satisfaction"
+msgstr "IBA — The ultimate in satisfaction"
+
+msgid "IBA — Voyagez léger, réservez malin"
+msgstr "IBA — Travel light, book smart"
+
+msgid "Identifiant ou mot de passe incorrect."
+msgstr "Incorrect username or password."
+
+msgid "Ils voyagent avec IBA"
+msgstr "They travel with IBA"
+
+msgid "Impossible de générer un numéro de réservation. Réessayez."
+msgstr "Unable to generate a booking number. Please try again."
+
+msgid "Indiquez votre adresse e-mail."
+msgstr "Please enter your email address."
+
+msgid "Indiquez votre nom."
+msgstr "Please enter your name."
+
+msgid "International Business Aviation"
+msgstr "International Business Aviation"
+
+msgid "Itinéraire"
+msgstr "Route"
+
+msgid "L'arrivée doit être différente du départ"
+msgstr "Arrival must be different from departure"
+
+msgid "L'équipe sera bientôt présentée ici."
+msgstr "Our team will be introduced here soon."
+
+msgid "La confiance de milliers de voyageurs"
+msgstr "Trusted by thousands of travellers"
+
+msgid "La date de départ est déjà passée"
+msgstr "The departure date is in the past"
+
+msgid "La marketplace de voyage qui connecte l'Afrique au monde — vols, hôtels, circuits et plus, payables en Mobile Money ou en miles."
+msgstr "The travel marketplace connecting Africa to the world — flights, hotels, tours and more, payable with Mobile Money or miles."
+
+msgid "La marketplace de voyage qui connecte l'Afrique au monde."
+msgstr "The travel marketplace connecting Africa to the world."
+
+msgid "Langue"
+msgstr "Language"
+
+msgid "Le Nec plus ultra pour votre satisfaction."
+msgstr "The ultimate in satisfaction."
+
+msgid "Le bouton WhatsApp ouvre la conversation, mais le message ci-dessus n'est pas pré-rempli avec ce type de lien."
+msgstr "The WhatsApp button opens the chat, but the message above is not pre-filled with this type of link."
+
+msgid "Le champ Arrivée est obligatoire"
+msgstr "The To field is required"
+
+msgid "Le champ Date de départ est obligatoire"
+msgstr "The departure date field is required"
+
+msgid "Le champ Départ est obligatoire"
+msgstr "The From field is required"
+
+msgid "Le champ Nom de famille est obligatoire"
+msgstr "The last name field is required"
+
+msgid "Le champ Numéro de réservation est obligatoire"
+msgstr "The booking number field is required"
+
+msgid "Le champ Retour est obligatoire"
+msgstr "The return field is required"
+
+msgid "Le départ et l'arrivée doivent être différents."
+msgstr "Departure and arrival must be different."
+
+msgid "Le nombre de passagers doit être compris entre 1 et 9."
+msgstr "The number of passengers must be between 1 and 9."
+
+msgid "Le numéro WhatsApp de l'agence n'est pas encore configuré. Contactez-nous depuis la page Contact."
+msgstr "The agency's WhatsApp number is not configured yet. Contact us from the Contact page."
+
+msgid "Le retour doit être après le départ"
+msgstr "The return must be after departure"
+
+msgid "Le vol %(number)s n'est plus disponible pour %(adults)s passager(s)."
+msgstr "Flight %(number)s is no longer available for %(adults)s passenger(s)."
+
+msgid "Le vol %(number)s n'est plus ouvert à la vente."
+msgstr "Flight %(number)s is no longer on sale."
+
+msgid "Le vol retour choisi n'est pas compatible avec le vol aller."
+msgstr "The selected return flight is not compatible with the outbound flight."
+
+msgid "Le vol retour n'est pas compatible avec le vol aller."
+msgstr "The return flight is not compatible with the outbound flight."
+
+msgid "Les personnes qui préparent votre voyage"
+msgstr "The people behind your trip"
+
+msgid "Localisation d'IBA sur Google Maps"
+msgstr "IBA location on Google Maps"
+
+msgid "Location"
+msgstr "Car rental"
+
+msgid "Location de véhicules"
+msgstr "Car rental"
+
+msgid "Légal"
+msgstr "Legal"
+
+msgid "MTN MoMo & Orange Money, en quelques secondes depuis votre téléphone."
+msgstr "MTN MoMo & Orange Money, in seconds from your phone."
+
+msgid "Meilleur prix"
+msgstr "Best price"
+
+msgid "Menu"
+msgstr "Menu"
+
+msgid "Merci ! Votre message a bien été transmis à IBA. Nous vous répondons très vite."
+msgstr "Thank you! Your message has been sent to IBA. We'll get back to you very soon."
+
+msgid "Merci de me recontacter."
+msgstr "Please contact me again."
+
+msgid "Merci,"
+msgstr "Thank you,"
+
+msgid "Miles de fidélité"
+msgstr "Loyalty miles"
+
+msgid "Mobile Money"
+msgstr "Mobile Money"
+
+msgid "Mobile Money MTN & Orange, chiffré de bout en bout."
+msgstr "MTN & Orange Mobile Money, encrypted end to end."
+
+msgid "Modifier"
+msgstr "Edit"
+
+msgid "Mot de passe"
+msgstr "Password"
+
+msgid "Navigation mobile"
+msgstr "Mobile navigation"
+
+msgid "Ne pas remplir"
+msgstr "Do not fill"
+
+msgid "Nom"
+msgstr "Last name"
+
+msgid "Nom complet"
+msgstr "Full name"
+
+msgid "Nom complet*"
+msgstr "Full name*"
+
+msgid "Nom d'utilisateur"
+msgstr "Username"
+
+msgid "Nom de famille"
+msgstr "Last name"
+
+msgid "Nom tel qu'il apparaît sur la réservation (ou code groupe)"
+msgstr "Name as it appears on the booking (or group code)"
+
+msgid "Nombre de passagers"
+msgstr "Number of passengers"
+
+msgid "Nos services"
+msgstr "Our services"
+
+msgid "Nos services seront bientôt présentés ici."
+msgstr "Our services will be introduced here soon."
+
+msgid "Nos services — IBA"
+msgstr "Our services — IBA"
+
+msgid "Note moyenne voyageurs"
+msgstr "Average traveller rating"
+
+msgid "Notre localisation"
+msgstr "Our location"
+
+msgid "Notre équipe"
+msgstr "Our team"
+
+msgid "Notre équipe — IBA"
+msgstr "Our team — IBA"
+
+msgid "Nous contacter"
+msgstr "Contact us"
+
+msgid "Nous contacter — IBA"
+msgstr "Contact us — IBA"
+
+msgid "Nous joindre"
+msgstr "Get in touch"
+
+msgid "Nouveau message reçu depuis le site IBA"
+msgstr "New message received from the IBA website"
+
+msgid "Nouvelle recherche"
+msgstr "New search"
+
+msgid "Numéro de réservation"
+msgstr "Booking number"
+
+msgid "Numéro de téléphone invalide (8 à 20 chiffres, « + » autorisé)."
+msgstr "Invalid phone number (8 to 20 digits, \"+\" allowed)."
+
+msgid "Numéro invalide (8 à 20 chiffres, « + » autorisé)."
+msgstr "Invalid number (8 to 20 digits, \"+\" allowed)."
+
+msgid "Numéro invalide : lettres et chiffres uniquement, 5 à 50 caractères"
+msgstr "Invalid number: letters and digits only, 5 to 50 characters"
+
+msgid "Ouvrir dans Google Maps"
+msgstr "Open in Google Maps"
+
+msgid "Où nous trouver"
+msgstr "Where to find us"
+
+msgid "Pages"
+msgstr "Pages"
+
+msgid "Paiement"
+msgstr "Payment"
+
+msgid "Paiement reçu le"
+msgstr "Payment received on"
+
+msgid "Paiement sécurisé"
+msgstr "Secure payment"
+
+msgid "Paris"
+msgstr "Paris"
+
+msgid "Passager %(n)s (adulte)"
+msgstr "Passenger %(n)s (adult)"
+
+msgid "Passager %(n)s : renseignez un prénom et un nom valides, tels qu'ils figurent sur la pièce d'identité."
+msgstr "Passenger %(n)s: enter a valid first and last name, as shown on the ID document."
+
+msgid "Passagers"
+msgstr "Passengers"
+
+msgid "Passé ce délai, la réservation est annulée automatiquement et les places sont libérées."
+msgstr "After this time, the booking is automatically cancelled and the seats are released."
+
+msgid "Payez comme vous voulez"
+msgstr "Pay however you like"
+
+msgid "Pays desservis"
+msgstr "Countries served"
+
+msgid "Plage de Kribi"
+msgstr "Kribi beach"
+
+msgid "Politique de confidentialité"
+msgstr "Privacy policy"
+
+msgid "Porte 01"
+msgstr "Gate 01"
+
+msgid "Porte 02"
+msgstr "Gate 02"
+
+msgid "Porte 03"
+msgstr "Gate 03"
+
+msgid "Porte 04"
+msgstr "Gate 04"
+
+msgid "Porte 05"
+msgstr "Gate 05"
+
+msgid "Porte 06"
+msgstr "Gate 06"
+
+msgid "Porte 07"
+msgstr "Gate 07"
+
+msgid "Porte 08"
+msgstr "Gate 08"
+
+msgid "Pour toute modification ou annulation, contactez l'agence à"
+msgstr "For any change or cancellation, contact the agency at"
+
+msgid "Pourquoi IBA"
+msgstr "Why IBA"
+
+msgid "Pourriez-vous m'en dire plus ?"
+msgstr "Could you tell me more?"
+
+msgid "Pouvez-vous m'indiquer les disponibilités et les tarifs ? Merci."
+msgstr "Could you tell me the availability and prices? Thank you."
+
+msgid "Prénom"
+msgstr "First name"
+
+msgid "Rechercher un vol"
+msgstr "Search a flight"
+
+msgid "Recherchez, réservez et suivez vos voyages où que vous soyez. Disponible bientôt sur iOS et Android."
+msgstr "Search, book and track your trips wherever you are. Coming soon on iOS and Android."
+
+msgid "Retour"
+msgstr "Return"
+
+msgid "Retour au site"
+msgstr "Back to the site"
+
+msgid "Retour à la recherche"
+msgstr "Back to search"
+
+msgid "Récapitulatif"
+msgstr "Summary"
+
+msgid "Réponse rapide · ouvre WhatsApp"
+msgstr "Quick reply · opens WhatsApp"
+
+msgid "Réservation"
+msgstr "Booking"
+
+msgid "Réservation d'hôtels"
+msgstr "Hotel booking"
+
+msgid "Réservation de vols"
+msgstr "Flight booking"
+
+msgid "Réserver et bloquer mes places"
+msgstr "Book and hold my seats"
+
+msgid "Réserver un vol"
+msgstr "Book a flight"
+
+msgid "Résultats"
+msgstr "Results"
+
+msgid "Saisissez les noms exactement comme sur la pièce d'identité ou le passeport."
+msgstr "Enter names exactly as they appear on the ID card or passport."
+
+msgid "Se connecter"
+msgstr "Sign in"
+
+msgid "Se déconnecter"
+msgstr "Sign out"
+
+msgid "Service indisponible, réessayez."
+msgstr "Service unavailable, please try again."
+
+msgid "Services"
+msgstr "Services"
+
+msgid "Seule une réservation en attente peut être marquée payée."
+msgstr "Only a pending booking can be marked as paid."
+
+msgid "Sujet"
+msgstr "Subject"
+
+msgid "Sujet*"
+msgstr "Subject*"
+
+msgid "Sur chaque réservation, quel que soit le produit ou l'agence partenaire."
+msgstr "On every booking, whatever the product or partner agency."
+
+msgid "Sélection de vol invalide."
+msgstr "Invalid flight selection."
+
+msgid "Sélectionnez un aéroport dans la liste"
+msgstr "Select an airport from the list"
+
+msgid "Total"
+msgstr "Total"
+
+msgid "Total estimé"
+msgstr "Estimated total"
+
+msgid "Tous vos voyages, une seule agence"
+msgstr "All your travel, one agency"
+
+msgid "Toute la puissance d'IBA dans votre poche"
+msgstr "All the power of IBA in your pocket"
+
+msgid "Trajet"
+msgstr "Route"
+
+msgid "Transferts"
+msgstr "Transfers"
+
+msgid "Transferts aéroport"
+msgstr "Airport transfers"
+
+msgid "Trop de messages envoyés depuis cet appareil. Réessayez dans une heure."
+msgstr "Too many messages sent from this device. Try again in an hour."
+
+msgid "Trop de tentatives. Réessayez dans quelques minutes."
+msgstr "Too many attempts. Try again in a few minutes."
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Type de recherche"
+msgstr "Search type"
+
+msgid "Téléphone"
+msgstr "Phone"
+
+msgid "Téléphone (facultatif)"
+msgstr "Phone (optional)"
+
+msgid "Un accompagnement pas à pas pour vos démarches, y compris Hajj & Omra."
+msgstr "Step-by-step support with your paperwork, including Hajj & Umrah."
+
+msgid "Un chauffeur vous attend à l'aéroport, où que vous atterrissiez."
+msgstr "A driver waits for you at the airport, wherever you land."
+
+msgid "Un projet de voyage ? Parlons-en."
+msgstr "A travel project? Let's talk."
+
+msgid "Une voiture disponible dès votre arrivée, avec ou sans chauffeur."
+msgstr "A car ready when you arrive, with or without a driver."
+
+msgid "Une équipe bilingue joignable à chaque étape du voyage."
+msgstr "A bilingual team available at every stage of your trip."
+
+msgid "Une équipe à votre écoute, avant, pendant et après votre départ."
+msgstr "A team that listens, before, during and after your trip."
+
+msgid "Visa & pèlerinage"
+msgstr "Visa & pilgrimage"
+
+msgid "Vol"
+msgstr "Flight"
+
+msgid "Vol aller"
+msgstr "Outbound flight"
+
+msgid "Vol retour"
+msgstr "Return flight"
+
+msgid "Vols"
+msgstr "Flights"
+
+msgid "Vols, hôtels, circuits, croisières, location, transferts, assurance et visa — réservez tout votre voyage en Afrique en une seule application. Payez en Mobile Money ou en miles."
+msgstr "Flights, hotels, tours, cruises, car rental, transfers, insurance and visas — book your whole trip to Africa in a single app. Pay with Mobile Money or miles."
+
+msgid "Vos informations"
+msgstr "Your details"
+
+msgid "Vos places sont bloquées 24 h (ou jusqu'à 2 h avant le départ). Sans paiement dans ce délai, la réservation est annulée automatiquement."
+msgstr "Your seats are held for 24 hours (or until 2 hours before departure). Without payment within that time, the booking is automatically cancelled."
+
+msgid "Votre carte d'embarquement pour tout le voyage"
+msgstr "Your boarding pass for the whole journey"
+
+msgid "Votre demande est envoyée à l'agence sur WhatsApp : un conseiller vous aide à modifier ou annuler votre réservation."
+msgstr "Your request is sent to the agency on WhatsApp: an advisor will help you change or cancel your booking."
+
+msgid "Votre demande est envoyée à l'agence sur WhatsApp : un conseiller vous répond avec les disponibilités et les tarifs."
+msgstr "Your request is sent to the agency on WhatsApp: an advisor will reply with availability and prices."
+
+msgid "Votre message"
+msgstr "Your message"
+
+msgid "Votre message a bien été enregistré, mais l'envoi automatique a échoué. Écrivez-nous directement à <a href=\"mailto:%(email)s\">%(email)s</a>."
+msgstr "Your message was saved, but automatic sending failed. Write to us directly at <a href=\"mailto:%(email)s\">%(email)s</a>."
+
+msgid "Votre message est trop court (10 caractères minimum)."
+msgstr "Your message is too short (minimum 10 characters)."
+
+msgid "Votre message*"
+msgstr "Your message*"
+
+msgid "Votre réservation est enregistrée. Conservez ce numéro : il vous permettra de la retrouver."
+msgstr "Your booking is confirmed. Keep this number: it will let you find it again."
+
+msgid "Voyageurs satisfaits"
+msgstr "Happy travellers"
+
+msgid "Voyagez couvert, sans mauvaise surprise, où que vous soyez."
+msgstr "Travel covered, with no nasty surprises, wherever you are."
+
+msgid "Voyagez l'esprit tranquille"
+msgstr "Travel with peace of mind"
+
+msgid "Vue aérienne d'Abidjan"
+msgstr "Aerial view of Abidjan"
+
+msgid "Week-end"
+msgstr "Weekend"
+
+msgid "WhatsApp s'est ouvert : collez-y votre demande, elle a été copiée."
+msgstr "WhatsApp opened: paste your request, it has been copied."
+
+msgid "WhatsApp s'est ouvert avec votre demande : il ne reste qu'à appuyer sur Envoyer."
+msgstr "WhatsApp opened with your request: just press Send."
+
+msgid "Yaoundé"
+msgstr "Yaoundé"
+
+msgid "en indiquant votre numéro de réservation."
+msgstr "quoting your booking number."
+
+msgid "ex.: Pierre Martin"
+msgstr "e.g. John Smith"
+
+msgid "ex.: WUKGNM"
+msgstr "e.g. WUKGNM"
+
+msgid "par adulte"
+msgstr "per adult"
+
+msgid "retour"
+msgstr "Return"
+
+msgid "sMiles (Air Côte d'Ivoire), Star Miles (Camair-Co) — ou un mix des deux."
+msgstr "sMiles (Air Côte d'Ivoire), Star Miles (Camair-Co) — or a mix of both."
+
+msgid "un produit de AMG. Tous droits réservés."
+msgstr "an AMG product. All rights reserved."
+
+msgid "vers"
+msgstr "to"
+
+msgid "« J'ai pu payer mon vol Paris avec mes sMiles cumulés. Simple, rapide, et l'assistance a répondu en quelques minutes. »"
+msgstr "\" I paid for my Paris flight with my accumulated sMiles. Simple, fast, and support replied within minutes. \""
+
+msgid "« Le circuit Kribi organisé par l'agence partenaire était impeccable, transferts inclus et guide très pro. »"
+msgstr "\" The Kribi tour organised by the partner agency was flawless, transfers included and a very professional guide. \""
+
+msgid "« Réservation en 3 minutes depuis mon téléphone, paiement en Orange Money, e-billet immédiat. Exactement ce qu'il me fallait. »"
+msgstr "\" Booked in 3 minutes from my phone, paid with Orange Money, instant e-ticket. Exactly what I needed. \""
+
+msgid "À l'heure"
+msgstr "On time"
+
+msgid "À payer avant le"
+msgstr "To pay before"
+
+msgid "Écrire sur WhatsApp"
+msgstr "Write on WhatsApp"
+
+msgid "Écrivez votre message."
+msgstr "Please write your message."
+
+msgid "Écrivez-nous sur WhatsApp pour une réponse rapide, ou envoyez-nous un message par e-mail avec le formulaire ci-dessous."
+msgstr "Message us on WhatsApp for a quick reply, or send an email using the form below."
+
+msgid "Équipe"
+msgstr "Team"
+
+msgid "%(counter)s adulte"
+msgid_plural "%(counter)s adultes"
+msgstr[0] "%(counter)s adult"
+msgstr[1] "%(counter)s adults"
+
+msgid "%(counter)s passager"
+msgid_plural "%(counter)s passagers"
+msgstr[0] "%(counter)s passenger"
+msgstr[1] "%(counter)s passengers"
+
+msgid "Aucun vol disponible ce jour-là pour %(counter)s passager. Choisissez un autre jour dans la barre ci-dessus."
+msgid_plural "Aucun vol disponible ce jour-là pour %(counter)s passagers. Choisissez un autre jour dans la barre ci-dessus."
+msgstr[0] "No flight available that day for %(counter)s passenger. Choose another day in the bar above."
+msgstr[1] "No flight available that day for %(counter)s passengers. Choose another day in the bar above."
+
+msgid "Aucun vol retour disponible ce jour-là pour %(counter)s passager."
+msgid_plural "Aucun vol retour disponible ce jour-là pour %(counter)s passagers."
+msgstr[0] "No return flight available that day for %(counter)s passenger."
+msgstr[1] "No return flight available that day for %(counter)s passengers."
+
+msgid "Plus que %(counter)s place"
+msgid_plural "Plus que %(counter)s places"
+msgstr[0] "Only %(counter)s seat left"
+msgstr[1] "Only %(counter)s seats left"

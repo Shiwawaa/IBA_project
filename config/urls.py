@@ -5,6 +5,7 @@ from django.urls import include, path, re_path
 from django.views.static import serve
 
 urlpatterns = [
+    path("i18n/", include("django.conf.urls.i18n")),
     path("vols/", include("booking.urls")),
     path("", include("website.urls")),
 ]

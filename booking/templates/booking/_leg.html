@@ -1,5 +1,6 @@
+{% load i18n %}
 <div class="bkp-leg">
   <small>{{ label }}</small>
   <strong>{{ f.origin.city }} → {{ f.destination.city }}</strong>
-  <span>{{ f.departure|date:"l j F Y" }} · {{ f.departure|date:"H:i" }} – {{ f.arrival|date:"H:i" }} · Vol {{ f.number }}</span>
+  <span>{{ f.departure|date:"l j F Y" }} · {{ f.departure|date:"H:i" }} – {{ f.arrival|date:"H:i" }} · {% trans "Vol" %} {{ f.number }}</span>
 </div>

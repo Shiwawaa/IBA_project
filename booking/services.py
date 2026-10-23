@@ -12,6 +12,7 @@ from django.db import transaction
 from django.db.models import F, Min
 from django.db.models.functions import Least, TruncDate
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from .models import Booking, Flight, Passenger
 from .text import norm  # noqa: F401  (réexporté pour les vues)
@@ -83,7 +84,7 @@ def cancel_booking(booking):
     with transaction.atomic():
         booking = Booking.objects.select_for_update().get(pk=booking.pk)
         if booking.status not in (Booking.Status.PENDING, Booking.Status.CONFIRMED):
-            raise BookingError("Cette réservation ne peut plus être annulée.")
+            raise BookingError(_("Cette réservation ne peut plus être annulée."))
         _release(booking)
         booking.status = Booking.Status.CANCELLED
         booking.save(update_fields=["status"])
@@ -94,7 +95,7 @@ def mark_paid(booking):
     with transaction.atomic():
         booking = Booking.objects.select_for_update().get(pk=booking.pk)
         if booking.status != Booking.Status.PENDING:
-            raise BookingError("Seule une réservation en attente peut être marquée payée.")
+            raise BookingError(_("Seule une réservation en attente peut être marquée payée."))
         booking.status = Booking.Status.CONFIRMED
         booking.paid_at = timezone.now()
         booking.save(update_fields=["status", "paid_at"])
@@ -106,7 +107,7 @@ def _new_pnr():
         pnr = "".join(secrets.choice(PNR_ALPHABET) for _ in range(6))
         if not Booking.objects.filter(pnr=pnr).exists():
             return pnr
-    raise BookingError("Impossible de générer un numéro de réservation. Réessayez.")
+    raise BookingError(_("Impossible de générer un numéro de réservation. Réessayez."))
 
 
 @transaction.atomic
@@ -117,21 +118,21 @@ def create_booking(*, outbound_id, inbound_id, passengers, email, phone):
     ids = [outbound_id] + ([inbound_id] if inbound_id else [])
     flights = {f.pk: f for f in Flight.objects.filter(pk__in=ids)}
     if len(flights) != len(set(ids)):
-        raise BookingError("Ce vol n'existe plus.")
+        raise BookingError(_("Ce vol n'existe plus."))
     out = flights[outbound_id]
     inn = flights.get(inbound_id) if inbound_id else None
     now = timezone.now()
     for f in (out, inn):
         if f and (not f.is_active or f.departure <= now + MIN_LEAD):
-            raise BookingError(f"Le vol {f.number} n'est plus ouvert à la vente.")
+            raise BookingError(_("Le vol %(number)s n'est plus ouvert à la vente.") % {"number": f.number})
     if inn and (inn.origin_id != out.destination_id or inn.destination_id != out.origin_id
                 or inn.departure <= out.arrival):
-        raise BookingError("Le vol retour choisi n'est pas compatible avec le vol aller.")
+        raise BookingError(_("Le vol retour choisi n'est pas compatible avec le vol aller."))
 
     for pk in ids:  # réservation atomique des places, annulée en bloc en cas d'échec
         if not Flight.objects.filter(pk=pk, seats_available__gte=seats).update(
                 seats_available=F("seats_available") - seats):
-            raise BookingError("Désolé, il n'y a plus assez de places sur ce vol. Relancez la recherche.")
+            raise BookingError(_("Désolé, il n'y a plus assez de places sur ce vol. Relancez la recherche."))
 
     total = seats * (out.price_xaf + (inn.price_xaf if inn else 0))
     expires = min(now + timedelta(hours=HOLD_HOURS), out.departure - timedelta(hours=2))

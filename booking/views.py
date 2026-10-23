@@ -8,6 +8,7 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
 from . import services
@@ -83,25 +84,25 @@ def _search_params(data):
     except ValueError:
         p["adults"] = 0
     if not 1 <= p["adults"] <= 9:
-        raise ValueError("Le nombre de passagers doit être compris entre 1 et 9.")
+        raise ValueError(_("Le nombre de passagers doit être compris entre 1 et 9."))
     codes = []
     for key in ("origin", "destination"):
         code = (data.get(key) or "").upper()
         if not Airport.objects.filter(code=code, is_active=True).exists():
-            raise ValueError("Aéroport de départ ou d'arrivée invalide.")
+            raise ValueError(_("Aéroport de départ ou d'arrivée invalide."))
         codes.append(code)
     if codes[0] == codes[1]:
-        raise ValueError("Le départ et l'arrivée doivent être différents.")
+        raise ValueError(_("Le départ et l'arrivée doivent être différents."))
     p["origin"], p["destination"] = codes
     today = timezone.localdate()
     p["depart"] = _parse_date(data.get("depart"))
     if not p["depart"] or p["depart"] < today:
-        raise ValueError("Date de départ invalide.")
+        raise ValueError(_("Date de départ invalide."))
     p["return"] = None
     if p["trip"] == "round":
         p["return"] = _parse_date(data.get("return"))
         if not p["return"] or p["return"] < p["depart"]:
-            raise ValueError("Date de retour invalide.")
+            raise ValueError(_("Date de retour invalide."))
     return p
 
 
@@ -155,20 +156,20 @@ def _checkout_context(data):
         out_id = int(data.get("out"))
         in_id = int(data["in"]) if data.get("in") else None
     except (TypeError, ValueError):
-        raise ValueError("Sélection de vol invalide.")
+        raise ValueError(_("Sélection de vol invalide."))
     if not 1 <= adults <= 9:
-        raise ValueError("Le nombre de passagers doit être compris entre 1 et 9.")
+        raise ValueError(_("Le nombre de passagers doit être compris entre 1 et 9."))
     ids = [out_id] + ([in_id] if in_id else [])
     flights = {f.pk: f for f in Flight.objects.filter(pk__in=ids).select_related("origin", "destination")}
     if len(flights) != len(set(ids)):
-        raise ValueError("Ce vol n'existe plus.")
+        raise ValueError(_("Ce vol n'existe plus."))
     out, inn = flights[out_id], flights.get(in_id) if in_id else None
     now = timezone.now()
     for f in filter(None, (out, inn)):
         if not f.is_active or f.departure <= now + services.MIN_LEAD or (f.seats_available or 0) < adults:
-            raise ValueError(f"Le vol {f.number} n'est plus disponible pour {adults} passager(s).")
+            raise ValueError(_("Le vol %(number)s n'est plus disponible pour %(adults)s passager(s).") % {"number": f.number, "adults": adults})
     if inn and (inn.origin_id != out.destination_id or inn.destination_id != out.origin_id or inn.departure <= out.arrival):
-        raise ValueError("Le vol retour n'est pas compatible avec le vol aller.")
+        raise ValueError(_("Le vol retour n'est pas compatible avec le vol aller."))
     total = adults * (out.price_xaf + (inn.price_xaf if inn else 0))
     return {"out": out, "inn": inn, "adults": adults, "currency": currency, "total": total,
             "rows": [{"i": i, "first": "", "last": ""} for i in range(adults)]}
@@ -189,15 +190,15 @@ def checkout(request):
             last = data.get(f"last_name_{i}", "").strip()
             row["first"], row["last"] = first, last
             if not (NAME_RE.match(first) and NAME_RE.match(last)):
-                errors.append(f"Passager {i + 1} : renseignez un prénom et un nom valides, tels qu'ils figurent sur la pièce d'identité.")
+                errors.append(_("Passager %(n)s : renseignez un prénom et un nom valides, tels qu'ils figurent sur la pièce d'identité.") % {"n": i + 1})
             passengers.append({"first_name": first, "last_name": last})
         email, phone = data.get("email", "").strip(), data.get("phone", "").strip()
         try:
             validate_email(email)
         except ValidationError:
-            errors.append("Adresse e-mail invalide.")
+            errors.append(_("Adresse e-mail invalide."))
         if not PHONE_RE.match(phone):
-            errors.append("Numéro de téléphone invalide (8 à 20 chiffres, « + » autorisé).")
+            errors.append(_("Numéro de téléphone invalide (8 à 20 chiffres, « + » autorisé)."))
         if not errors:
             try:
                 booking = services.create_booking(
@@ -217,7 +218,7 @@ def manage_lookup(request):
     now = time.time()
     attempts = [t for t in request.session.get("bk_attempts", []) if now - t < 600]
     if len(attempts) >= 6:
-        msg = "Trop de tentatives. Réessayez dans quelques minutes."
+        msg = _("Trop de tentatives. Réessayez dans quelques minutes.")
         return JsonResponse({"ok": False, "error": msg}, status=429) if _is_xhr(request) else render(
             request, "booking/results.html", {"error": msg}, status=429)
     pnr = request.POST.get("pnr", "").strip().upper()
@@ -229,7 +230,7 @@ def manage_lookup(request):
             booking = candidate
     if not booking:
         request.session["bk_attempts"] = attempts + [now]
-        msg = "Aucune réservation ne correspond à ces informations."
+        msg = _("Aucune réservation ne correspond à ces informations.")
         return JsonResponse({"ok": False, "error": msg}, status=404) if _is_xhr(request) else render(
             request, "booking/results.html", {"error": msg}, status=404)
     _remember(request, booking.pnr)

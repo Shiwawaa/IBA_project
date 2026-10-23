@@ -1,10 +1,10 @@
-{% load static %}
+{% load static i18n %}{% get_current_language as LANGUAGE_CODE %}
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Connexion — Console IBA</title>
+  <title>{% trans "Connexion" %} — {% trans "Console IBA" %}</title>
   <link rel="icon" href="{% static 'website/img/IBA-logo.jpeg' %}" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="{% static 'website/css/home.css' %}" />
@@ -31,16 +31,16 @@
   <div class="login-wrap">
     <form class="login-card" method="post">
       {% csrf_token %}
-      <h1>Connexion</h1>
-      <p class="sub">Accédez à la console IBA.</p>
-      {% if form.errors %}<div class="login-err">Identifiant ou mot de passe incorrect.</div>{% endif %}
-      <label for="id_username">Nom d'utilisateur</label>
+      <h1>{% trans "Connexion" %}</h1>
+      <p class="sub">{% trans "Accédez à la console IBA." %}</p>
+      {% if form.errors %}<div class="login-err">{% trans "Identifiant ou mot de passe incorrect." %}</div>{% endif %}
+      <label for="id_username">{% trans "Nom d'utilisateur" %}</label>
       {{ form.username }}
-      <label for="id_password">Mot de passe</label>
+      <label for="id_password">{% trans "Mot de passe" %}</label>
       {{ form.password }}
       <input type="hidden" name="next" value="{{ next }}" />
-      <button type="submit">Se connecter</button>
-      <a class="login-back" href="{% url 'website:home' %}">← Retour au site</a>
+      <button type="submit">{% trans "Se connecter" %}</button>
+      <a class="login-back" href="{% url 'website:home' %}">← {% trans "Retour au site" %}</a>
     </form>
   </div>
 </body>

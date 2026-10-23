@@ -1,11 +1,12 @@
 {% extends "website/base_page.html" %}
-{% block title %}Notre équipe — IBA{% endblock %}
+{% load i18n %}
+{% block title %}{% trans "Notre équipe — IBA" %}{% endblock %}
 {% block content %}
 <header class="pg-hero">
   <div class="container">
-    <div class="eyebrow on-navy">Notre équipe</div>
-    <h1>Les personnes qui préparent votre voyage</h1>
-    <p>Une équipe à votre écoute, avant, pendant et après votre départ.</p>
+    <div class="eyebrow on-navy">{% trans "Notre équipe" %}</div>
+    <h1>{% trans "Les personnes qui préparent votre voyage" %}</h1>
+    <p>{% trans "Une équipe à votre écoute, avant, pendant et après votre départ." %}</p>
   </div>
 </header>
 
@@ -20,15 +21,15 @@
       </div>
       <div class="team-body">
         <h2>{{ m.name }}</h2>
-        <div class="team-role">{{ m.role }}</div>
-        {% if m.bio %}<p>{{ m.bio }}</p>{% endif %}
+        <div class="team-role">{{ m.display_role }}</div>
+        {% if m.display_bio %}<p>{{ m.display_bio }}</p>{% endif %}
       </div>
     </article>
     {% endfor %}
   </div>
   {% else %}
-  <p class="pg-empty">L'équipe sera bientôt présentée ici.
-    {% if iba.debug %}<br><small>(Administrateur : ajoutez les membres et leurs photos dans l'administration → Personnel.)</small>{% endif %}</p>
+  <p class="pg-empty">{% trans "L'équipe sera bientôt présentée ici." %}
+    {% if iba.debug %}<br><small>{% trans "(Administrateur : ajoutez les membres et leurs photos dans l'administration → Personnel.)" %}</small>{% endif %}</p>
   {% endif %}
 </section>
 {% endblock %}

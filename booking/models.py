@@ -1,5 +1,6 @@
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils.translation import gettext
 from .text import norm
 
 
@@ -96,6 +97,15 @@ class Booking(models.Model):
 
     def __str__(self):
         return self.pnr
+
+    @property
+    def status_label(self):
+        return {
+            self.Status.PENDING: gettext("En attente de paiement"),
+            self.Status.CONFIRMED: gettext("Confirmée"),
+            self.Status.CANCELLED: gettext("Annulée"),
+            self.Status.EXPIRED: gettext("Expirée"),
+        }.get(self.status, self.status)
 
 
 class Passenger(models.Model):

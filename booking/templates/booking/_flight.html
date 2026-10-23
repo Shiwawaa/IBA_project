@@ -1,9 +1,9 @@
-{% load booking_extras %}
+{% load booking_extras i18n %}
 <label class="bkp-flight">
   <input type="radio" name="{{ name }}" value="{{ f.pk }}" data-price="{{ f.price_xaf }}" required />
   <span class="bkp-flight-body">
     <span class="bkp-times"><strong>{{ f.departure|date:"H:i" }}</strong><span class="bkp-line"></span><strong>{{ f.arrival|date:"H:i" }}</strong></span>
-    <span class="bkp-meta">{{ f.origin.code }} → {{ f.destination.code }} · Vol {{ f.number }}{% if f.seats_available <= 5 %} · <em>Plus que {{ f.seats_available }} place{{ f.seats_available|pluralize }}</em>{% endif %}</span>
+    <span class="bkp-meta">{{ f.origin.code }} → {{ f.destination.code }} · {% trans "Vol" %} {{ f.number }}{% if f.seats_available <= 5 %} · <em>{% blocktrans count counter=f.seats_available %}Plus que {{ counter }} place{% plural %}Plus que {{ counter }} places{% endblocktrans %}</em>{% endif %}</span>
   </span>
-  <span class="bkp-fare"><strong>{{ f.price_xaf|price:p.currency }}</strong><small>par adulte</small></span>
+  <span class="bkp-fare"><strong>{{ f.price_xaf|price:p.currency }}</strong><small>{% trans "par adulte" %}</small></span>
 </label>

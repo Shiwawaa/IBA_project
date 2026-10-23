@@ -45,7 +45,8 @@ Vercel → projet → **Settings → Environment Variables**. Cochez **Productio
 | Variable | Valeur |
 |---|---|
 | `IBA_SECRET_KEY` | **Obligatoire.** Une longue clé aléatoire, générée avec : `python -c "import secrets; print(secrets.token_urlsafe(50))"` |
-| `IBA_SMTP_USER` | Adresse Gmail qui **envoie** les messages du formulaire de contact |
+| `IBA_EMAIL` | Adresse qui **reçoit** les messages : `ibatouring@gmail.com` |
+| `IBA_SMTP_USER` | Compte Gmail qui **envoie** les messages : `ibatouring@gmail.com` |
 | `IBA_SMTP_PASSWORD` | [Mot de passe d'application Gmail](https://myaccount.google.com/apppasswords) (pas le mot de passe du compte) |
 | `IBA_ALLOWED_HOSTS` | *(seulement avec un domaine personnalisé)* ex. `iba.cm,www.iba.cm` |
 

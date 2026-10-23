@@ -156,31 +156,52 @@ ul {
 }
 
 /* ------------------------------------------------------------- Navigation -- */
+/*
+  La hauteur de la barre de navigation est fixe (--nav-height).
+  Le logo peut donc être redimensionné librement dans home.css / aviation.css
+  sans jamais faire grandir ou rétrécir la barre.
+*/
 .nav {
+  --nav-height: 100px;
   position: fixed;
   inset: 0 0 auto 0;
   z-index: 100;
-  padding: 20px 0;
-  transition: background 0.25s ease, padding 0.25s ease, box-shadow 0.25s ease;
+  display: flex;
+  align-items: center;
+  height: var(--nav-height);
+  padding: 0;
+  transition: background 0.25s ease, box-shadow 0.25s ease;
 }
 
 .nav.is-scrolled {
   background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(12px);
-  padding: 12px 0;
   box-shadow: 0 8px 24px rgba(0, 36, 88, 0.08);
 }
 
 .nav-inner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 24px;
+  height: 100%;
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 60%;
+  height: 100%;
 }
 
 .nav-logo {
   height: 70px;
   width: auto;
+  max-width: 100%;
+  max-height: calc(var(--nav-height) - 24px);
+  object-fit: contain;
   transition: filter 0.25s ease;
 }
 
@@ -192,6 +213,7 @@ ul {
 
 .nav-links {
   gap: 8px;
+  margin-left: auto;
 }
 
 .nav-actions {
@@ -277,6 +299,56 @@ ul {
 .nav.is-scrolled .nav-burger {
   color: var(--navy);
   background: var(--bg-alt);
+}
+
+.lang-switch {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 4px 14px rgba(0, 36, 88, 0.18);
+}
+
+.lang-switch button {
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--navy);
+  font: 700 12px var(--font-body);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.lang-switch button:hover {
+  background: rgba(0, 36, 88, 0.08);
+  color: var(--navy);
+}
+
+.lang-switch button[aria-current="true"] {
+  background: var(--navy);
+  color: #fff;
+}
+
+.nav.is-scrolled .lang-switch {
+  background: #fff;
+  border-color: var(--divider);
+}
+
+.nav.is-scrolled .lang-switch button {
+  color: var(--navy);
+}
+
+.nav.is-scrolled .lang-switch button:hover {
+  background: rgba(0, 36, 88, 0.08);
+}
+
+.nav.is-scrolled .lang-switch button[aria-current="true"] {
+  background: var(--navy);
+  color: #fff;
 }
 
 .nav-mobile-menu {
@@ -1123,8 +1195,21 @@ ul {
     display: none;
   }
 
+  .nav-inner {
+    gap: 10px;
+  }
+
+  .lang-switch {
+    margin-left: auto;
+  }
+
   .nav-burger {
     display: flex;
+    margin-left: 0;
+  }
+
+  .nav-brand {
+    max-width: 72%;
   }
 
   .stats-bar {

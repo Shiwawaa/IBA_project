@@ -32,6 +32,12 @@ DEBUG = True
 
 ALLOWED_HOSTS = []
 
+# Internationalisation : français par défaut, anglais disponible via le sélecteur du menu.
+USE_I18N = True
+LANGUAGE_CODE = "fr"
+LANGUAGES = [("fr", "Français"), ("en", "English")]
+LOCALE_PATHS = [BASE_DIR / "locale"]
+
 
 # Application definition
 
@@ -52,6 +58,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.locale.LocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -140,11 +147,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
-LANGUAGE_CODE = 'fr'
-
 TIME_ZONE = 'Africa/Douala'
-
-USE_I18N = True
 
 USE_TZ = True
 
@@ -174,7 +177,7 @@ MEDIA_ROOT = BASE_DIR / "media"
 IBA_WHATSAPP = "237655255996"   # your number, country code, no + and no spaces
 IBA_WHATSAPP_MESSAGE = "Bonjour IBA, j'aimerais avoir des informations."
 IBA_PHONE = "+237 655 25 59 96"            # affiché tel quel
-IBA_EMAIL = "Ibatouring@gmail.com"        # adresse qui REÇOIT les messages du formulaire de contact
+IBA_EMAIL = os.environ.get("IBA_EMAIL", "ibatouring@gmail.com").strip()  # adresse qui REÇOIT les messages du formulaire de contact
 IBA_ADDRESS = "BP 14228, Yaoundé"          # affichée sur la page Contact
 IBA_HOURS = "Lun–Ven : 8h–18h, le samedi : 9h-15h"
 IBA_MAP_QUERY = "IBA, Yaoundé, Cameroun"   # ce que Google Maps doit chercher
@@ -182,26 +185,50 @@ IBA_MAP_QUERY = "IBA, Yaoundé, Cameroun"   # ce que Google Maps doit chercher
 # Les liens courts maps.app.goo.gl ne fonctionnent PAS dans un iframe : laissez "" sinon.
 IBA_MAP_EMBED_URL = ""
 
-# --- Envoi des e-mails : laissez IBA_SMTP_USER vide pendant vos tests (le mail s'affiche dans le terminal) ---
-IBA_SMTP_HOST = "smtp.gmail.com"
-IBA_SMTP_USER = ""       # adresse qui ENVOIE le mail (ex. un compte Gmail)
-IBA_SMTP_PASSWORD = ""   # pour Gmail : « mot de passe d'application » (pas le mot de passe normal)
-DEFAULT_FROM_EMAIL = IBA_SMTP_USER or "IBA <noreply@localhost>"
+# --- Envoi des e-mails ---
+# Sans IBA_SMTP_PASSWORD, les messages s'affichent dans le terminal (développement) et restent
+# enregistrés en base. En production, définissez IBA_SMTP_USER (Gmail) et IBA_SMTP_PASSWORD
+# (mot de passe d'application Gmail) dans les variables d'environnement.
+IBA_SMTP_HOST = os.environ.get("IBA_SMTP_HOST", "smtp.gmail.com").strip()
+IBA_SMTP_USER = os.environ.get("IBA_SMTP_USER", IBA_EMAIL).strip()
+IBA_SMTP_PASSWORD = os.environ.get("IBA_SMTP_PASSWORD", "").strip()
+IBA_SMTP_PORT = int(os.environ.get("IBA_SMTP_PORT", "587") or 587)
+IBA_SMTP_USE_SSL = os.environ.get("IBA_SMTP_USE_SSL", "") == "1"
+DEFAULT_FROM_EMAIL = f"IBA <{IBA_SMTP_USER}>" if IBA_SMTP_USER else "IBA <noreply@localhost>"
+
+
+def _smtp_options():
+    options = {
+        "host": IBA_SMTP_HOST,
+        "port": IBA_SMTP_PORT,
+        "username": IBA_SMTP_USER,
+        "password": IBA_SMTP_PASSWORD,
+        "timeout": 15,
+    }
+    if IBA_SMTP_USE_SSL:
+        options["use_ssl"] = True
+    else:
+        options["use_tls"] = True
+    return options
+
+
+_SMTP_READY = bool(IBA_SMTP_USER and IBA_SMTP_PASSWORD)
+IBA_SMTP_READY = _SMTP_READY
 
 if django.VERSION >= (6, 1):      # Django 6.1 : réglage MAILERS
-    if IBA_SMTP_USER:
+    if _SMTP_READY:
         MAILERS = {"default": {
             "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
-            "OPTIONS": {"host": IBA_SMTP_HOST, "port": 587, "use_tls": True,
-                        "username": IBA_SMTP_USER, "password": IBA_SMTP_PASSWORD, "timeout": 10},
+            "OPTIONS": _smtp_options(),
         }}
     else:
         MAILERS = {"default": {"BACKEND": "django.core.mail.backends.console.EmailBackend"}}
 else:                             # Django 5.x
-    if IBA_SMTP_USER:
+    if _SMTP_READY:
         EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-        EMAIL_HOST, EMAIL_PORT, EMAIL_USE_TLS = IBA_SMTP_HOST, 587, True
-        EMAIL_HOST_USER, EMAIL_HOST_PASSWORD, EMAIL_TIMEOUT = IBA_SMTP_USER, IBA_SMTP_PASSWORD, 10
+        EMAIL_HOST, EMAIL_PORT = IBA_SMTP_HOST, IBA_SMTP_PORT
+        EMAIL_USE_SSL, EMAIL_USE_TLS = IBA_SMTP_USE_SSL, not IBA_SMTP_USE_SSL
+        EMAIL_HOST_USER, EMAIL_HOST_PASSWORD, EMAIL_TIMEOUT = IBA_SMTP_USER, IBA_SMTP_PASSWORD, 15
     else:
         EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
@@ -256,21 +283,8 @@ if os.environ.get("IBA_PRODUCTION") == "1" or os.environ.get("VERCEL") == "1":
     SECURE_HSTS_SECONDS = 3600          # 1 hour to start; raise to 31536000 (1 year) once HTTPS is stable
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")   # only behind a proxy (nginx, host...)
 
-    # E-mails: credentials read from the environment (never written in the code)
-    IBA_SMTP_HOST = os.environ.get("IBA_SMTP_HOST", "smtp.gmail.com")
-    IBA_SMTP_USER = os.environ.get("IBA_SMTP_USER", "")
-    IBA_SMTP_PASSWORD = os.environ.get("IBA_SMTP_PASSWORD", "")
-    DEFAULT_FROM_EMAIL = IBA_SMTP_USER
-    if django.VERSION >= (6, 1):
-        MAILERS = {"default": {
-            "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
-            "OPTIONS": {"host": IBA_SMTP_HOST, "port": 587, "use_tls": True,
-                        "username": IBA_SMTP_USER, "password": IBA_SMTP_PASSWORD, "timeout": 10},
-        }}
-    else:
-        EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-        EMAIL_HOST, EMAIL_PORT, EMAIL_USE_TLS = IBA_SMTP_HOST, 587, True
-        EMAIL_HOST_USER, EMAIL_HOST_PASSWORD, EMAIL_TIMEOUT = IBA_SMTP_USER, IBA_SMTP_PASSWORD, 10
+    # E-mails : la configuration SMTP est définie plus haut à partir des variables
+    # d'environnement (IBA_EMAIL, IBA_SMTP_USER, IBA_SMTP_PASSWORD…).
 
     # Fichiers statiques (CSS, JS, images, vidéo du site) : Vercel lance collectstatic au build
     # et les sert depuis son CDN. WhiteNoise sert de roue de secours si une requête

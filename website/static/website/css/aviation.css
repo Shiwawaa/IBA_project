@@ -1,17 +1,19 @@
 /* IBA — Habillage « aviation » de la page d'accueil (chargé après home.css, uniquement sur l'accueil). */
 
 /* ---------------------------------------------------------- Logo de la nav -- */
-/* Surcharge de .nav-logo (home.css) : uniquement sur la page d'accueil,
-   les autres pages (base_page.html) n'incluent pas ce fichier. */
-.nav-logo {
-  height: 96px;
-  width: auto;
+/* La page d'accueil utilise désormais la même hauteur de barre que les pages
+   Services / Équipe / Contact (home.css, --nav-height: 100px). */
+
+/* Une fois défilé (barre blanche), la nav devient légèrement translucide. */
+.nav.is-scrolled {
+  background: rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
-@media (max-width: 760px) {
-  .nav-logo {
-    height: 80px;
-  }
+/* Logo du pied de page de l'accueil uniquement (les autres pages gardent 40px). */
+.footer-logo {
+  height: 64px;
 }
 
 /* ------------------------------------------------ Ciel : avion en pointillé -- */
@@ -71,6 +73,15 @@
 .destinations,
 .pay {
   background: rgba(237, 241, 247, 0.55);
+}
+
+/* ---------------------------------------------------------- Hero : image -- */
+/* Décale l'image/vidéo de fond vers la gauche et l'agrandit, sans toucher
+   à la barre de navigation ni au logo du pied de page. */
+.hero video.hero-video {
+  object-position: 25% center;
+  transform: scale(1.22);
+  transform-origin: 25% 50%;
 }
 
 /* ---------------------------------------------------------- Hero : texte -- */

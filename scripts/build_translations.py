@@ -1,0 +1,534 @@
+"""Build locale/en/LC_MESSAGES/django.{po,mo} without gettext tooling.
+
+The English catalogue is maintained in TRANSLATIONS below.  Run:
+
+    python scripts/build_translations.py
+
+Add --report to list msgids that still have no English translation.
+"""
+from __future__ import annotations
+
+import re
+import struct
+import sys
+import unicodedata
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT_DIR = ROOT / "locale" / "en" / "LC_MESSAGES"
+SOURCE_DIRS = [ROOT / "website", ROOT / "booking", ROOT / "console"]
+
+
+VAR_RE = re.compile(r"{{\s*(\w+)\s*}}")
+
+
+def blocktrans_text(text: str) -> str:
+    """Reproduce how Django turns a blocktrans body into a gettext msgid."""
+    text = text.replace("%", "%%")
+    return VAR_RE.sub(lambda match: f"%({match.group(1)})s", text)
+
+
+def norm(text: str) -> str:
+    text = (text.replace("\u2019", "'").replace("\u2018", "'")
+                .replace("\u2014", "-").replace("\u2013", "-")
+                .replace("\u00ab", '"').replace("\u00bb", '"')
+                .replace("\u2026", "...").replace("\u00a0", " "))
+    text = unicodedata.normalize("NFKD", text)
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    text = VAR_RE.sub(lambda match: f"%({match.group(1)})s", text)
+    return re.sub(r"\s+", " ", text).strip().lower()
+
+
+# French (normalised) -> English.  Keep template variables and HTML as-is.
+TRANSLATIONS = {
+    # Navigation / shared
+    "accueil": "Home",
+    "services": "Services",
+    "equipe": "Team",
+    "contact": "Contact",
+    "langue": "Language",
+    "menu": "Menu",
+    "navigation mobile": "Mobile navigation",
+    "pages": "Pages",
+    "legal": "Legal",
+    "nous joindre": "Get in touch",
+    "nous contacter": "Contact us",
+    "formulaire de contact": "Contact form",
+    "conditions d'utilisation": "Terms of use",
+    "contrat d'utilisation": "User agreement",
+    "politique de confidentialite": "Privacy policy",
+    "garanties": "Guarantees",
+    "avis voyageurs": "Traveller reviews",
+    "application": "App",
+    "un produit de amg. tous droits reserves.": "an AMG product. All rights reserved.",
+    "iba - international business aviation. flights, hotels, tours and more: we organise your whole trip.": "IBA — International Business Aviation. Flights, hotels, tours and more: we organise your whole trip.",
+    "la marketplace de voyage qui connecte l'afrique au monde - vols, hotels, circuits et plus, payables en mobile money ou en miles.": "The travel marketplace connecting Africa to the world — flights, hotels, tours and more, payable with Mobile Money or miles.",
+
+    # Home hero / booking widget
+    "le nec plus ultra pour votre satisfaction.": "The ultimate in satisfaction.",
+    "rechercher un vol": "Search a flight",
+    "reservation de vols": "Flight booking",
+    "reserver un vol": "Book a flight",
+    "fermer": "Close",
+    "type de recherche": "Search type",
+    "vols": "Flights",
+    "gerer ma reservation": "Manage my booking",
+    "aller simple": "One way",
+    "aller-retour": "Round trip",
+    "itineraire": "Route",
+    "depart*": "From*",
+    "depart": "From",
+    "arrivee*": "To*",
+    "arrivee": "To",
+    "dates": "Dates",
+    "date de depart*": "Departure date*",
+    "date de retour*": "Return date*",
+    "passagers": "Passengers",
+    "nombre de passagers": "Number of passengers",
+    "chercher": "Search",
+    "votre demande est envoyee a l'agence sur whatsapp : un conseiller vous repond avec les disponibilites et les tarifs.": "Your request is sent to the agency on WhatsApp: an advisor will reply with availability and prices.",
+    "numero de reservation": "Booking number",
+    "ex.: wukgnm": "e.g. WUKGNM",
+    "code alphanumerique de 5 a 50 caracteres": "Alphanumeric code, 5 to 50 characters",
+    "nom de famille": "Last name",
+    "ex.: pierre martin": "e.g. John Smith",
+    "nom tel qu'il apparait sur la reservation (ou code groupe)": "Name as it appears on the booking (or group code)",
+    "continuer": "Continue",
+    "votre demande est envoyee a l'agence sur whatsapp : un conseiller vous aide a modifier ou annuler votre reservation.": "Your request is sent to the agency on WhatsApp: an advisor will help you change or cancel your booking.",
+    "decouvrir": "Discover",
+
+    # Home stats / services
+    "departs - iba": "Departures · IBA",
+    "a l'heure": "On time",
+    "voyageurs satisfaits": "Happy travellers",
+    "pays desservis": "Countries served",
+    "agences partenaires": "Partner agencies",
+    "note moyenne voyageurs": "Average traveller rating",
+    "nos services": "Our services",
+    "votre carte d'embarquement pour tout le voyage": "Your boarding pass for the whole journey",
+    "carte d'embarquement": "Boarding pass",
+    "porte 01": "Gate 01",
+    "porte 02": "Gate 02",
+    "porte 03": "Gate 03",
+    "porte 04": "Gate 04",
+    "porte 05": "Gate 05",
+    "porte 06": "Gate 06",
+    "porte 07": "Gate 07",
+    "porte 08": "Gate 08",
+    "hotels": "Hotels",
+    "circuits": "Tours",
+    "croisieres": "Cruises",
+    "location": "Car rental",
+    "transferts": "Transfers",
+    "assurance": "Insurance",
+    "visa & pelerinage": "Visa & pilgrimage",
+    "comparez et reservez au meilleur tarif sur les compagnies desservant l'afrique.": "Compare and book the best fares on airlines serving Africa.",
+    "des adresses selectionnees, du budget au premium, partout sur le continent.": "Selected addresses, from budget to premium, across the continent.",
+    "des itineraires cle en main avec guide bilingue et transferts inclus.": "Ready-made itineraries with a bilingual guide and transfers included.",
+    "explorez les cotes africaines autrement, en toute serenite.": "Explore the African coast differently, with complete peace of mind.",
+    "une voiture disponible des votre arrivee, avec ou sans chauffeur.": "A car ready when you arrive, with or without a driver.",
+    "un chauffeur vous attend a l'aeroport, ou que vous atterrissiez.": "A driver waits for you at the airport, wherever you land.",
+    "voyagez couvert, sans mauvaise surprise, ou que vous soyez.": "Travel covered, with no nasty surprises, wherever you are.",
+    "un accompagnement pas a pas pour vos demarches, y compris hajj & omra.": "Step-by-step support with your paperwork, including Hajj & Umrah.",
+    "reservation d'hotels": "Hotel booking",
+    "circuits touristiques": "Sightseeing tours",
+    "location de vehicules": "Car rental",
+    "transferts aeroport": "Airport transfers",
+    "assurance voyage": "Travel insurance",
+    "assistance visa et pelerinage": "Visa and pilgrimage assistance",
+
+    # Destinations / guarantees / payment / app / testimonials
+    "destinations populaires": "Popular destinations",
+    "iba vous emmene ou cette saison": "Where IBA takes you this season",
+    "vue aerienne d'abidjan": "Aerial view of Abidjan",
+    "direct - 2h50": "Direct · 2h50",
+    "douala": "Douala",
+    "vers": "to",
+    "abidjan": "Abidjan",
+    "architecture europeenne": "European architecture",
+    "meilleur prix": "Best price",
+    "yaounde": "Yaoundé",
+    "paris": "Paris",
+    "plage de kribi": "Kribi beach",
+    "week-end": "Weekend",
+    "circuit kribi & lobe": "Kribi & Lobé tour",
+    "pourquoi iba": "Why IBA",
+    "voyagez l'esprit tranquille": "Travel with peace of mind",
+    "billet emis et garanti": "Ticket issued and guaranteed",
+    "iba vous garantit chaque reservation.": "IBA guarantees every booking.",
+    "annulation gratuite 24h": "Free cancellation within 24h",
+    "changez d'avis sans frais dans les 24 heures suivant l'achat.": "Change your mind free of charge within 24 hours of purchase.",
+    "paiement securise": "Secure payment",
+    "mobile money mtn & orange, chiffre de bout en bout.": "MTN & Orange Mobile Money, encrypted end to end.",
+    "assistance 7j/7": "24/7 assistance",
+    "une equipe bilingue joignable a chaque etape du voyage.": "A bilingual team available at every stage of your trip.",
+    "garantie iba": "IBA Guarantee",
+    "sur chaque reservation, quel que soit le produit ou l'agence partenaire.": "On every booking, whatever the product or partner agency.",
+    "paiement": "Payment",
+    "payez comme vous voulez": "Pay however you like",
+    "mobile money": "Mobile Money",
+    "mtn momo & orange money, en quelques secondes depuis votre telephone.": "MTN MoMo & Orange Money, in seconds from your phone.",
+    "miles de fidelite": "Loyalty miles",
+    "smiles (air cote d'ivoire), star miles (camair-co) - ou un mix des deux.": "sMiles (Air Côte d'Ivoire), Star Miles (Camair-Co) — or a mix of both.",
+    "application mobile": "Mobile app",
+    "toute la puissance d'iba dans votre poche": "All the power of IBA in your pocket",
+    "recherchez, reservez et suivez vos voyages ou que vous soyez. disponible bientot sur ios et android.": "Search, book and track your trips wherever you are. Coming soon on iOS and Android.",
+    "bientot sur": "Coming soon on",
+    "apercu de l'application iba": "IBA app preview",
+    "ils voyagent avec iba": "They travel with IBA",
+    "la confiance de milliers de voyageurs": "Trusted by thousands of travellers",
+    "5 etoiles sur 5": "5 out of 5 stars",
+    "reservation en 3 minutes depuis mon telephone, paiement en orange money, e-billet immediat. exactement ce qu'il me fallait.": "Booked in 3 minutes from my phone, paid with Orange Money, instant e-ticket. Exactly what I needed.",
+    "le circuit kribi organise par l'agence partenaire etait impeccable, transferts inclus et guide tres pro.": "The Kribi tour organised by the partner agency was flawless, transfers included and a very professional guide.",
+    "j'ai pu payer mon vol paris avec mes smiles cumules. simple, rapide, et l'assistance a repondu en quelques minutes.": "I paid for my Paris flight with my accumulated sMiles. Simple, fast, and support replied within minutes.",
+
+    # Home footer tagline
+    "la marketplace de voyage qui connecte l'afrique au monde.": "The travel marketplace connecting Africa to the world.",
+    "la marketplace de voyage qui connecte l'afrique au monde - vols, hotels, circuits et plus, payables en mobile money ou en miles.": "The travel marketplace connecting Africa to the world — flights, hotels, tours and more, payable with Mobile Money or miles.",
+
+    # Services page
+    "nos services - iba": "Our services — IBA",
+    "tous vos voyages, une seule agence": "All your travel, one agency",
+    "decouvrez ce qu'iba peut organiser pour vous. cliquez sur un service pour nous ecrire directement a son sujet.": "Discover what IBA can organise for you. Click a service to write to us directly about it.",
+    "nos services seront bientot presentes ici.": "Our services will be introduced here soon.",
+    "(administrateur : lancez python manage.py seed_services ou ajoutez des services dans l'administration.)": "(Administrator: run python manage.py seed_services or add services in the admin.)",
+    "demander ce service": "Request this service",
+    "demander :": "Ask about:",
+    "ecrire sur whatsapp": "Write on WhatsApp",
+    "choisissez comment nous contacter a propos de ce service.": "Choose how to contact us about this service.",
+    "le bouton whatsapp ouvre la conversation, mais le message ci-dessus n'est pas pre-rempli avec ce type de lien.": "The WhatsApp button opens the chat, but the message above is not pre-filled with this type of link.",
+    "bonjour iba, je souhaite obtenir des informations sur le service": "Hello IBA, I would like information about the service",
+    "pourriez-vous m'en dire plus ?": "Could you tell me more?",
+    "merci,": "Thank you,",
+
+    # Team page
+    "notre equipe - iba": "Our team — IBA",
+    "notre equipe": "Our team",
+    "les personnes qui preparent votre voyage": "The people behind your trip",
+    "une equipe a votre ecoute, avant, pendant et apres votre depart.": "A team that listens, before, during and after your trip.",
+    "l'equipe sera bientot presentee ici.": "Our team will be introduced here soon.",
+    "(administrateur : ajoutez les membres et leurs photos dans l'administration -> personnel.)": "(Administrator: add team members and photos in the admin → Staff.)",
+
+    # Contact page
+    "nous contacter - iba": "Contact us — IBA",
+    "un projet de voyage ? parlons-en.": "A travel project? Let's talk.",
+    "dites-nous ou vous voulez aller, nous nous occupons du reste.": "Tell us where you want to go, we'll handle the rest.",
+    "ecrivez-nous sur whatsapp pour une reponse rapide, ou envoyez-nous un message par e-mail avec le formulaire ci-dessous.": "Message us on WhatsApp for a quick reply, or send an email using the form below.",
+    "reponse rapide - ouvre whatsapp": "Quick reply — opens WhatsApp",
+    "envoyer le message": "Send message",
+    "merci ! votre message a bien ete transmis a iba. nous vous repondons tres vite.": "Thank you! Your message has been sent to IBA. We'll get back to you very soon.",
+    "votre message a bien ete enregistre, mais l'envoi automatique a echoue. ecrivez-nous directement a <a href=\"mailto:{{ email }}\">{{ email }}</a>.": "Your message was saved, but automatic sending failed. Write to us directly at <a href=\"mailto:{{ email }}\">{{ email }}</a>.",
+    "notre localisation": "Our location",
+    "ou nous trouver": "Where to find us",
+    "ouvrir dans google maps": "Open in Google Maps",
+    "localisation d'iba sur google maps": "IBA location on Google Maps",
+    "administrateur : renseignez iba_map_query (ou iba_map_embed_url) dans config/settings.py pour afficher la carte google maps.": "Administrator: set IBA_MAP_QUERY (or IBA_MAP_EMBED_URL) in config/settings.py to display the Google Maps map.",
+    "administrateur : renseignez iba_whatsapp, iba_phone, iba_email et iba_address dans config/settings.py pour les afficher ici.": "Administrator: set IBA_WHATSAPP, IBA_PHONE, IBA_EMAIL and IBA_ADDRESS in config/settings.py to display them here.",
+    "nom complet": "Full name",
+    "nom complet*": "Full name*",
+    "adresse e-mail": "Email address",
+    "adresse e-mail*": "Email address*",
+    "telephone (facultatif)": "Phone (optional)",
+    "telephone": "Phone",
+    "sujet": "Subject",
+    "sujet*": "Subject*",
+    "votre message": "Your message",
+    "votre message*": "Your message*",
+    "adresse": "Address",
+    "horaires": "Opening hours",
+    "ne pas remplir": "Do not fill",
+    "autre demande": "Other request",
+    "demande d'information": "Information request",
+
+    # Booking pages
+    "resultats": "Results",
+    "retour a la recherche": "Back to search",
+    "retour": "Return",
+    "modifier": "Edit",
+    "vol aller": "Outbound flight",
+    "vol retour": "Return flight",
+    "total estime": "Estimated total",
+    "vol": "Flight",
+    "par adulte": "per adult",
+    "passager {{ n }} (adulte)": "Passenger {{ n }} (adult)",
+    "vos informations": "Your details",
+    "prenom": "First name",
+    "nom": "Last name",
+    "saisissez les noms exactement comme sur la piece d'identite ou le passeport.": "Enter names exactly as they appear on the ID card or passport.",
+    "reserver et bloquer mes places": "Book and hold my seats",
+    "recapitulatif": "Summary",
+    "aller": "Outbound",
+    "vos places sont bloquees 24 h (ou jusqu'a 2 h avant le depart). sans paiement dans ce delai, la reservation est annulee automatiquement.": "Your seats are held for 24 hours (or until 2 hours before departure). Without payment within that time, the booking is automatically cancelled.",
+    "reservation": "Booking",
+    "votre reservation est enregistree. conservez ce numero : il vous permettra de la retrouver.": "Your booking is confirmed. Keep this number: it will let you find it again.",
+    "total": "Total",
+    "a payer avant le": "To pay before",
+    "passe ce delai, la reservation est annulee automatiquement et les places sont liberees.": "After this time, the booking is automatically cancelled and the seats are released.",
+    "annuler cette reservation ?": "Cancel this booking?",
+    "annuler la reservation": "Cancel booking",
+    "paiement recu le": "Payment received on",
+    "pour toute modification ou annulation, contactez l'agence a": "For any change or cancellation, contact the agency at",
+    "en indiquant votre numero de reservation.": "quoting your booking number.",
+    "en attente de paiement": "Awaiting payment",
+    "confirmee": "Confirmed",
+    "annulee": "Cancelled",
+    "expiree": "Expired",
+    "nouvelle recherche": "New search",
+
+    # Booking plural forms
+    "{{ counter }} passager": "{{ counter }} passenger",
+    "{{ counter }} passagers": "{{ counter }} passengers",
+    "{{ counter }} adulte": "{{ counter }} adult",
+    "{{ counter }} adultes": "{{ counter }} adults",
+    "plus que {{ counter }} place": "Only {{ counter }} seat left",
+    "plus que {{ counter }} places": "Only {{ counter }} seats left",
+    "aucun vol disponible ce jour-la pour {{ counter }} passager. choisissez un autre jour dans la barre ci-dessus.": "No flight available that day for {{ counter }} passenger. Choose another day in the bar above.",
+    "aucun vol disponible ce jour-la pour {{ counter }} passagers. choisissez un autre jour dans la barre ci-dessus.": "No flight available that day for {{ counter }} passengers. Choose another day in the bar above.",
+    "aucun vol retour disponible ce jour-la pour {{ counter }} passager.": "No return flight available that day for {{ counter }} passenger.",
+    "aucun vol retour disponible ce jour-la pour {{ counter }} passagers.": "No return flight available that day for {{ counter }} passengers.",
+
+    # Forms / e-mail
+    "nom complet": "Full name",
+    "indiquez votre nom.": "Please enter your name.",
+    "indiquez votre adresse e-mail.": "Please enter your email address.",
+    "adresse e-mail invalide.": "Invalid email address.",
+    "numero invalide (8 a 20 chiffres, \"+\" autorise).": "Invalid number (8 to 20 digits, \"+\" allowed).",
+    "choisissez un sujet dans la liste.": "Choose a subject from the list.",
+    "ecrivez votre message.": "Please write your message.",
+    "votre message est trop court (10 caracteres minimum).": "Your message is too short (minimum 10 characters).",
+    "nouveau message recu depuis le site iba": "New message received from the IBA website",
+    "nom": "Last name",
+    "e-mail": "Email",
+    "trop de messages envoyes depuis cet appareil. reessayez dans une heure.": "Too many messages sent from this device. Try again in an hour.",
+
+    # Booking Python messages
+    "le nombre de passagers doit etre compris entre 1 et 9.": "The number of passengers must be between 1 and 9.",
+    "aeroport de depart ou d'arrivee invalide.": "Invalid departure or arrival airport.",
+    "le depart et l'arrivee doivent etre differents.": "Departure and arrival must be different.",
+    "date de depart invalide.": "Invalid departure date.",
+    "date de retour invalide.": "Invalid return date.",
+    "selection de vol invalide.": "Invalid flight selection.",
+    "ce vol n'existe plus.": "This flight no longer exists.",
+    "le vol %(number)s n'est plus disponible pour %(adults)s passager(s).": "Flight %(number)s is no longer available for %(adults)s passenger(s).",
+    "le vol retour n'est pas compatible avec le vol aller.": "The return flight is not compatible with the outbound flight.",
+    "passager %(n)s : renseignez un prenom et un nom valides, tels qu'ils figurent sur la piece d'identite.": "Passenger %(n)s: enter a valid first and last name, as shown on the ID document.",
+    "numero de telephone invalide (8 a 20 chiffres, \"+\" autorise).": "Invalid phone number (8 to 20 digits, \"+\" allowed).",
+    "trop de tentatives. reessayez dans quelques minutes.": "Too many attempts. Try again in a few minutes.",
+    "aucune reservation ne correspond a ces informations.": "No booking matches this information.",
+    "cette reservation ne peut plus etre annulee.": "This booking can no longer be cancelled.",
+    "seule une reservation en attente peut etre marquee payee.": "Only a pending booking can be marked as paid.",
+    "impossible de generer un numero de reservation. reessayez.": "Unable to generate a booking number. Please try again.",
+    "le vol %(number)s n'est plus ouvert a la vente.": "Flight %(number)s is no longer on sale.",
+    "le vol retour choisi n'est pas compatible avec le vol aller.": "The selected return flight is not compatible with the outbound flight.",
+    "desole, il n'y a plus assez de places sur ce vol. relancez la recherche.": "Sorry, there are no longer enough seats on this flight. Please search again.",
+    "numero invalide (8 a 20 chiffres, « + » autorise).": "Invalid number (8 to 20 digits, \"+\" allowed).",
+
+    # JavaScript messages
+    "le numero whatsapp de l'agence n'est pas encore configure. contactez-nous depuis la page contact.": "The agency's WhatsApp number is not configured yet. Contact us from the Contact page.",
+    "whatsapp s'est ouvert avec votre demande : il ne reste qu'a appuyer sur envoyer.": "WhatsApp opened with your request: just press Send.",
+    "whatsapp s'est ouvert : collez-y votre demande, elle a ete copiee.": "WhatsApp opened: paste your request, it has been copied.",
+    "aucun aeroport trouve": "No airport found",
+    "service indisponible, reessayez.": "Service unavailable, please try again.",
+    "l'arrivee doit etre differente du depart": "Arrival must be different from departure",
+    "selectionnez un aeroport dans la liste": "Select an airport from the list",
+    "le champ depart est obligatoire": "The From field is required",
+    "le champ arrivee est obligatoire": "The To field is required",
+    "le champ date de depart est obligatoire": "The departure date field is required",
+    "la date de depart est deja passee": "The departure date is in the past",
+    "le champ retour est obligatoire": "The return field is required",
+    "le retour doit etre apres le depart": "The return must be after departure",
+    "le champ numero de reservation est obligatoire": "The booking number field is required",
+    "numero invalide : lettres et chiffres uniquement, 5 a 50 caracteres": "Invalid number: letters and digits only, 5 to 50 characters",
+    "le champ nom de famille est obligatoire": "The last name field is required",
+    "bonjour iba, je souhaite reserver un vol.": "Hello IBA, I would like to book a flight.",
+    "trajet": "Route",
+    "type": "Type",
+    "bonjour iba, je souhaite gerer ma reservation.": "Hello IBA, I would like to manage my booking.",
+    "pouvez-vous m'indiquer les disponibilites et les tarifs ? merci.": "Could you tell me the availability and prices? Thank you.",
+    "merci de me recontacter.": "Please contact me again.",
+
+    # Remaining strings
+    "(administrateur : ajoutez les membres et leurs photos dans l'administration \u2192 personnel.)": "(Administrator: add team members and photos in the admin \u2192 Staff.)",
+    "direct \u00b7 2h50": "Direct \u00b7 2h50",
+    "departs \u00b7 iba": "Departures \u00b7 IBA",
+    "envoyez-nous un message": "Send us a message",
+    "iba - le nec plus ultra pour votre satisfaction": "IBA \u2014 The ultimate in satisfaction",
+    "iba - voyagez leger, reservez malin": "IBA \u2014 Travel light, book smart",
+    "international business aviation": "International Business Aviation",
+    "numero de telephone invalide (8 a 20 chiffres, \" + \" autorise).": "Invalid phone number (8 to 20 digits, \"+\" allowed).",
+    "numero invalide (8 a 20 chiffres, \" + \" autorise).": "Invalid number (8 to 20 digits, \"+\" allowed).",
+    "reponse rapide \u00b7 ouvre whatsapp": "Quick reply \u00b7 opens WhatsApp",
+    "vols, hotels, circuits, croisieres, location, transferts, assurance et visa - reservez tout votre voyage en afrique en une seule application. payez en mobile money ou en miles.": "Flights, hotels, tours, cruises, car rental, transfers, insurance and visas \u2014 book your whole trip to Africa in a single app. Pay with Mobile Money or miles.",
+    "\" j'ai pu payer mon vol paris avec mes smiles cumules. simple, rapide, et l'assistance a repondu en quelques minutes. \"": "\" I paid for my Paris flight with my accumulated sMiles. Simple, fast, and support replied within minutes. \"",
+    "\" le circuit kribi organise par l'agence partenaire etait impeccable, transferts inclus et guide tres pro. \"": "\" The Kribi tour organised by the partner agency was flawless, transfers included and a very professional guide. \"",
+    "\" reservation en 3 minutes depuis mon telephone, paiement en orange money, e-billet immediat. exactement ce qu'il me fallait. \"": "\" Booked in 3 minutes from my phone, paid with Orange Money, instant e-ticket. Exactly what I needed. \"",
+
+    # Console (internal)
+    "connexion": "Sign in",
+    "console iba": "IBA Console",
+    "accedez a la console iba.": "Access the IBA console.",
+    "identifiant ou mot de passe incorrect.": "Incorrect username or password.",
+    "nom d'utilisateur": "Username",
+    "mot de passe": "Password",
+    "se connecter": "Sign in",
+    "retour au site": "Back to the site",
+    "console": "Console",
+    "bienvenue, {{ username }}. cette page est un point de depart pour votre tableau de bord.": "Welcome, {{ username }}. This page is a starting point for your dashboard.",
+    "se deconnecter": "Sign out",
+}
+
+
+TRANS_RE = re.compile(
+    r"""{%\s*trans\s+(?P<q>["'])(?P<text>(?:\\.|(?!\1).)*)(?P=q)(?:\s+as\s+\w+)?\s*%}"""
+)
+BLOCK_RE = re.compile(r"{%\s*blocktrans\b([^%]*)%}(.*?){%\s*endblocktrans\s*%}", re.S)
+PY_RE = re.compile(r'(?<![A-Za-z0-9_])(?:gettext|_)\("((?:[^"\\]|\\.)*)"\)')
+
+
+def unescape(value: str) -> str:
+    return value.replace('\\"', '"').replace("\\n", "\n").replace("\\\\", "\\")
+
+
+def extract():
+    singles, plurals = set(), {}
+    for base in SOURCE_DIRS:
+        for path in base.rglob("*"):
+            if not path.is_file() or "migrations" in path.parts:
+                continue
+            if path.suffix not in {".html", ".py"}:
+                continue
+            text = path.read_text(encoding="utf-8")
+            for match in TRANS_RE.finditer(text):
+                singles.add(unescape(match.group("text")))
+            for match in BLOCK_RE.finditer(text):
+                header, body = match.group(1), match.group(2)
+                if "count " in header:
+                    if "{% plural %}" not in body:
+                        continue
+                    singular, plural = body.split("{% plural %}", 1)
+                    plurals[blocktrans_text(singular.strip())] = blocktrans_text(plural.strip())
+                else:
+                    singles.add(blocktrans_text(body.strip()))
+            for match in PY_RE.finditer(text):
+                singles.add(unescape(match.group(1)))
+    return singles, plurals
+
+
+_LOOKUP = None
+
+
+def translate(msgid: str):
+    global _LOOKUP
+    if _LOOKUP is None:
+        _LOOKUP = {norm(key): value for key, value in TRANSLATIONS.items()}
+    return _LOOKUP.get(norm(msgid))
+
+
+def po_escape(text: str) -> str:
+    return (text.replace("\\", "\\\\").replace('"', '\\"')
+                .replace("\n", "\\n").replace("\t", "\\t"))
+
+
+def build():
+    singles, plurals = extract()
+    entries = []
+    missing = []
+
+    for msgid in sorted(singles):
+        msgstr = translate(msgid)
+        if msgstr is None:
+            missing.append(msgid)
+            msgstr = ""
+        entries.append((msgid, None, [VAR_RE.sub(lambda match: f"%({match.group(1)})s", msgstr)]))
+
+    for singular, plural in sorted(plurals.items()):
+        en_singular = translate(singular)
+        en_plural = translate(plural)
+        if en_singular is None:
+            missing.append(singular)
+            en_singular = ""
+        if en_plural is None:
+            missing.append(plural)
+            en_plural = ""
+        en_singular = VAR_RE.sub(lambda match: f"%({match.group(1)})s", en_singular)
+        en_plural = VAR_RE.sub(lambda match: f"%({match.group(1)})s", en_plural)
+        entries.append((singular, plural, [en_singular, en_plural]))
+
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    write_po(OUT_DIR / "django.po", entries)
+    write_mo(OUT_DIR / "django.mo", entries)
+    print(f"Wrote {len(entries)} entries to {OUT_DIR}")
+    if missing:
+        print(f"{len(missing)} untranslated msgid(s):")
+        for msgid in missing:
+            print("  -", msgid.replace("\n", " "))
+        return 1
+    return 0
+
+
+def write_po(path: Path, entries):
+    lines = [
+        'msgid ""',
+        'msgstr ""',
+        '"Project-Id-Version: IBA\\n"',
+        '"Language: en\\n"',
+        '"MIME-Version: 1.0\\n"',
+        '"Content-Type: text/plain; charset=UTF-8\\n"',
+        '"Content-Transfer-Encoding: 8bit\\n"',
+        '"Plural-Forms: nplurals=2; plural=(n != 1);\\n"',
+        "",
+    ]
+    for msgid, plural, msgstrs in entries:
+        lines.append(f'msgid "{po_escape(msgid)}"')
+        if plural is not None:
+            lines.append(f'msgid_plural "{po_escape(plural)}"')
+            for index, value in enumerate(msgstrs):
+                lines.append(f'msgstr[{index}] "{po_escape(value)}"')
+        else:
+            lines.append(f'msgstr "{po_escape(msgstrs[0])}"')
+        lines.append("")
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def write_mo(path: Path, entries):
+    pairs = []
+    for msgid, plural, msgstrs in entries:
+        if plural is not None:
+            key = msgid + "\0" + plural
+            value = "\0".join(msgstrs)
+        else:
+            key = msgid
+            value = msgstrs[0]
+        pairs.append((key.encode("utf-8"), value.encode("utf-8")))
+    pairs.append((b"", b"Content-Type: text/plain; charset=UTF-8\nLanguage: en\n"
+                        b"Plural-Forms: nplurals=2; plural=(n != 1);\n"))
+    pairs.sort(key=lambda pair: pair[0])
+
+    key_blob = b""
+    value_blob = b""
+    key_table = []
+    value_table = []
+    for key, value in pairs:
+        key_table.append((len(key_blob), len(key)))
+        key_blob += key + b"\0"
+        value_table.append((len(value_blob), len(value)))
+        value_blob += value + b"\0"
+
+    count = len(pairs)
+    key_table_offset = 28
+    value_table_offset = key_table_offset + 8 * count
+    key_blob_offset = value_table_offset + 8 * count
+    value_blob_offset = key_blob_offset + len(key_blob)
+
+    output = struct.pack("<7I", 0x950412DE, 0, count, key_table_offset,
+                         value_table_offset, 0, 0)
+    for offset, length in key_table:
+        output += struct.pack("<2I", length, key_blob_offset + offset)
+    for offset, length in value_table:
+        output += struct.pack("<2I", length, value_blob_offset + offset)
+    output += key_blob + value_blob
+    path.write_bytes(output)
+
+
+if __name__ == "__main__":
+    sys.exit(build())

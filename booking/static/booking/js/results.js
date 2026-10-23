@@ -8,11 +8,12 @@
   const totalEl = document.getElementById("bkp-total");
   const btn = document.getElementById("bkp-continue");
   const XAF_PER_EUR = 655.957;
+  const locale = document.documentElement.lang === "en" ? "en-GB" : "fr-FR";
 
   const fmt = (xaf) =>
     currency === "EUR"
-      ? (xaf / XAF_PER_EUR).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "\u00a0€"
-      : Math.round(xaf).toLocaleString("fr-FR") + "\u00a0XAF";
+      ? (xaf / XAF_PER_EUR).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "\u00a0€"
+      : Math.round(xaf).toLocaleString(locale) + "\u00a0XAF";
 
   const update = () => {
     const out = form.querySelector('input[name="out"]:checked');

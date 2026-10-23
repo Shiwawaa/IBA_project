@@ -1,9 +1,9 @@
-{% load static %}<!DOCTYPE html>
-<html lang="fr">
+{% load static i18n %}{% get_current_language as LANGUAGE_CODE %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{% block title %}IBA — Vols{% endblock %}</title>
+  <title>{% block title %}IBA — {% trans "Vols" %}{% endblock %}</title>
   <link rel="icon" href="{% static 'website/img/IBA-logo.jpeg' %}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,7 +16,15 @@
   <header class="bkp-header">
     <div class="container bkp-header-inner">
       <a href="{% url 'website:home' %}"><img class="bkp-logo" src="{% static 'website/img/IBA-logo.jpeg' %}" alt="IBA" /></a>
-      <a class="bkp-back" href="{% url 'website:home' %}#reservation" aria-label="Nouvelle recherche"><span class="material-symbols-rounded" aria-hidden="true">search</span><span class="bkp-back-label">Nouvelle recherche</span></a>
+      <div class="bkp-actions">
+        <form class="lang-switch" method="post" action="{% url 'set_language' %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+          <button type="submit" name="language" value="fr"{% if LANGUAGE_CODE == 'fr' %} aria-current="true"{% endif %}>FR</button>
+          <button type="submit" name="language" value="en"{% if LANGUAGE_CODE == 'en' %} aria-current="true"{% endif %}>EN</button>
+        </form>
+        <a class="bkp-back" href="{% url 'website:home' %}#reservation" aria-label="{% trans 'Nouvelle recherche' %}"><span class="material-symbols-rounded" aria-hidden="true">search</span><span class="bkp-back-label">{% trans "Nouvelle recherche" %}</span></a>
+      </div>
     </div>
   </header>
   <main class="container bkp-main">

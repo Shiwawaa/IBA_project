@@ -10,7 +10,9 @@
   const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
   const pad = (n) => String(n).padStart(2, "0");
   const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
-  const longDate = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const I18N = window.IBA_I18N || {};
+  const localeTag = root.dataset.lang === "en" ? "en-GB" : "fr-FR";
+  const longDate = (iso) => new Date(iso + "T12:00:00").toLocaleDateString(localeTag, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
   /* ------------------------------------------------ envoi à l'agence (WhatsApp) */
   // Plus de réservation en ligne : chaque formulaire compose un message pour l'agence
@@ -19,7 +21,7 @@
   const waSupportsText = root.dataset.whatsappText === "1";
   const sendToAgency = (text, status) => {
     if (!waBase) {
-      status.textContent = "Le numéro WhatsApp de l'agence n'est pas encore configuré. Contactez-nous depuis la page Contact.";
+      status.textContent = I18N.waNotConfigured;
       status.hidden = false;
       return;
     }
@@ -33,9 +35,7 @@
     a.remove();
     // Un lien WhatsApp Business (wa.me/message/…) n'accepte pas de texte : on le copie pour le coller.
     if (!waSupportsText && navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
-    status.textContent = waSupportsText
-      ? "WhatsApp s'est ouvert avec votre demande : il ne reste qu'à appuyer sur Envoyer."
-      : "WhatsApp s'est ouvert : collez-y votre demande, elle a été copiée.";
+    status.textContent = waSupportsText ? I18N.waReady : I18N.waReadyCopy;
     status.hidden = false;
   };
 
@@ -145,7 +145,7 @@
     const render = () => {
       list.innerHTML = items.length
         ? items.map((a, i) => `<li role="option" id="${list.id}-${i}" class="bk-opt" data-i="${i}"><strong>${esc(a.city)}</strong><span class="bk-code">${esc(a.code)}</span><small>${esc(a.name)} · ${esc(a.country)}</small></li>`).join("")
-        : '<li class="bk-empty">Aucun aéroport trouvé</li>';
+        : `<li class="bk-empty">${esc(I18N.noAirport)}</li>`;
       open();
     };
     const load = async (q) => {
@@ -161,7 +161,7 @@
         render();
       } catch (e) {
         if (e.name === "AbortError") return;
-        list.innerHTML = '<li class="bk-empty">Service indisponible, réessayez.</li>';
+        list.innerHTML = `<li class="bk-empty">${esc(I18N.serviceUnavailable)}</li>`;
         open();
       }
     };
@@ -208,7 +208,7 @@
   function onRouteChange() {
     state.routeError = "";
     if (originCode.value && destCode.value && originCode.value === destCode.value) {
-      state.routeError = "L'arrivée doit être différente du départ";
+      state.routeError = I18N.routeSame;
       state.touched.add("destination");
     }
     refresh();
@@ -218,14 +218,14 @@
   const flightErrors = () => {
     const e = {};
     const typedO = originBox.input.value.trim(), typedD = destBox.input.value.trim();
-    if (!originCode.value) e.origin = typedO ? "Sélectionnez un aéroport dans la liste" : "Le champ Départ est obligatoire";
-    if (!destCode.value) e.destination = typedD ? "Sélectionnez un aéroport dans la liste" : "Le champ Arrivée est obligatoire";
+    if (!originCode.value) e.origin = typedO ? I18N.selectAirport : I18N.originRequired;
+    if (!destCode.value) e.destination = typedD ? I18N.selectAirport : I18N.destRequired;
     else if (state.routeError) e.destination = state.routeError;
-    if (!departInput.value) e.depart = "Le champ Date de départ est obligatoire";
-    else if (departInput.value < todayISO()) e.depart = "La date de départ est déjà passée";
+    if (!departInput.value) e.depart = I18N.departRequired;
+    else if (departInput.value < todayISO()) e.depart = I18N.departPast;
     if (isRound()) {
-      if (!returnInput.value) e.ret = "Le champ Retour est obligatoire";
-      else if (departInput.value && returnInput.value < departInput.value) e.ret = "Le retour doit être après le départ";
+      if (!returnInput.value) e.ret = I18N.returnRequired;
+      else if (departInput.value && returnInput.value < departInput.value) e.ret = I18N.returnAfterDepart;
     }
     return e;
   };
@@ -266,14 +266,14 @@
     }
     const adults = Number(form.elements.adults.value);
     const lines = [
-      "Bonjour IBA, je souhaite réserver un vol.",
+      I18N.waFlightGreeting,
       "",
-      `✈️ Trajet : ${originBox.input.value} → ${destBox.input.value}`,
-      `🔁 Type : ${isRound() ? "Aller-retour" : "Aller simple"}`,
-      `📅 Départ : ${longDate(departInput.value)}`,
+      `✈️ ${I18N.waRoute} : ${originBox.input.value} → ${destBox.input.value}`,
+      `🔁 ${I18N.waTripType} : ${isRound() ? I18N.waRound : I18N.waOneway}`,
+      `📅 ${I18N.waDepart} : ${longDate(departInput.value)}`,
     ];
-    if (isRound()) lines.push(`📅 Retour : ${longDate(returnInput.value)}`);
-    lines.push(`👤 Passagers : ${adults}`, "", "Pouvez-vous m'indiquer les disponibilités et les tarifs ? Merci.");
+    if (isRound()) lines.push(`📅 ${I18N.waReturn} : ${longDate(returnInput.value)}`);
+    lines.push(`👤 ${I18N.waPassengers} : ${adults}`, "", I18N.waFlightAsk);
     sendToAgency(lines.join("\n"), sent);
   });
   refresh();
@@ -286,9 +286,9 @@
   const mErrors = () => {
     const e = {};
     const v = pnr.value.trim();
-    if (!v) e.pnr = "Le champ Numéro de réservation est obligatoire";
-    else if (!/^[A-Za-z0-9]{5,50}$/.test(v)) e.pnr = "Numéro invalide : lettres et chiffres uniquement, 5 à 50 caractères";
-    if (lastName.value.trim().length < 2) e.last_name = "Le champ Nom de famille est obligatoire";
+    if (!v) e.pnr = I18N.pnrRequired;
+    else if (!/^[A-Za-z0-9]{5,50}$/.test(v)) e.pnr = I18N.pnrInvalid;
+    if (lastName.value.trim().length < 2) e.last_name = I18N.lastNameRequired;
     return e;
   };
   const mRefresh = (force = false) => {
@@ -311,12 +311,12 @@
     const errs = mRefresh(true);
     if (Object.keys(errs).length) { (errs.pnr ? pnr : lastName).focus(); return; }
     sendToAgency([
-      "Bonjour IBA, je souhaite gérer ma réservation.",
+      I18N.waManageGreeting,
       "",
-      `🎫 Numéro de réservation : ${pnr.value.trim()}`,
-      `👤 Nom : ${lastName.value.trim()}`,
+      `🎫 ${I18N.waPnr} : ${pnr.value.trim()}`,
+      `👤 ${I18N.waName} : ${lastName.value.trim()}`,
       "",
-      "Merci de me recontacter.",
+      I18N.waManageThanks,
     ].join("\n"), mSent);
   });
   mRefresh();
