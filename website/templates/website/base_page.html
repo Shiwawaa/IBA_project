@@ -17,7 +17,6 @@
   <main>
     {% block content %}{% endblock %}
   </main>
-  {% include "website/_footer.html" %}
   <script>
     (function () {
       var b = document.querySelector(".nav-burger"), m = document.querySelector(".nav-mobile-menu");
@@ -25,5 +24,6 @@
       b.addEventListener("click", function () { var o = m.classList.toggle("is-open"); b.textContent = o ? "close" : "menu"; b.setAttribute("aria-expanded", o); });
     })();
   </script>
+  {% include "website/_footer.html" %}
 </body>
 </html>
