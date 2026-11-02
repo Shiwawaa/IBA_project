@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  // --- Nav : fond solide au scroll --------------------------------------
+  // --- Nav: solid background on scroll ----------------------------------
   const nav = document.querySelector(".nav");
   const onScroll = () => {
     if (window.scrollY > 40) nav.classList.add("is-scrolled");
@@ -10,7 +10,7 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  // --- Menu mobile ---------------------------------------------------
+  // --- Mobile menu ----------------------------------------------------
   const burger = document.querySelector(".nav-burger");
   const mobileMenu = document.querySelector(".nav-mobile-menu");
   if (burger && mobileMenu) {
@@ -23,7 +23,7 @@
     mobileMenu.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => setMenu(false)));
   }
 
-  // --- Reveal au scroll --------------------------------------------------
+  // --- Reveal on scroll --------------------------------------------------
   const revealEls = document.querySelectorAll(".reveal, .reveal-stagger");
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver(
@@ -42,7 +42,7 @@
     revealEls.forEach((el) => el.classList.add("is-visible"));
   }
 
-  // --- Compteurs animes (stats) -------------------------------------------
+  // --- Animated counters (stats) -------------------------------------------
   const counters = document.querySelectorAll("[data-count-to]");
   const animateCount = (el) => {
     const target = parseFloat(el.dataset.countTo);
@@ -75,28 +75,28 @@
     counters.forEach((el) => counterIo.observe(el));
   }
 
-  // --- Ciel : fige l'avion si l'utilisateur prefere reduire les animations --
+  // --- Sky: freeze the plane if the user prefers reduced motion -----------
   const skySvg = document.querySelector(".sky-svg");
   if (skySvg && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     skySvg.pauseAnimations();
   }
 
-  // --- Services : billets empiles en vrac qui se rangent au scroll --------
+  // --- Services: stacked tickets in a messy pile that tidy up on scroll ---
   const ticketGrid = document.querySelector(".tickets-grid");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // Grands ecrans uniquement : sur mobile les billets forment un carrousel (voir plus bas).
+  // Large screens only: on mobile the tickets form a carousel (see below).
   const pileMq = window.matchMedia("(min-width: 761px)");
   if (ticketGrid && !reduceMotion) {
     const tickets = Array.from(ticketGrid.querySelectorAll(".ticket"));
-    // Desordre fixe [x, y, rotation] (pas aleatoire) : la pile est la meme a chaque visite.
+    // Fixed disorder [x, y, rotation] (not random): the pile is the same on every visit.
     const messy = [[-40, 10, -9], [55, -18, 6], [-70, 24, -14], [30, -8, 11],
                    [60, 16, -4], [-25, -24, 15], [45, 6, -11], [-55, -12, 5]];
     const clamp01 = (x) => Math.min(Math.max(x, 0), 1);
     const easeInOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
     let offsets = [];
 
-    // offsetLeft/offsetTop ignorent les transforms : on mesure la place
-    // "rangee" de chaque billet et l'ecart jusqu'au centre de la pile.
+    // offsetLeft/offsetTop ignore transforms: we measure each ticket's
+    // "tidied" position and its distance to the centre of the pile.
     const measure = () => {
       const pileX = ticketGrid.clientWidth / 2;
       const pileY = tickets[0].offsetHeight * 0.8;
@@ -111,8 +111,8 @@
       });
     };
 
-    // 0 = pile (haut de la grille a 90 % de l'ecran), 1 = range (a 15 %).
-    // Le billet du dessus part en premier, les suivants avec un leger retard.
+    // 0 = pile (top of the grid at 90% of the viewport), 1 = tidied (at 15%).
+    // The top ticket leaves first, the others with a slight delay.
     const reset = () => {
       ticketGrid.classList.remove("is-shuffling");
       tickets.forEach((t) => {
@@ -161,8 +161,8 @@
     relayout();
   }
 
-  // --- Services (mobile) : points indicateurs du carrousel de billets -----
-  // Le defilement lui-meme est natif (scroll-snap) : aucun calcul au scroll.
+  // --- Services (mobile): carousel indicator dots for the tickets ---------
+  // Scrolling itself is native (scroll-snap): no calculation on scroll.
   if (ticketGrid && "IntersectionObserver" in window) {
     const tickets = Array.from(ticketGrid.querySelectorAll(".ticket"));
     const dots = document.createElement("div");
@@ -195,7 +195,7 @@
     tickets.forEach((t) => dotIo.observe(t));
   }
 
-  // --- Reservation (mobile) : panneau qui monte depuis le bas ------------
+  // --- Booking (mobile): panel that slides up from the bottom ------------
   const bk = document.getElementById("reservation");
   const bkLaunch = document.querySelector(".bk-launch");
   const sheetMq = window.matchMedia("(max-width: 760px)");
@@ -228,12 +228,12 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") closeSheet();
     });
-    // Repasse en affichage normal si l'ecran s'elargit (rotation, fenetre).
+    // Switch back to normal display if the screen widens (rotation, window resize).
     sheetMq.addEventListener("change", () => {
       if (!sheetMq.matches) setSheet(false);
     });
 
-    // Liens "#reservation" (ex. "Nouvelle recherche" depuis les pages de vols).
+    // "#reservation" links (e.g. "New search" from the flight pages).
     const openFromHash = () => {
       if (sheetMq.matches && location.hash.startsWith("#reservation")) setSheet(true);
     };
@@ -242,9 +242,9 @@
   }
 
   // --- Video hero ----------------------------------------------------------
-  // Visible des le depart : l'image "poster" s'affiche pendant le chargement.
-  // (Avant, la video restait cachee jusqu'a "canplaythrough", c.-a-d. quasiment
-  // tout le fichier telecharge : hero noir pendant plusieurs secondes.)
+  // Visible from the start: the "poster" image is shown while loading.
+  // (Previously, the video stayed hidden until "canplaythrough", i.e. almost
+  // the whole file downloaded: black hero for several seconds.)
   const heroVideo = document.querySelector(".hero-video");
   if (heroVideo) heroVideo.addEventListener("error", () => heroVideo.remove());
 })();

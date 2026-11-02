@@ -1,11 +1,11 @@
-/* Module de réservation : onglets "Vols" / "Gérer ma réservation". */
+/* Booking module: "Flights" / "Manage my booking" tabs. */
 .bk { position: relative; z-index: 3; width: min(1120px, 94vw); margin-top: 8px; text-align: left; }
-/* le module doit passer AU-DESSUS de la barre de stats pour que la liste d'aéroports ne soit pas masquée */
+/* the module must sit ABOVE the stats bar so the airport list is not hidden */
 .hero-inner { z-index: 5; pointer-events: none; }
 .hero-inner > * { pointer-events: auto; }
 .bk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* ---- onglets ---- */
+/* ---- tabs ---- */
 .bk-tabs { display: flex; }
 .bk-tab {
   padding: 14px 30px; border: 0; border-bottom: 3px solid transparent; cursor: pointer;
@@ -22,7 +22,7 @@
 }
 .bk-card [hidden] { display: none !important; }
 
-/* ---- type de voyage / devise ---- */
+/* ---- trip type / currency ---- */
 .bk-options { display: flex; align-items: center; gap: 30px; flex-wrap: wrap; margin-bottom: 24px; }
 .bk-radio { position: relative; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font: 600 14.5px var(--font-body); color: var(--text-body); }
 .bk-radio input { position: absolute; opacity: 0; pointer-events: none; }
@@ -31,7 +31,7 @@
 .bk-radio input:checked + .bk-radio-dot::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #fff; }
 .bk-radio input:focus-visible + .bk-radio-dot { outline: 3px solid var(--gold); outline-offset: 2px; }
 
-/* ---- grille Itinéraire / Dates / Passagers ---- */
+/* ---- Itinerary / Dates / Passengers grid ---- */
 .bk-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px 28px; align-items: start; }
 .bk-group h3 { font: 700 20px var(--font-head); color: var(--text-subtle); margin: 0 0 16px; }
 .bk-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
@@ -45,7 +45,7 @@
 }
 .bk-input { position: relative; }
 .bk-input input[type="date"] { font-size: 14px; }
-/* tout le champ date ouvre le calendrier natif (une seule icône, celle de gauche) */
+/* the whole date field opens the native calendar (only one icon, the left one) */
 .bk-input input[type="date"]::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .bk-input input[type="date"]:disabled::-webkit-calendar-picker-indicator { cursor: not-allowed; }
 .bk-input:focus-within { border-color: var(--navy-bright); box-shadow: 0 0 0 3px rgba(11, 94, 168, 0.14); }
@@ -66,7 +66,7 @@
 .bk-hint { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 0; color: var(--text-subtle); font: 500 12.5px/1.5 var(--font-body); }
 .bk-hint .material-symbols-rounded { font-size: 16px; color: var(--text-muted); font-variation-settings: "FILL" 1; margin-top: 1px; }
 
-/* ---- bouton (grisé tant que le formulaire est invalide) ---- */
+/* ---- button (grayed out while the form is invalid) ---- */
 .bk-submit {
   height: 52px; border: 0; border-radius: 8px; padding: 0 22px; cursor: pointer;
   background: var(--gold-gradient); color: var(--ink); font: 700 15px var(--font-head);
@@ -77,7 +77,7 @@
 .bk-submit.is-loading { opacity: .7; pointer-events: none; }
 .bk-submit:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
 
-/* ---- liste de suggestions (aéroports) ---- */
+/* ---- suggestion list (airports) ---- */
 .bk-list {
   position: absolute; z-index: 30; left: 0; min-width: min(380px, 88vw); width: max-content; max-width: 88vw; top: calc(100% - 2px); margin: 0; padding: 6px; list-style: none;
   max-height: 320px; overflow-y: auto; overscroll-behavior: contain; background: #fff; border-radius: 12px; box-shadow: var(--shadow-strong); border: 1px solid var(--divider);
@@ -89,12 +89,12 @@
 .bk-opt.is-active, .bk-opt:hover { background: var(--bg-alt); }
 .bk-empty { padding: 12px; color: var(--text-muted); font-size: 13px; }
 
-/* ---- envoi de la demande à l'agence (WhatsApp) ---- */
+/* ---- sending the request to the agency (WhatsApp) ---- */
 .bk-wa-note { display: flex; align-items: center; gap: 10px; margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--divider); color: var(--text-subtle); font: 500 13px/1.5 var(--font-body); }
 .bk-wa-note svg { width: 22px; height: 22px; flex: 0 0 auto; fill: #25D366; }
 .bk-sent { margin: 12px 0 0; padding: 12px 14px; border-radius: 10px; background: rgba(37, 211, 102, 0.12); color: #146c3a; font: 600 13.5px/1.5 var(--font-body); }
 
-/* ---- Gérer ma réservation ---- */
+/* ---- Manage my booking ---- */
 .bk-manage-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 350px)) minmax(0, 350px); gap: 20px; align-items: start; }
 .bk-label-spacer { display: block; margin-bottom: 8px; font-size: 14px; visibility: hidden; }
 .bk-field--action .bk-submit { width: 100%; }
@@ -111,9 +111,9 @@
   .bk-tab { flex: 1; padding: 14px 10px; font-size: 14px; }
 }
 
-/* La liste d'aéroports doit passer au-dessus de la barre de statistiques (z-index 4) qui chevauche le bas du hero. */
+/* The airport list must sit above the stats bar (z-index 4), which overlaps the bottom of the hero. */
 .hero-inner.is-picking { z-index: 20; }
 
 
-/* Le hero ne doit pas rogner la liste d'aéroports qui dépasse vers le bas (annule « overflow: hidden » de home.css). */
+/* The hero must not clip the airport list that overflows downward (overrides "overflow: hidden" from home.css). */
 body .hero { overflow-x: clip !important; overflow-y: visible !important; }

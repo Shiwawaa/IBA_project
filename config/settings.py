@@ -32,7 +32,7 @@ DEBUG = True
 
 ALLOWED_HOSTS = []
 
-# Internationalisation : français par défaut, anglais disponible via le sélecteur du menu.
+# Internationalisation: French by default, English available via the menu language selector.
 USE_I18N = True
 LANGUAGE_CODE = "fr"
 LANGUAGES = [("fr", "Français"), ("en", "English")]
@@ -49,7 +49,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
-    # Apps du projet
+    # Project apps
     'website',
     'console',
     'booking',
@@ -98,11 +98,11 @@ DATABASES = {
     }
 }
 
-SQLITE_SNAPSHOT = False   # passe à True en production sans DATABASE_URL (voir plus bas)
+SQLITE_SNAPSHOT = False   # set to True in production without DATABASE_URL (see below)
 
-# PostgreSQL dès qu'une adresse de base est fournie (Vercel, ou sur votre PC pour
-# lancer migrate / loaddata / createsuperuser sur la base de production).
-# POSTGRES_URL est le nom donné par les intégrations Vercel (Supabase, Neon).
+# PostgreSQL as soon as a database address is provided (Vercel, or on your PC to
+# run migrate / loaddata / createsuperuser against the production database).
+# POSTGRES_URL is the name provided by the Vercel integrations (Supabase, Neon).
 DATABASE_URL = os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL")
 if DATABASE_URL:
     _db = urlparse(DATABASE_URL)
@@ -115,12 +115,12 @@ if DATABASE_URL:
             "PASSWORD": unquote(_db.password or ""),
             "HOST": _db.hostname,
             "PORT": _db.port or 5432,
-            # seuls les paramètres compris par PostgreSQL sont transmis (les URL Supabase en ajoutent d'autres)
+            # only parameters understood by PostgreSQL are passed through (Supabase URLs add others)
             "OPTIONS": {"sslmode": _query.get("sslmode", "require"),
                         **{k: _query[k] for k in ("channel_binding", "options") if k in _query}},
-            # Fonctions serverless : une connexion par requête, via le « pooler » du fournisseur.
+            # Serverless functions: one connection per request, via the provider's "pooler".
             "CONN_MAX_AGE": 0,
-            "DISABLE_SERVER_SIDE_CURSORS": True,   # requis derrière un pooler en mode transaction
+            "DISABLE_SERVER_SIDE_CURSORS": True,   # required behind a transaction-mode pooler
         }
     }
 
@@ -156,39 +156,39 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
-STATIC_ROOT = BASE_DIR / 'staticfiles'   # utilise par `collectstatic` (production)
+STATIC_ROOT = BASE_DIR / 'staticfiles'   # used by `collectstatic` (production)
 
-# Connexion / deconnexion (app "console")
+# Login / logout ("console" app)
 LOGIN_URL = 'console:login'
 LOGIN_REDIRECT_URL = 'console:dashboard'
 LOGOUT_REDIRECT_URL = 'website:home'
 
 
 # ====================================================================
-#  IBA — coordonnées, médias et e-mails du site
+#  IBA — site contact details, media and e-mails
 # ====================================================================
 
-MEDIA_URL = "/media/"                      # photos du personnel envoyées depuis l'administration
+MEDIA_URL = "/media/"                      # staff photos uploaded from the admin
 MEDIA_ROOT = BASE_DIR / "media"
 
-# --- À REMPLIR avec les vraies informations d'IBA (laisser "" = l'élément n'est pas affiché) ---
-# Si vos gabarits construisent "https://wa.me/<numéro>", utilisez plutôt "237655255996"
-# (indicatif pays + numéro, sans "+" ni espaces). Ici, c'est un lien complet.
+# --- FILL IN with the real IBA information (leave "" = the element is not displayed) ---
+# If your templates build "https://wa.me/<number>", use "237655255996" instead
+# (country code + number, no "+" and no spaces). Here it is a full link.
 IBA_WHATSAPP = "237655255996"   # your number, country code, no + and no spaces
 IBA_WHATSAPP_MESSAGE = "Bonjour IBA, j'aimerais avoir des informations."
-IBA_PHONE = "+237 655 25 59 96"            # affiché tel quel
-IBA_EMAIL = os.environ.get("IBA_EMAIL", "ibatouring@gmail.com").strip()  # adresse qui REÇOIT les messages du formulaire de contact
-IBA_ADDRESS = "BP 14228, Yaoundé"          # affichée sur la page Contact
+IBA_PHONE = "+237 655 25 59 96"            # displayed as-is
+IBA_EMAIL = os.environ.get("IBA_EMAIL", "ibatouring@gmail.com").strip()  # address that RECEIVES messages from the contact form
+IBA_ADDRESS = "BP 14228, Yaoundé"          # shown on the Contact page
 IBA_HOURS = "Lun–Ven : 8h–18h, le samedi : 9h-15h"
-IBA_MAP_QUERY = "IBA, Yaoundé, Cameroun"   # ce que Google Maps doit chercher
-# (facultatif, plus précis) URL "src" du code « Intégrer une carte » de Google Maps.
-# Les liens courts maps.app.goo.gl ne fonctionnent PAS dans un iframe : laissez "" sinon.
+IBA_MAP_QUERY = "IBA, Yaoundé, Cameroun"   # what Google Maps should search for
+# (optional, more precise) "src" URL from Google Maps' "Embed a map" code.
+# Short maps.app.goo.gl links do NOT work in an iframe: leave "" otherwise.
 IBA_MAP_EMBED_URL = ""
 
-# --- Envoi des e-mails ---
-# Sans IBA_SMTP_PASSWORD, les messages s'affichent dans le terminal (développement) et restent
-# enregistrés en base. En production, définissez IBA_SMTP_USER (Gmail) et IBA_SMTP_PASSWORD
-# (mot de passe d'application Gmail) dans les variables d'environnement.
+# --- Sending e-mails ---
+# Without IBA_SMTP_PASSWORD, messages are printed to the terminal (development) and remain
+# saved in the database. In production, set IBA_SMTP_USER (Gmail) and IBA_SMTP_PASSWORD
+# (Gmail app password) in the environment variables.
 IBA_SMTP_HOST = os.environ.get("IBA_SMTP_HOST", "smtp.gmail.com").strip()
 IBA_SMTP_USER = os.environ.get("IBA_SMTP_USER", IBA_EMAIL).strip()
 IBA_SMTP_PASSWORD = os.environ.get("IBA_SMTP_PASSWORD", "").strip()
@@ -215,7 +215,7 @@ def _smtp_options():
 _SMTP_READY = bool(IBA_SMTP_USER and IBA_SMTP_PASSWORD)
 IBA_SMTP_READY = _SMTP_READY
 
-if django.VERSION >= (6, 1):      # Django 6.1 : réglage MAILERS
+if django.VERSION >= (6, 1):      # Django 6.1: MAILERS setting
     if _SMTP_READY:
         MAILERS = {"default": {
             "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
@@ -234,9 +234,9 @@ else:                             # Django 5.x
 
 
 # ====================================================================
-#  PRODUCTION — active sur Vercel (variable VERCEL=1, fournie automatiquement)
-#  ou partout où IBA_PRODUCTION=1. Sur votre PC, le site reste en mode développement.
-#  Liste des variables à définir : voir .env.example et DEPLOIEMENT.md
+#  PRODUCTION — enabled on Vercel (VERCEL=1 variable, provided automatically)
+#  or anywhere IBA_PRODUCTION=1. On your PC, the site stays in development mode.
+#  List of variables to set: see .env.example and DEPLOIEMENT.md
 # ====================================================================
 if os.environ.get("IBA_PRODUCTION") == "1" or os.environ.get("VERCEL") == "1":
     DEBUG = False
@@ -244,32 +244,32 @@ if os.environ.get("IBA_PRODUCTION") == "1" or os.environ.get("VERCEL") == "1":
     if not SECRET_KEY:
         raise ImproperlyConfigured("Variable d'environnement IBA_SECRET_KEY manquante (voir DEPLOIEMENT.md).")
     if not DATABASE_URL:
-        # --- Mode « SQLite embarquée » : le fichier db.sqlite3 du dépôt est livré avec le site. ---
-        # Sur Vercel le disque est en lecture seule ; seule /tmp est modifiable, et chaque instance
-        # du site repart de sa propre copie. Donc :
-        #   - tout ce qui est LU (services, aéroports, équipe…) vient de db.sqlite3 tel que commité ;
-        #   - ce qui est ÉCRIT en ligne n'est pas conservé → l'administration est désactivée en ligne
-        #     (voir config/urls.py) : on modifie le contenu en local, puis on commite db.sqlite3.
+        # --- "Embedded SQLite" mode: the repository's db.sqlite3 file ships with the site. ---
+        # On Vercel the disk is read-only; only /tmp is writable, and each instance
+        # of the site starts from its own copy. So:
+        #   - everything that is READ (services, airports, team…) comes from the committed db.sqlite3;
+        #   - whatever is WRITTEN online is not preserved → the admin is disabled online
+        #     (see config/urls.py): edit content locally, then commit db.sqlite3.
         SQLITE_SNAPSHOT = True
         _snapshot = BASE_DIR / "db.sqlite3"
         if not _snapshot.exists():
             raise ImproperlyConfigured(
                 "db.sqlite3 introuvable : commitez-le (git add -f db.sqlite3) ou définissez DATABASE_URL (voir DEPLOIEMENT.md).")
-        if os.environ.get("IBA_SQLITE_IN_PLACE") == "1":      # build.py : migrations sur le fichier livré
+        if os.environ.get("IBA_SQLITE_IN_PLACE") == "1":      # build.py: migrations on the shipped file
             DATABASES["default"]["NAME"] = _snapshot
         else:
             _runtime = Path("/tmp/iba-db.sqlite3")
-            if not _runtime.exists():                        # une copie par instance, faite au démarrage
+            if not _runtime.exists():                        # one copy per instance, made at startup
                 import shutil
                 _partial = _runtime.with_suffix(f".{os.getpid()}.part")
                 shutil.copyfile(_snapshot, _partial)
-                os.replace(_partial, _runtime)               # copie atomique
+                os.replace(_partial, _runtime)               # atomic copy
             DATABASES["default"]["NAME"] = _runtime
-        # Sessions dans un cookie signé : elles ne dépendent pas de la copie de la base de l'instance.
+        # Sessions in a signed cookie: they do not depend on the instance's database copy.
         SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
 
-    # Domaines autorisés : ceux que Vercel fournit (adresse de production, de branche, de déploiement)
-    # + vos domaines personnalisés dans IBA_ALLOWED_HOSTS (séparés par des virgules).
+    # Allowed domains: those Vercel provides (production, branch, deployment addresses)
+    # + your custom domains in IBA_ALLOWED_HOSTS (comma-separated).
     ALLOWED_HOSTS = [h.strip() for h in os.environ.get("IBA_ALLOWED_HOSTS", "").split(",") if h.strip()]
     for _var in ("VERCEL_PROJECT_PRODUCTION_URL", "VERCEL_BRANCH_URL", "VERCEL_URL"):
         if os.environ.get(_var):
@@ -283,12 +283,12 @@ if os.environ.get("IBA_PRODUCTION") == "1" or os.environ.get("VERCEL") == "1":
     SECURE_HSTS_SECONDS = 3600          # 1 hour to start; raise to 31536000 (1 year) once HTTPS is stable
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")   # only behind a proxy (nginx, host...)
 
-    # E-mails : la configuration SMTP est définie plus haut à partir des variables
-    # d'environnement (IBA_EMAIL, IBA_SMTP_USER, IBA_SMTP_PASSWORD…).
+    # E-mails: the SMTP configuration is defined above from the environment
+    # variables (IBA_EMAIL, IBA_SMTP_USER, IBA_SMTP_PASSWORD…).
 
-    # Fichiers statiques (CSS, JS, images, vidéo du site) : Vercel lance collectstatic au build
-    # et les sert depuis son CDN. WhiteNoise sert de roue de secours si une requête
-    # /static/ arrive quand même jusqu'à Django (il lit alors directement les dossiers des apps).
+    # Static files (CSS, JS, images, site video): Vercel runs collectstatic at build time
+    # and serves them from its CDN. WhiteNoise acts as a fallback if a /static/ request
+    # still reaches Django (it then reads directly from the app folders).
     MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
     WHITENOISE_USE_FINDERS = True
     STORAGES = {
@@ -296,9 +296,9 @@ if os.environ.get("IBA_PRODUCTION") == "1" or os.environ.get("VERCEL") == "1":
         "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
     }
 
-    # Photos envoyées depuis l'administration (services, personnel) : sur Vercel le disque est
-    # en lecture seule, elles vont donc dans un stockage compatible S3 (Supabase Storage,
-    # Cloudflare R2, AWS S3…). Sans ces variables, l'envoi de photos échouera en ligne.
+    # Photos uploaded from the admin (services, staff): on Vercel the disk is
+    # read-only, so they go to S3-compatible storage (Supabase Storage,
+    # Cloudflare R2, AWS S3…). Without these variables, photo uploads will fail online.
     if os.environ.get("MEDIA_S3_BUCKET"):
         STORAGES["default"] = {
             "BACKEND": "storages.backends.s3.S3Storage",
@@ -308,11 +308,11 @@ if os.environ.get("IBA_PRODUCTION") == "1" or os.environ.get("VERCEL") == "1":
                 "region_name": os.environ.get("MEDIA_S3_REGION") or None,
                 "access_key": os.environ.get("MEDIA_S3_ACCESS_KEY"),
                 "secret_key": os.environ.get("MEDIA_S3_SECRET_KEY"),
-                # adresse publique des fichiers, sans « https:// »
-                # ex. Supabase : <projet>.supabase.co/storage/v1/object/public/<bucket>
+                # public URL of the files, without "https://"
+                # e.g. Supabase: <project>.supabase.co/storage/v1/object/public/<bucket>
                 "custom_domain": os.environ.get("MEDIA_PUBLIC_URL", "").removeprefix("https://").rstrip("/") or None,
-                "querystring_auth": False,     # bucket public : liens simples, sans signature qui expire
-                "file_overwrite": False,       # deux photos du même nom ne s'écrasent pas
+                "querystring_auth": False,     # public bucket: plain links, no expiring signature
+                "file_overwrite": False,       # two photos with the same name do not overwrite each other
                 "addressing_style": "path",
             },
         }
@@ -324,5 +324,5 @@ if os.environ.get("IBA_PRODUCTION") == "1" or os.environ.get("VERCEL") == "1":
 
 
 # Allow Django to load inside VS Code extension iframes during local development
-# (en production, le site refuse d'être affiché dans le cadre d'un autre site).
+# (in production, the site refuses to be displayed inside another site's frame).
 X_FRAME_OPTIONS = "SAMEORIGIN" if DEBUG else "DENY"

@@ -1,4 +1,4 @@
-/* IBA — Site vitrine */
+/* IBA — Showcase website */
 
 /* -------------------------------------------------------- Variables & Root -- */
 :root {
@@ -157,9 +157,9 @@ ul {
 
 /* ------------------------------------------------------------- Navigation -- */
 /*
-  La hauteur de la barre de navigation est fixe (--nav-height).
-  Le logo peut donc être redimensionné librement dans home.css / aviation.css
-  sans jamais faire grandir ou rétrécir la barre.
+  The navigation bar height is fixed (--nav-height).
+  The logo can therefore be resized freely in home.css / aviation.css
+  without ever making the bar grow or shrink.
 */
 .nav {
   --nav-height: 100px;
@@ -890,30 +890,30 @@ ul {
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-/* Le logo est un JPEG sur fond blanc : un filtre "invert" le transformait en rectangle blanc. */
+/* The logo is a JPEG on a white background: an "invert" filter turned it into a white rectangle. */
 .footer-logo {
   height: 40px;
   margin-bottom: 14px;
   border-radius: 8px;
 
-  /* Position horizontale desktop, mesurée depuis le bord gauche de la fenêtre.
-     135px = pile sous le bouton « Accueil » de la barre d'outils Chrome
-     (les boutons retour / avancer / actualiser / accueil occupent ~0-160px).
-     Augmenter cette valeur décale le logo vers la droite, le diminuer vers la gauche. */
+  /* Desktop horizontal position, measured from the left edge of the window.
+     135px = directly under the "Home" button of the Chrome toolbar
+     (the back / forward / reload / home buttons occupy ~0-160px).
+     Increasing this value moves the logo to the right; decreasing it moves it to the left. */
   --logo-x: 135px;
 }
 
-/* Desktop uniquement — le mobile reste intact. */
+/* Desktop only — mobile remains untouched. */
 @media (min-width: 761px) and (max-width: 1180px) {
-  /* Sous 1180px la colonne centrée touche déjà les bords (padding 24px). */
+  /* Below 1180px the centered column already touches the edges (24px padding). */
   .footer-logo {
     margin-left: calc(var(--logo-x) - 24px);
   }
 }
 
 @media (min-width: 1181px) {
-  /* ((1180 - 100vw) / 2) annule le centrage du .container : le logo se retrouve
-     exactement à --logo-x du bord gauche de la fenêtre, quel que soit l'écran. */
+  /* ((1180 - 100vw) / 2) cancels the .container centering: the logo ends up
+     exactly --logo-x from the left edge of the window, whatever the screen size. */
   .footer-logo {
     margin-left: calc((1180px - 100vw) / 2 + var(--logo-x) - 16px);
   }
@@ -1107,13 +1107,13 @@ ul {
   }
 }
 
-/* ------------------------------------------------ Pied de page mobile -- */
+/* ------------------------------------------------------- Mobile footer -- */
 /*
-  Sur petit écran le pied de page garde ses colonnes sur la même ligne :
-  logo pleine largeur, « Pages » + « IBA » (ou « Nous joindre ») côte à côte,
-  puis « Légal » avec les icônes sociales alignées à sa droite.
-  Les deux blocs HTML sont « dépliés » (display: contents) pour que leurs
-  enfants deviennent directement les éléments de la grille du .container.
+  On small screens the footer keeps its columns on the same row:
+  full-width logo, "Pages" + "IBA" (or "Contact us") side by side,
+  then "Legal" with the social icons aligned to its right.
+  Both HTML blocks are "unfolded" (display: contents) so that their
+  children become direct items of the .container grid.
 */
 @media (max-width: 760px) {
   .footer .container {
@@ -1148,7 +1148,7 @@ ul {
     grid-row: 3;
   }
 
-  /* Réseaux sociaux : à droite de « Légal », sur 2 rangées pour rester tactiles. */
+  /* Social links: to the right of "Legal", in 2 rows to stay touch-friendly. */
   .footer-socials {
     grid-column: 2;
     grid-row: 3;

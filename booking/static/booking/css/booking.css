@@ -1,4 +1,4 @@
-/* Pages du tunnel de réservation (résultats, passagers, réservation). Reprend les variables de home.css. */
+/* Booking flow pages (results, passengers, booking). Reuses the variables from home.css. */
 .bkp { background: var(--bg); }
 .bkp-header { background: var(--navy); padding: 14px 0; }
 .bkp-header-inner { display: flex; align-items: center; justify-content: space-between; }

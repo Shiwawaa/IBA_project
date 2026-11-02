@@ -29,7 +29,7 @@ class Airport(models.Model):
 
     def save(self, *args, **kwargs):
         self.search_text = self.make_search_text(self.code, self.city, self.name, self.country)
-        if kwargs.get("update_fields") is not None:   # update_or_create() ne sauvegarde que les champs modifiés
+        if kwargs.get("update_fields") is not None:   # update_or_create() only saves the modified fields
             kwargs["update_fields"] = {*kwargs["update_fields"], "search_text"}
         super().save(*args, **kwargs)
 

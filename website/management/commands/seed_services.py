@@ -2,7 +2,7 @@ from django.core.management.base import BaseCommand
 
 from website.models import Service
 
-# (titre, titre anglais, icône, couleur, image, description, description anglaise)
+# (title, English title, icon, tone, image, description, English description)
 SERVICES = [
     ("Vols", "Flights", "flight", "blue", "vols.jpg", "Comparez et réservez au meilleur tarif sur les compagnies desservant l'Afrique.", "Compare and book at the best price with airlines serving Africa."),
     ("Hôtels", "Hotels", "hotel", "gold", "hotels.jpg", "Des adresses sélectionnées, du budget au premium, partout sur le continent.", "Selected addresses, from budget to premium, across the continent."),

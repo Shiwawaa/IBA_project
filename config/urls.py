@@ -11,9 +11,9 @@ urlpatterns = [
 ]
 
 if settings.SQLITE_SNAPSHOT:
-    # En ligne avec la base SQLite embarquée, rien de ce qui est écrit n'est conservé :
-    # l'administration et la console ne sont disponibles qu'en local (modifier, puis commiter db.sqlite3).
-    # Les photos envoyées en local (dossier media/, commité) sont servies telles quelles.
+    # Online with the embedded SQLite database, nothing written is persisted:
+    # the admin and console are only available locally (edit, then commit db.sqlite3).
+    # Photos uploaded locally (media/ folder, committed) are served as-is.
     urlpatterns.insert(0, re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT}))
 else:
     urlpatterns[:0] = [
@@ -21,4 +21,4 @@ else:
         path("console/", include("console.urls")),
     ]
 
-urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)   # photos (mode développement)
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)   # photos (development mode)

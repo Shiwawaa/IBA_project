@@ -15,12 +15,12 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from .models import Booking, Flight, Passenger
-from .text import norm  # noqa: F401  (réexporté pour les vues)
+from .text import norm  # noqa: F401  (re-exported for the views)
 
-XAF_PER_EUR = Decimal("655.957")  # parité fixe officielle FCFA / euro
-HOLD_HOURS = 24                   # durée de blocage avant paiement
-MIN_LEAD = timedelta(hours=1)     # on ne vend plus moins d'1 h avant le départ
-PNR_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # sans I, O, 0, 1
+XAF_PER_EUR = Decimal("655.957")  # official fixed FCFA / euro parity
+HOLD_HOURS = 24                   # hold duration before payment
+MIN_LEAD = timedelta(hours=1)     # we no longer sell less than 1 h before departure
+PNR_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # without I, O, 0, 1
 
 
 class BookingError(Exception):
@@ -129,7 +129,7 @@ def create_booking(*, outbound_id, inbound_id, passengers, email, phone):
                 or inn.departure <= out.arrival):
         raise BookingError(_("Le vol retour choisi n'est pas compatible avec le vol aller."))
 
-    for pk in ids:  # réservation atomique des places, annulée en bloc en cas d'échec
+    for pk in ids:  # atomic seat reservation, all rolled back on failure
         if not Flight.objects.filter(pk=pk, seats_available__gte=seats).update(
                 seats_available=F("seats_available") - seats):
             raise BookingError(_("Désolé, il n'y a plus assez de places sur ce vol. Relancez la recherche."))

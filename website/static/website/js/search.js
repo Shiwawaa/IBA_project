@@ -14,9 +14,9 @@
   const localeTag = root.dataset.lang === "en" ? "en-GB" : "fr-FR";
   const longDate = (iso) => new Date(iso + "T12:00:00").toLocaleDateString(localeTag, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
-  /* ------------------------------------------------ envoi à l'agence (WhatsApp) */
-  // Plus de réservation en ligne : chaque formulaire compose un message pour l'agence
-  // et ouvre WhatsApp (application sur mobile, WhatsApp Web sur ordinateur).
+  /* ------------------------------------------------ send to the agency (WhatsApp) */
+  // No more online booking: each form composes a message for the agency
+  // and opens WhatsApp (app on mobile, WhatsApp Web on desktop).
   const waBase = root.dataset.whatsapp || "";
   const waSupportsText = root.dataset.whatsappText === "1";
   const sendToAgency = (text, status) => {
@@ -25,7 +25,7 @@
       status.hidden = false;
       return;
     }
-    // Lien cliqué pendant le clic de l'utilisateur : ouvert dans un nouvel onglet sans être bloqué.
+    // Link clicked during the user's click: opened in a new tab without being blocked.
     const a = document.createElement("a");
     a.href = waBase + (waSupportsText ? "?text=" + encodeURIComponent(text) : "");
     a.target = "_blank";
@@ -33,13 +33,13 @@
     document.body.appendChild(a);
     a.click();
     a.remove();
-    // Un lien WhatsApp Business (wa.me/message/…) n'accepte pas de texte : on le copie pour le coller.
+    // A WhatsApp Business link (wa.me/message/…) does not accept text: we copy it so it can be pasted.
     if (!waSupportsText && navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
     status.textContent = waSupportsText ? I18N.waReady : I18N.waReadyCopy;
     status.hidden = false;
   };
 
-  /* ------------------------------------------------------------------ onglets */
+  /* ------------------------------------------------------------------ tabs */
   const tabs = $$(".bk-tab");
   const panels = { "bk-tab-flights": $("#bk-panel-flights"), "bk-tab-manage": $("#bk-panel-manage") };
   const selectTab = (tab, focus = false) => {
@@ -63,7 +63,7 @@
   });
   if (location.hash === "#reservation-gerer") selectTab($("#bk-tab-manage"));
 
-  /* -------------------------------------------- champs : erreurs & boutons */
+  /* -------------------------------------------- fields: errors & buttons */
   const setError = (field, msg) => {
     const p = $(".bk-error", field);
     field.classList.toggle("has-error", !!msg);

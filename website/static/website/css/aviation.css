@@ -1,24 +1,24 @@
-/* IBA — Habillage « aviation » de la page d'accueil (chargé après home.css, uniquement sur l'accueil). */
+/* IBA — "Aviation" styling for the home page (loaded after home.css, home page only). */
 
-/* ---------------------------------------------------------- Logo de la nav -- */
-/* La page d'accueil utilise désormais la même hauteur de barre que les pages
-   Services / Équipe / Contact (home.css, --nav-height: 100px). */
+/* ------------------------------------------------------------- Nav logo -- */
+/* The home page now uses the same bar height as the
+   Services / Team / Contact pages (home.css, --nav-height: 100px). */
 
-/* Une fois défilé (barre blanche), la nav devient légèrement translucide. */
+/* Once scrolled (white bar), the nav becomes slightly translucent. */
 .nav.is-scrolled {
   background: rgba(255, 255, 255, 0.3);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 
-/* Logo du pied de page de l'accueil uniquement (les autres pages gardent 40px). */
+/* Home page footer logo; the other pages now use the same 64px height via pages.css. */
 .footer-logo {
   height: 64px;
 }
 
-/* ------------------------------------------------ Ciel : avion en pointillé -- */
-/* Calque fixe derrière le contenu : placé avant le hero dans le DOM, il passe
-   sous tout élément positionné qui le suit (hero, sections ci-dessous). */
+/* ------------------------------------------------ Sky: dotted plane -- */
+/* Fixed layer behind the content: placed before the hero in the DOM, it sits
+   beneath any positioned element that follows it (hero, sections below). */
 .sky {
   position: fixed;
   inset: 0;
@@ -58,8 +58,8 @@
   opacity: 0.6;
 }
 
-/* Les sections passent au-dessus du ciel ; les bandes colorées deviennent
-   translucides pour laisser voir les trajectoires. */
+/* The sections sit above the sky; the colored bands become
+   translucent so the flight paths show through. */
 .services,
 .destinations,
 .guarantees,
@@ -74,16 +74,16 @@
   background: rgba(237, 241, 247, 0.55);
 }
 
-/* ---------------------------------------------------------- Hero : image -- */
-/* Décale l'image/vidéo de fond vers la gauche et l'agrandit, sans toucher
-   à la barre de navigation ni au logo du pied de page. */
+/* ---------------------------------------------------------- Hero: image -- */
+/* Shifts the background image/video to the left and enlarges it, without touching
+   the navigation bar or the footer logo. */
 .hero video.hero-video {
   object-position: 25% center;
   transform: scale(1.22);
   transform-origin: 25% 50%;
 }
 
-/* ---------------------------------------------------------- Hero : texte -- */
+/* ----------------------------------------------------------- Hero: text -- */
 .hero h1 {
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.55), 0 6px 30px rgba(0, 0, 0, 0.6);
 }
@@ -118,7 +118,7 @@
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
 }
 
-/* ---------------------------------------------- Titres de section (eyebrow) -- */
+/* ---------------------------------------------- Section headings (eyebrow) -- */
 .eyebrow {
   display: inline-flex;
   align-items: center;
@@ -142,7 +142,7 @@
   opacity: 0.55;
 }
 
-/* --------------------------------------------- Stats : tableau des départs -- */
+/* --------------------------------------------- Stats: departures board -- */
 .board {
   background: linear-gradient(180deg, #0b1a33 0%, #071226 100%);
   border: 1px solid rgba(255, 255, 255, 0.06);
@@ -201,7 +201,7 @@
   border-right-color: rgba(255, 255, 255, 0.08);
 }
 
-/* Chiffres façon afficheur à palettes (split-flap). */
+/* Numbers styled like a split-flap display. */
 .board .stat-num {
   position: relative;
   display: inline-flex;
@@ -233,9 +233,9 @@
   text-transform: uppercase;
 }
 
-/* ------------------------------------------ Services : cartes d'embarquement -- */
-/* Ces sections sont aussi des .container, mais home.css leur donne « padding: Xpx 0 »,
-   ce qui supprimait les marges latérales (contenu collé aux bords sur mobile). */
+/* ------------------------------------------- Services: boarding pass cards -- */
+/* These sections are also .container elements, but home.css gives them "padding: Xpx 0",
+   which removed the side margins (content stuck to the edges on mobile). */
 .services,
 .guarantees,
 .testimonials {
@@ -249,8 +249,8 @@
   gap: 24px 28px;
 }
 
-/* --tx/--ty/--tr/--ts : décalage « pile en vrac » piloté par le scroll (home.js),
-   tous à 0 une fois les billets rangés. */
+/* --tx/--ty/--tr/--ts: "messy pile" offset driven by scroll (home.js),
+   all at 0 once the tickets are tidied up. */
 .ticket {
   --stub: 150px;
   --notch: 13px;
@@ -269,13 +269,13 @@
   filter: drop-shadow(0 18px 28px rgba(0, 36, 88, 0.18));
 }
 
-/* Pendant le rangement, le transform suit directement le scroll (pas de retard). */
+/* While tidying up, the transform follows the scroll directly (no delay). */
 .tickets-grid.is-shuffling .ticket {
   transition: filter 0.25s ease;
 }
 
-/* Encoches rondes en haut et en bas de la ligne de perforation.
-   (masque sur l'enfant, ombre en drop-shadow sur le parent, sinon le masque la couperait) */
+/* Round notches at the top and bottom of the perforation line.
+   (mask on the child, drop-shadow on the parent, otherwise the mask would clip it) */
 .ticket-inner {
   --cut: calc(100% - var(--stub));
   display: flex;
@@ -457,23 +457,23 @@
   100% { left: 100%; opacity: 0; }
 }
 
-/* ------------------------------------------------ Réservation : mobile -- */
-/* Bouton, fond assombri et en-tête du panneau : mobile uniquement. */
+/* -------------------------------------------------- Booking: mobile -- */
+/* Button, dimmed backdrop and panel header: mobile only. */
 .bk-launch,
 .bk-backdrop,
 .bk-sheet-head {
   display: none;
 }
 
-/* ---------------------------------------------------- Carrousel de billets -- */
+/* -------------------------------------------------------- Ticket carousel -- */
 .tickets-dots {
   display: none;
 }
 
 /* ============================================================ Responsive ==
-   ≥ 1025 px : ordinateur · 761–1024 px : tablette · ≤ 760 px : mobile */
+   ≥ 1025 px: desktop · 761–1024 px: tablet · ≤ 760 px: mobile */
 
-/* ------------------------------------------------------------- Tablette -- */
+/* ---------------------------------------------------------------- Tablet -- */
 @media (max-width: 1024px) {
   .ticket {
     --stub: 116px;
@@ -491,7 +491,7 @@
     font-size: 21px;
   }
 
-  /* 3 destinations sur 2 colonnes : la dernière prend toute la largeur. */
+  /* 3 destinations on 2 columns: the last one takes the full width. */
   .dest-card:last-child {
     grid-column: 1 / -1;
     height: 280px;
@@ -508,7 +508,7 @@
 
 /* --------------------------------------------------------------- Mobile -- */
 @media (max-width: 760px) {
-  /* Ciel allégé : une trajectoire, un avion, pointillés fixes. */
+  /* Lighter sky: one flight path, one plane, static dots. */
   .sky-route--alt,
   .sky-plane--small {
     display: none;
@@ -518,7 +518,7 @@
     animation: none;
   }
 
-  /* Hero : titre, slogan et bouton de réservation, sans le long formulaire. */
+  /* Hero: title, slogan and booking button, without the long form. */
   .hero {
     min-height: 100vh;
     min-height: 100svh;
@@ -573,8 +573,8 @@
     transition: opacity 0.3s ease;
   }
 
-  /* Le panneau : fixé en bas, caché sous l'écran tant qu'il n'est pas ouvert.
-     (sélecteur renforcé pour passer devant .reveal / .reveal.is-visible) */
+  /* The panel: fixed to the bottom, hidden below the screen until opened.
+     (selector strengthened to sit above .reveal / .reveal.is-visible) */
   .hero-inner > .bk.reveal {
     position: fixed;
     left: 0;
@@ -606,7 +606,7 @@
     overflow: hidden;
   }
 
-  /* Passe le hero (et donc le panneau) au-dessus de la navigation fixe. */
+  /* Raises the hero (and therefore the panel) above the fixed navigation. */
   body.bk-sheet-open .hero-inner {
     z-index: 200;
   }
@@ -664,7 +664,7 @@
     box-shadow: none;
   }
 
-  /* Tableau des départs */
+  /* Departures board */
   .board-head {
     padding: 12px 18px;
     letter-spacing: 0.12em;
@@ -679,7 +679,7 @@
     padding: 8px 12px;
   }
 
-  /* Sections : moins d'espace vertical, titres plus proches. */
+  /* Sections: less vertical space, headings closer together. */
   .services {
     padding-top: 72px;
     padding-bottom: 48px;
@@ -708,7 +708,7 @@
     padding: 22px;
   }
 
-  /* Billets : carrousel à glisser (défilement natif, aucun calcul JS au scroll). */
+  /* Tickets: swipeable carousel (native scrolling, no JS calculation on scroll). */
   .tickets-grid {
     display: flex;
     gap: 14px;
@@ -735,8 +735,8 @@
     font-size: 20px;
   }
 
-  /* Effet « éventail » : les billets voisins sont inclinés et réduits.
-     Piloté par le navigateur (animation liée au défilement), sans JavaScript. */
+  /* "Fan" effect: neighboring tickets are tilted and scaled down.
+     Driven by the browser (scroll-linked animation), without JavaScript. */
   @supports (animation-timeline: view()) {
     .ticket {
       animation: ticketFan linear both;
@@ -766,7 +766,7 @@
     background: var(--orange);
   }
 
-  /* Destinations et avis : rangées à glisser plutôt qu'une longue colonne. */
+  /* Destinations and reviews: swipeable rows instead of one long column. */
   .destinations-grid,
   .testi-grid {
     display: flex;
@@ -797,7 +797,7 @@
     scroll-snap-align: center;
   }
 
-  /* Pied de page : logo sur toute la largeur, liens sur 2 colonnes. */
+  /* Footer: full-width logo, links in 2 columns. */
   .footer-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 28px 20px;

@@ -21,7 +21,7 @@ def main():
     uses_postgres = bool(os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL"))
 
     if not uses_postgres:
-        os.environ["IBA_SQLITE_IN_PLACE"] = "1"   # migrer db.sqlite3 lui-même, pas une copie dans /tmp
+        os.environ["IBA_SQLITE_IN_PLACE"] = "1"   # migrate db.sqlite3 itself, not a copy in /tmp
         django.setup()
         print("[build] Base SQLite embarquée : application des migrations sur db.sqlite3…")
         call_command("migrate", interactive=False)
@@ -32,8 +32,8 @@ def main():
         print(f"[build] Migrations ignorées (VERCEL_ENV={vercel_env or 'non défini'}).")
         return
 
-    # Les migrations passent par la connexion directe quand l'intégration la fournit
-    # (le « pooler » utilisé par le site convient moins bien aux changements de structure).
+    # Migrations use the direct connection when the integration provides one
+    # (the "pooler" used by the site is less suited to schema changes).
     direct = os.environ.get("POSTGRES_URL_NON_POOLING")
     if direct and not os.environ.get("DATABASE_URL"):
         os.environ["DATABASE_URL"] = direct

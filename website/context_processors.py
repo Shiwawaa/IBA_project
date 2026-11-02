@@ -22,10 +22,10 @@ def iba(request):
     """
     whatsapp = _s("IBA_WHATSAPP")
     default_text = _s("IBA_WHATSAPP_MESSAGE", "Bonjour IBA, j'aimerais avoir des informations.")
-    if whatsapp.startswith(WHATSAPP_HOSTS):                 # lien WhatsApp complet (ex. https://wa.me/message/XXXX)
+    if whatsapp.startswith(WHATSAPP_HOSTS):                 # full WhatsApp link (e.g. https://wa.me/message/XXXX)
         whatsapp_base = whatsapp
         whatsapp_supports_text = False
-    else:                                                    # ou simple numéro : 237600000000
+    else:                                                    # or a plain number: 237600000000
         digits = "".join(ch for ch in whatsapp if ch.isdigit())
         whatsapp_base = f"https://wa.me/{digits}" if digits else ""
         whatsapp_supports_text = bool(digits)
@@ -33,13 +33,13 @@ def iba(request):
 
     query = _s("IBA_MAP_QUERY")
     embed = _s("IBA_MAP_EMBED_URL")
-    match = re.search(r'src="([^"]+)"', embed)               # accepte le code <iframe …> complet ou juste l'adresse
+    match = re.search(r'src="([^"]+)"', embed)               # accepts the full <iframe …> code or just the URL
     if match:
         embed = match.group(1)
     if not embed.startswith(("https://www.google.com/maps", "https://maps.google.com")):
         embed = f"https://www.google.com/maps?q={quote(query)}&output=embed" if query else ""
 
-    map_link = _s("IBA_MAP_LINK")                            # lien de partage Google Maps (bouton « Ouvrir dans Google Maps »)
+    map_link = _s("IBA_MAP_LINK")                            # Google Maps share link (the "Open in Google Maps" button)
     if not map_link.startswith(MAP_LINK_HOSTS):
         map_link = f"https://www.google.com/maps/search/?api=1&query={quote(query)}" if query else ""
 
@@ -57,8 +57,8 @@ def iba(request):
         "debug": settings.DEBUG,
     }}
 
-# Icônes Material Symbols écrites dans les gabarits, les scripts (menu/close) et le CSS
-# (content: "flight_takeoff"). À compléter si un gabarit utilise une nouvelle icône.
+# Material Symbols icons used in templates, scripts (menu/close) and CSS
+# (content: "flight_takeoff"). Add to this list if a template uses a new icon.
 TEMPLATE_ICONS = {
     "arrow_drop_down", "arrow_forward", "arrow_right_alt", "calendar_month", "call", "close",
     "confirmation_number", "error", "event_repeat", "expand_more", "flight", "flight_takeoff",

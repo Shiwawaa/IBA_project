@@ -1,4 +1,4 @@
-/* Pages Services / Équipe / Contact. Utilise les variables de home.css. */
+/* Services / Team / Contact pages. Uses the variables from home.css. */
 body.pg-page { background: #f7f9fc; }
 .nav--solid { background: var(--navy); box-shadow: 0 8px 28px rgba(0, 36, 88, 0.25); }
 .nav--solid .nav-links a[aria-current="page"] { background: rgba(255, 255, 255, 0.16); color: #fff; }
@@ -15,7 +15,7 @@ body.pg-page { background: #f7f9fc; }
 .pg-empty { text-align: center; color: var(--text-subtle); font: 500 16px/1.7 var(--font-body); padding: 40px 0; }
 .pg-dev { padding: 12px 14px; border-radius: 10px; background: #fff4de; color: #7a4a00; font-size: 13px; line-height: 1.6; }
 
-/* tons des pastilles d'icônes */
+/* icon badge color tones */
 .tone-blue { background: #E8F1FF; color: #002458; } .tone-gold { background: #FFF3DF; color: #B26A00; }
 .tone-green { background: #E9F6EE; color: #2E8B57; } .tone-violet { background: #F0EEFB; color: #4A3E9E; }
 .tone-red { background: #FDECEA; color: #B03A2E; }
@@ -41,7 +41,7 @@ body.pg-page { background: #f7f9fc; }
   background: linear-gradient(100deg, var(--navy-deep), var(--navy-deep-2)); color: #fff; }
 .pg-cta h2 { color: #fff; font-size: 24px; margin-bottom: 6px; } .pg-cta p { margin: 0; color: var(--text-on-navy-soft); }
 
-/* ---- équipe ---- */
+/* ---- team ---- */
 .team-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
 .team-card { background: #fff; border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-soft); }
 .team-photo { aspect-ratio: 4 / 5; background: var(--navy-gradient); display: grid; place-items: center; overflow: hidden; }
@@ -94,7 +94,7 @@ body.pg-page { background: #f7f9fc; }
 
 
 
-/* ---- popup "Demander ce service" (WhatsApp / e-mail) ---- */
+/* ---- "Request this service" popup (WhatsApp / email) ---- */
 button.svc-link { border: 0; background: none; cursor: pointer; padding: 0; text-align: left; }
 .svc-modal[hidden] { display: none; }
 .svc-modal { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; }
@@ -110,7 +110,7 @@ button.svc-link { border: 0; background: none; cursor: pointer; padding: 0; text
 .svc-modal-btn--whatsapp svg { width: 20px; height: 20px; fill: currentColor; }
 .svc-modal-btn--email { background: var(--navy); color: #fff; }
 .svc-modal-note { margin: 16px 0 0; font: 500 12px/1.5 var(--font-body); color: var(--text-muted); }
-/* ---- responsive complémentaire (tablette ≤ 1024, mobile ≤ 720, petit mobile ≤ 420) ---- */
+/* ---- additional responsive rules (tablet ≤ 1024, mobile ≤ 720, small mobile ≤ 420) ---- */
 @media (max-width: 1024px) {
   .ct-map iframe { height: 360px; }
 }

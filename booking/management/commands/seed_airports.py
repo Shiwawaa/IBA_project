@@ -2,7 +2,7 @@ from django.core.management.base import BaseCommand, CommandError
 
 from booking.models import Airport
 
-# Aéroports proposés en premier (données soignées : accents, noms usuels).
+# Airports listed first (curated data: accents, common names).
 PRIORITY = [
     ("DLA", "Douala", "Douala International", "Cameroun"),
     ("NSI", "Yaoundé", "Yaoundé Nsimalen International", "Cameroun"),
@@ -50,7 +50,7 @@ class Command(BaseCommand):
             country = countries.get(a["country"], a["country"])
             objs.append(Airport(code=code.upper(), city=city, name=name, country=country,
                                 search_text=Airport.make_search_text(code, city, name, country)))
-        # is_active et priority ne sont pas écrasés pour les aéroports déjà présents.
+        # is_active and priority are not overwritten for airports that already exist.
         Airport.objects.bulk_create(
             objs, batch_size=500, update_conflicts=True, unique_fields=["code"],
             update_fields=["city", "name", "country", "search_text"],

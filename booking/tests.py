@@ -145,7 +145,7 @@ class ViewTests(TestCase):
         self.out.refresh_from_db()
         self.assertEqual(self.out.seats_available, 2)
 
-        other = self.client_class()  # nouveau visiteur : accès refusé sans vérification
+        other = self.client_class()  # new visitor: access denied without verification
         self.assertEqual(other.get(reverse("booking:detail", args=[b.pnr])).status_code, 302)
         hdr = {"HTTP_X_REQUESTED_WITH": "XMLHttpRequest"}
         bad = other.post(reverse("booking:manage_lookup"), {"pnr": b.pnr, "last_name": "Dupont"}, **hdr)

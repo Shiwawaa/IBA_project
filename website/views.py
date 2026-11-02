@@ -58,7 +58,7 @@ def contact(request):
     subjects = [(s.title, s.display_title) for s in services_qs]
     if request.method == "POST":
         form = ContactForm(request.POST, subjects=subjects)
-        if request.POST.get("website"):                     # champ piège (anti-robots) : on fait semblant d'accepter
+        if request.POST.get("website"):                     # honeypot field (anti-bot): pretend to accept
             return redirect(reverse("website:contact") + "?envoye=1#formulaire")
         now = time.time()
         recent = [t for t in request.session.get("contact_sent", []) if now - t < 3600]
