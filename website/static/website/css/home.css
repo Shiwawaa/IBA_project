@@ -791,6 +791,7 @@ ul {
   align-items: center;
   gap: 20px;
   box-shadow: var(--shadow-soft);
+  position: relative;
 }
 
 .pay-icon {
@@ -804,6 +805,11 @@ ul {
   flex: 0 0 auto;
 }
 
+.pay-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .pay-card h3 {
   font-size: 17px;
   margin-bottom: 4px;
@@ -813,6 +819,32 @@ ul {
   margin: 0;
   font: 500 13px/1.6 var(--font-body);
   color: var(--text-muted);
+}
+
+.pay-logos {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.pay-logo {
+  height: 28px;
+  width: auto;
+  max-width: 75px;
+  object-fit: contain;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 36, 88, 0.08);
+  box-shadow: 0 1px 4px rgba(0, 36, 88, 0.06);
+  background: #fff;
+  display: block;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pay-card:hover .pay-logo {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(0, 36, 88, 0.12);
 }
 
 /* -------------------------------------------------------- Testimonials -- */
@@ -1058,7 +1090,8 @@ ul {
   }
 
   .guarantees-grid,
-  .testi-grid {
+  .testi-grid,
+  .pay-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -1100,6 +1133,26 @@ ul {
   .footer-grid,
   .pay-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pay-card {
+    flex-wrap: wrap;
+  }
+
+  .pay-body {
+    flex: 1 1 calc(100% - 78px);
+  }
+
+  .pay-logos {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-end;
+    padding-top: 6px;
+  }
+
+  .pay-logo {
+    height: 24px;
+    border-radius: 5px;
   }
 
   .guarantees-visual {

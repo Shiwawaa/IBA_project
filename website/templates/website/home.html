@@ -602,17 +602,24 @@
       <div class="pay-grid reveal-stagger">
         <div class="pay-card">
           <div class="pay-icon" style="background:#FFF3DF; color:#B26A00"><span class="material-symbols-rounded" aria-hidden="true">smartphone</span></div>
-          <div>
+          <div class="pay-body">
             <h3>{% trans "Mobile Money" %}</h3>
             <p>{% trans "MTN MoMo & Orange Money, en quelques secondes depuis votre téléphone." %}</p>
+          </div>
+          <div class="pay-logos">
+            <img class="pay-logo" src="{% static 'website/img/Mobile-Money.jpeg' %}" alt="{% trans 'Mobile Money' %}" loading="lazy" />
+            <img class="pay-logo" src="{% static 'website/img/Orange-Money.jpeg' %}" alt="{% trans 'Orange Money' %}" loading="lazy" onerror="if(!this.dataset.retry){this.dataset.retry='1';this.src='{% static 'website/img/Orange-Money .jpeg' %}';}" />
           </div>
         </div>
 
         <div class="pay-card">
           <div class="pay-icon" style="background:#E8F1FF; color:#002458"><span class="material-symbols-rounded" aria-hidden="true">loyalty</span></div>
-          <div>
+          <div class="pay-body">
             <h3>{% trans "Miles de fidélité" %}</h3>
             <p>{% trans "sMiles (Air Côte d'Ivoire), Star Miles (Camair-Co) — ou un mix des deux." %}</p>
+          </div>
+          <div class="pay-logos">
+            <img class="pay-logo" src="{% static 'website/img/Star-Miles.jpg' %}" alt="{% trans 'Star Miles' %}" loading="lazy" />
           </div>
         </div>
       </div>
