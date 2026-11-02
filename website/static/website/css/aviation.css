@@ -64,7 +64,6 @@
 .destinations,
 .guarantees,
 .pay,
-.app-promo,
 .testimonials,
 .footer {
   position: relative;
@@ -239,7 +238,6 @@
    ce qui supprimait les marges latérales (contenu collé aux bords sur mobile). */
 .services,
 .guarantees,
-.app-promo,
 .testimonials {
   padding-inline: 24px;
 }
@@ -698,11 +696,6 @@
     padding-bottom: 64px;
   }
 
-  .app-promo {
-    padding-top: 40px;
-    padding-bottom: 40px;
-  }
-
   .section-head {
     margin-bottom: 30px;
   }
@@ -713,10 +706,6 @@
 
   .pay-card {
     padding: 22px;
-  }
-
-  .phone-mock {
-    width: 220px;
   }
 
   /* Billets : carrousel à glisser (défilement natif, aucun calcul JS au scroll). */

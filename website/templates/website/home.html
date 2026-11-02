@@ -619,30 +619,6 @@
     </div>
   </section>
 
-  <!-- ============================================================ App Promo -->
-  <section class="app-promo container" id="app">
-    <div class="app-promo-inner">
-      <div class="app-promo-copy reveal">
-        <div class="eyebrow on-navy">{% trans "Application mobile" %}</div>
-        <h2>{% trans "Toute la puissance d'IBA dans votre poche" %}</h2>
-        <p>{% trans "Recherchez, réservez et suivez vos voyages où que vous soyez. Disponible bientôt sur iOS et Android." %}</p>
-        <div class="store-badges">
-          <span class="store-badge">
-            <span class="material-symbols-rounded" aria-hidden="true">smartphone</span>
-            <span><small>{% trans "Bientôt sur" %}</small><strong>App Store</strong></span>
-          </span>
-          <span class="store-badge">
-            <span class="material-symbols-rounded" aria-hidden="true">shop</span>
-            <span><small>{% trans "Bientôt sur" %}</small><strong>Google Play</strong></span>
-          </span>
-        </div>
-      </div>
-      <div class="phone-mock reveal">
-        <img src="{% static 'website/img/app-preview.png' %}" alt="{% trans "Aperçu de l'application IBA" %}" />
-      </div>
-    </div>
-  </section>
-
   <!-- ============================================================ Testimonials -->
   <section class="testimonials container" id="avis">
     <div class="section-head reveal">
@@ -704,7 +680,6 @@
           <ul>
             <li><a href="#garanties">{% trans "Garanties" %}</a></li>
             <li><a href="#avis">{% trans "Avis voyageurs" %}</a></li>
-            <li><a href="#app">{% trans "Application" %}</a></li>
             <li><a href="mailto:{{ iba.email }}">{{ iba.email }}</a></li>
             <li><a href="{% url 'website:contact' %}">{% trans "Nous contacter" %}</a></li>
           </ul>

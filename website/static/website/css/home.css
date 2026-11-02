@@ -815,109 +815,6 @@ ul {
   color: var(--text-muted);
 }
 
-/* ----------------------------------------------------------- App Promo -- */
-.app-promo {
-  padding: 110px 0;
-  overflow: hidden;
-}
-
-.app-promo-inner {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 40px;
-  align-items: center;
-  background: linear-gradient(100deg, var(--navy-deep), var(--navy-deep-2));
-  border-radius: 32px;
-  padding: 64px;
-  position: relative;
-  overflow: hidden;
-}
-
-.app-promo-inner::before {
-  content: "";
-  position: absolute;
-  right: -60px;
-  top: -80px;
-  width: 320px;
-  height: 320px;
-  border-radius: 50%;
-  background: rgba(255, 173, 5, 0.14);
-}
-
-.app-promo-copy {
-  position: relative;
-  z-index: 1;
-  color: #fff;
-}
-
-.app-promo-copy h2 {
-  color: #fff;
-  font-size: clamp(26px, 3.4vw, 36px);
-  margin-bottom: 16px;
-}
-
-.app-promo-copy p {
-  color: var(--text-on-navy-soft);
-  font: 500 15px/1.7 var(--font-body);
-  max-width: 420px;
-  margin-bottom: 28px;
-}
-
-.store-badges {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.store-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 18px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: #fff;
-  font: 600 12.5px var(--font-body);
-}
-
-.store-badge .material-symbols-rounded {
-  font-size: 20px;
-  color: var(--gold-light);
-}
-
-.store-badge small {
-  display: block;
-  font-size: 9.5px;
-  color: var(--text-on-navy);
-  font-weight: 500;
-}
-
-.store-badge strong {
-  display: block;
-  font-size: 13.5px;
-  font-family: var(--font-head);
-}
-
-.phone-mock {
-  position: relative;
-  z-index: 1;
-  justify-self: center;
-  width: 260px;
-  max-width: 100%;
-  border-radius: 42px;
-  padding: 12px;
-  background: #0b1424;
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35);
-  will-change: transform;
-  animation: floaty 3.5s ease-in-out infinite;
-}
-
-.phone-mock img {
-  width: 100%;
-  border-radius: 30px;
-}
-
 /* -------------------------------------------------------- Testimonials -- */
 .testimonials {
   padding: 100px 0;
@@ -1136,11 +1033,6 @@ ul {
   50% { transform: translate(-50%, 6px); }
 }
 
-@keyframes floaty {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
-}
-
 @keyframes takeoff {
   0% { transform: translate(-72px, 40px) rotate(-8deg) scale(0.7); opacity: 0; }
   20% { opacity: 1; }
@@ -1168,24 +1060,6 @@ ul {
   .guarantees-grid,
   .testi-grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .app-promo-inner {
-    grid-template-columns: minmax(0, 1fr);
-    text-align: center;
-    padding: 48px 32px;
-  }
-
-  .app-promo-copy p {
-    margin-inline: auto;
-  }
-
-  .store-badges {
-    justify-content: center;
-  }
-
-  .phone-mock {
-    margin-top: 24px;
   }
 }
 
@@ -1226,10 +1100,6 @@ ul {
   .footer-grid,
   .pay-grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .app-promo-inner {
-    padding: 40px 20px;
   }
 
   .guarantees-visual {
