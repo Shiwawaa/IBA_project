@@ -16,6 +16,7 @@ from urllib.parse import parse_qsl, unquote, urlparse
 
 import django
 from django.core.exceptions import ImproperlyConfigured
+from django.utils.csp import CSP
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -57,6 +58,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'django.middleware.csp.ContentSecurityPolicyMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.locale.LocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -326,3 +328,19 @@ if os.environ.get("IBA_PRODUCTION") == "1" or os.environ.get("VERCEL") == "1":
 # Allow Django to load inside VS Code extension iframes during local development
 # (in production, the site refuses to be displayed inside another site's frame).
 X_FRAME_OPTIONS = "SAMEORIGIN" if DEBUG else "DENY"
+
+# Content-Security-Policy (mitigates XSS and clickjacking).
+SECURE_CSP = {
+    "default-src": [CSP.SELF],
+    "script-src": [CSP.SELF, CSP.UNSAFE_INLINE],
+    "style-src": [CSP.SELF, CSP.UNSAFE_INLINE, "https://fonts.googleapis.com"],
+    "font-src": [CSP.SELF, "https://fonts.gstatic.com"],
+    "img-src": [CSP.SELF, "data:", "https:"],
+    "media-src": [CSP.SELF],
+    "connect-src": [CSP.SELF],
+    "frame-src": [CSP.SELF, "https://www.google.com", "https://maps.google.com"],
+    "frame-ancestors": [CSP.SELF if DEBUG else CSP.NONE],
+    "object-src": [CSP.NONE],
+    "base-uri": [CSP.SELF],
+    "form-action": [CSP.SELF],
+}
