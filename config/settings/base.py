@@ -224,6 +224,14 @@ IBA_EMAIL = os.environ.get("IBA_EMAIL", "ibatouring@gmail.com").strip()
 IBA_ADDRESS = "BP 14228, Yaoundé"          # shown on the Contact page
 # Public address of the site, used in e-mails sent without a visitor request (e.g. https://www.iba.cm).
 IBA_SITE_URL = os.environ.get("IBA_SITE_URL", "").strip()
+# Online payment providers that are CONFIGURED (implemented ones live in payments/providers/).
+# Each entry holds that provider's settings (keys from the environment, never in the code).
+# Example later, in prod.py:  PAYMENT_PROVIDERS["cinetpay"] = {"api_key": os.environ["CINETPAY_API_KEY"], ...}
+# See docs/PAYMENT_PROVIDERS.md.
+PAYMENT_PROVIDERS = {"manual": {}}
+# Online attempts still pending after this many minutes are re-checked, then abandoned (daily job).
+PAYMENT_PENDING_TIMEOUT_MINUTES = 120
+
 # Shared secret of the daily billing job (Vercel Cron sends "Authorization: Bearer <CRON_SECRET>").
 CRON_SECRET = os.environ.get("CRON_SECRET", "").strip()
 IBA_HOURS = "Lun–Ven : 8h–18h, le samedi : 9h-15h"

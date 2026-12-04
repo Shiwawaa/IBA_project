@@ -53,4 +53,6 @@ def cron_daily(request):
     from travel.services import purge_old_scans
     result = services.run_daily()
     result["scans_purged"] = purge_old_scans()
+    from payments.online import reconcile_pending
+    result["online_payments_checked"] = reconcile_pending()
     return JsonResponse(result)

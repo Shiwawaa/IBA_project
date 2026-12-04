@@ -17,3 +17,4 @@ ignore = [
 "travel/forms.py" = ["E501"]   # translatable label kept on one line
 "visas/forms.py" = ["E501"]   # translatable label kept on one line
 "visas/views.py" = ["E501"]
+"payments/views.py" = ["E501"]   # translatable messages kept on one line

@@ -27,6 +27,15 @@ class PaymentError(Exception):
     """Message safe to show to the user."""
 
 
+def subject_label(payment):
+    """What a payment is for, in a few words (provider descriptions, logs)."""
+    if payment.booking_id:
+        return f"réservation {payment.booking.pnr}"
+    if payment.invoice_id:
+        return f"facture {payment.invoice.number}"
+    return f"demande de visa {payment.visa_application.reference}"
+
+
 def _before(payment):
     """Status before the decision, for the audit log (declared by the customer, or online pending)."""
     return {"status": getattr(payment, "previous_status", Payment.Status.DECLARED)}

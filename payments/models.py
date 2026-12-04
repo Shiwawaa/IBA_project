@@ -51,6 +51,21 @@ class PaymentMethod(models.Model):
     def __str__(self):
         return self.label_fr
 
+    def clean(self):
+        from django.core.exceptions import ValidationError
+
+        from . import providers
+        if self.provider not in providers.known_codes():
+            choices = ", ".join(providers.known_codes())
+            raise ValidationError({"provider": f"Prestataire inconnu. Choix possibles : {choices}."})
+        if providers.is_online(self.provider) and self.provider not in providers.configured_codes():
+            raise ValidationError({"provider": "Ce prestataire n'est pas configuré sur ce serveur (clés manquantes)."})
+
+    @property
+    def is_online(self):
+        from . import providers
+        return providers.is_online(self.provider)
+
     def label(self, language):
         return self.label_en if language == "en" and self.label_en else self.label_fr
 

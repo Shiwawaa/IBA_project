@@ -696,6 +696,15 @@ TRANSLATIONS = {
     "bonjour iba, j'ai besoin d'aide sur cette page :": "Hello IBA, I need help on this page:",
     "discuter avec un conseiller": "Chat with an agent",
     "un conseiller iba peut vous guider sur whatsapp.": "An IBA agent can guide you on WhatsApp.",
+    "le paiement en ligne est momentanement indisponible. reessayez plus tard ou choisissez un autre moyen de paiement.": "Online payment is temporarily unavailable. Try again later or choose another payment method.",
+    "le paiement en ligne n'a pas abouti.": "The online payment did not go through.",
+    "le paiement en ligne n'a pas abouti. vous pouvez reessayer ou choisir un autre moyen de paiement.": "The online payment did not go through. You can try again or choose another payment method.",
+    "le prestataire de paiement n'a pas repondu.": "The payment provider did not respond.",
+    "paiement en ligne abandonne.": "Online payment abandoned.",
+    "paiement impossible.": "Payment not possible.",
+    "paiement recu : iba le verifie et vous contacte rapidement.": "Payment received: IBA is checking it and will contact you shortly.",
+    "paiement recu : merci ! votre recu est disponible.": "Payment received: thank you! Your receipt is available.",
+    "votre paiement est en cours de confirmation par le prestataire. rechargez la page dans quelques instants.": "Your payment is being confirmed by the provider. Reload the page in a few moments.",
 }
 
 

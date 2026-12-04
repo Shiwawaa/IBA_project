@@ -1,37 +1,68 @@
-"""Payment providers.
+"""Payment providers: one class per provider, chosen per payment method (PaymentMethod.provider).
 
-Today only ManualProvider exists: the customer pays OM / MoMo / transfer outside the site and IBA staff
-confirm in the console. Phase 7 adds a real provider (NotchPay, CinetPay, Campay…) as a new class here.
+    from payments import providers
+    provider = providers.get("cinetpay")      # configured instance, or ProviderError if not configured
 
-Rules any provider must follow (see payments/services.py):
-- the browser's return page NEVER marks anything paid;
-- a callback is accepted only if its signature is valid AND a server-to-server status query confirms it;
-- confirmation goes through services.confirm_payment(), which is idempotent (a replayed callback is harmless).
+Adding a provider: see docs/PAYMENT_PROVIDERS.md.
 """
+from django.conf import settings
+
+from .base import (  # noqa: F401  (public API of the package)
+    FAILED,
+    PENDING,
+    SUCCESS,
+    InvalidNotification,
+    Notification,
+    PaymentProvider,
+    ProviderError,
+    StartResult,
+    StatusResult,
+)
+
+_REGISTRY = {}
 
 
-class PaymentProvider:
-    """Interface of an online payment provider."""
-
-    code = ""
-
-    def start(self, payment, request):
-        """Begin a payment; return the URL (or instructions) to send the customer to."""
-        raise NotImplementedError
-
-    def verify_callback(self, request):
-        """Check the provider's signature; return the provider's transaction id, or None if invalid."""
-        raise NotImplementedError
-
-    def fetch_status(self, transaction_id):
-        """Ask the provider, server to server, whether the transaction succeeded: "SUCCESS", "FAILED" or "PENDING"."""
-        raise NotImplementedError
+def register(cls):
+    """Class decorator: make a provider class known by its `code`."""
+    if not cls.code or cls.code in _REGISTRY:
+        raise ValueError(f"Provider code missing or duplicated: {cls.code!r}")
+    _REGISTRY[cls.code] = cls
+    return cls
 
 
-class ManualProvider(PaymentProvider):
-    """Payment made outside the site; IBA staff check it and decide in the console."""
+def known_codes():
+    _load()
+    return sorted(_REGISTRY)
 
-    code = "manual"
 
-    def start(self, payment, request):
-        return None   # the payment page shows IBA's numbers / bank details instead
+def configured_codes():
+    """Providers that are both implemented and configured in settings.PAYMENT_PROVIDERS."""
+    _load()
+    return sorted(code for code in _REGISTRY if code in getattr(settings, "PAYMENT_PROVIDERS", {}))
+
+
+def get(code):
+    _load()
+    cls = _REGISTRY.get(code)
+    config = getattr(settings, "PAYMENT_PROVIDERS", {}).get(code)
+    if cls is None or config is None:
+        raise ProviderError(f"Payment provider not available: {code!r}")
+    return cls(config)
+
+
+def is_online(code):
+    _load()
+    cls = _REGISTRY.get(code)
+    return bool(cls and cls.online)
+
+
+_loaded = False
+
+
+def _load():
+    """Import every provider module once (each registers itself)."""
+    global _loaded
+    if _loaded:
+        return
+    from . import manual, test_provider  # noqa: F401  (add new provider modules here)
+    _loaded = True

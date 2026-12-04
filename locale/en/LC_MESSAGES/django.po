@@ -817,11 +817,23 @@ msgstr "The number of passengers must be between 1 and 9."
 msgid "Le numéro WhatsApp de l'agence n'est pas encore configuré. Contactez-nous depuis la page Contact."
 msgstr "The agency's WhatsApp number is not configured yet. Contact us from the Contact page."
 
+msgid "Le paiement en ligne est momentanément indisponible. Réessayez plus tard ou choisissez un autre moyen de paiement."
+msgstr "Online payment is temporarily unavailable. Try again later or choose another payment method."
+
+msgid "Le paiement en ligne n'a pas abouti."
+msgstr "The online payment did not go through."
+
+msgid "Le paiement en ligne n'a pas abouti. Vous pouvez réessayer ou choisir un autre moyen de paiement."
+msgstr "The online payment did not go through. You can try again or choose another payment method."
+
 msgid "Le paiement en ligne n'est pas encore disponible. Contactez IBA pour payer votre réservation."
 msgstr "Online payment is not available yet. Contact IBA to pay for your booking."
 
 msgid "Le paiement à crédit est réservé aux comptes entreprise."
 msgstr "Payment on credit is for company accounts only."
+
+msgid "Le prestataire de paiement n'a pas répondu."
+msgstr "The payment provider did not respond."
 
 msgid "Le retour doit être après le départ"
 msgstr "The return must be after departure"
@@ -1092,6 +1104,18 @@ msgstr "Payment declared on %(date)s (%(method)s): IBA is checking it. Your book
 
 msgid "Paiement en cours de vérification"
 msgstr "Payment being checked"
+
+msgid "Paiement en ligne abandonné."
+msgstr "Online payment abandoned."
+
+msgid "Paiement impossible."
+msgstr "Payment not possible."
+
+msgid "Paiement reçu : IBA le vérifie et vous contacte rapidement."
+msgstr "Payment received: IBA is checking it and will contact you shortly."
+
+msgid "Paiement reçu : merci ! Votre reçu est disponible."
+msgstr "Payment received: thank you! Your receipt is available."
 
 msgid "Paiement reçu le"
 msgstr "Payment received on"
@@ -1638,6 +1662,9 @@ msgstr "Your password is saved. You can now sign in."
 
 msgid "Votre mot de passe est modifié."
 msgstr "Your password has been changed."
+
+msgid "Votre paiement est en cours de confirmation par le prestataire. Rechargez la page dans quelques instants."
+msgstr "Your payment is being confirmed by the provider. Reload the page in a few moments."
 
 msgid "Votre paiement est en cours de vérification par IBA."
 msgstr "Your payment is being checked by IBA."
