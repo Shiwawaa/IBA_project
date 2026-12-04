@@ -2,12 +2,12 @@
 
 Le site Django est détecté automatiquement par Vercel (grâce à `manage.py`).
 
-**La production utilise obligatoirement PostgreSQL (Supabase) + un stockage de fichiers.**
+**La production utilise obligatoirement PostgreSQL (Neon) + un stockage de fichiers (Cloudflare R2).**
 L'ancien mode « SQLite embarquée » (fichier `db.sqlite3` commité) est supprimé : les comptes clients,
 paiements, factures et documents de visa doivent être conservés de façon permanente, et `db.sqlite3`
 contenait des données de clients. Ce fichier n'est plus versionné.
 
-> **Avant de mettre en ligne cette version**, la base Supabase et les variables ci-dessous doivent
+> **Avant de mettre en ligne cette version**, la base Neon, les buckets R2 et les variables ci-dessous doivent
 > exister : sans `DATABASE_URL`, le build s'arrête avec un message clair (le site en ligne actuel
 > n'est pas touché tant que le build échoue).
 
@@ -50,53 +50,71 @@ Vercel → projet → **Settings → Environment Variables**. Cochez **Productio
 Ne mettez **jamais** `DJANGO_ENV` sur Vercel (de toute façon, Vercel force la production).
 Les variables de la base et du stockage sont décrites aux étapes 2 et 3.
 
-## 2. Créer la base
+## 2. Créer la base (Neon)
 
-Vercel → projet → **Storage → Create Database → Supabase** (Marketplace), reliée au projet pour **Production** et **Preview**.
-Vercel ajoute automatiquement `POSTGRES_URL`, `POSTGRES_URL_NON_POOLING`, etc.
+Vercel → projet → **Storage → Create Database → Neon** (Marketplace), reliée au projet pour **Production**
+et **Preview**. Région : **Frankfurt (`eu-central-1`)**, la plus proche du Cameroun.
+Vercel ajoute automatiquement `DATABASE_URL`, `POSTGRES_URL`, etc. Rien d'autre à faire : le site lit ces variables.
 
-> Alternative : projet créé sur [supabase.com](https://supabase.com), puis variable `DATABASE_URL` =
-> chaîne de connexion **Transaction pooler** (port 6543), dans *Project Settings → Database → Connection string*.
+> Neon met la base en veille après quelques minutes sans visite et la **réveille tout seul** (moins d'une
+> seconde) à la visite suivante : aucune réactivation manuelle.
+>
+> Alternative : Supabase (base + fichiers au même endroit). Attention, l'offre gratuite de Supabase **met le
+> projet en pause après 7 jours sans activité** ; il faut alors le réactiver à la main.
 
-## 3. Créer le stockage des fichiers
+## 3. Créer le stockage des fichiers (Cloudflare R2)
 
-Dans Supabase :
+Le site a besoin de **deux** espaces de fichiers (« buckets ») :
 
-1. **Storage → New bucket** : nom `media`, cochez **Public bucket**.
-2. **Storage → Settings → S3 Connection** : notez l'**Endpoint** et la **Region**, puis **New access key** (Access key ID + Secret access key).
-3. L'identifiant du projet (`<id-projet>`) est la partie `xxxx` de `https://xxxx.supabase.co`.
+| Bucket | Contenu | Accès |
+|---|---|---|
+| `media` | Photos envoyées depuis l'administration (services, équipe) | **Public** |
+| `prive` | Preuves de paiement, passeports, documents de visa, billets | **Privé** : liens signés valables 2 minutes, donnés seulement après vérification des droits |
+
+Dans [Cloudflare](https://dash.cloudflare.com) (compte gratuit) :
+
+1. **R2 → Create bucket** : `media`, puis une deuxième fois : `prive`.
+2. Bucket `media` → **Settings → Public access → r2.dev subdomain → Allow**. Notez l'adresse
+   `https://pub-xxxx.r2.dev`.
+   Bucket `prive` : **ne touchez pas** à l'accès public (il reste fermé).
+3. **R2 → Manage R2 API tokens → Create API token** : permission **Object Read & Write**, limitée aux
+   buckets `media` et `prive`. Notez l'**Access Key ID**, la **Secret Access Key** et l'**Account ID**
+   (affiché sur la page R2).
 
 Ajoutez dans Vercel (Production + Preview) :
 
 | Variable | Valeur |
 |---|---|
 | `MEDIA_S3_BUCKET` | `media` |
-| `MEDIA_S3_ENDPOINT` | ex. `https://<id-projet>.storage.supabase.co/storage/v1/s3` |
-| `MEDIA_S3_REGION` | ex. `eu-west-3` |
-| `MEDIA_S3_ACCESS_KEY` / `MEDIA_S3_SECRET_KEY` | les clés créées ci-dessus |
-| `MEDIA_PUBLIC_URL` | `https://<id-projet>.supabase.co/storage/v1/object/public/media` |
+| `MEDIA_PRIVATE_S3_BUCKET` | `prive` |
+| `MEDIA_S3_ENDPOINT` | `https://<account-id>.r2.cloudflarestorage.com` |
+| `MEDIA_S3_REGION` | `auto` |
+| `MEDIA_S3_ACCESS_KEY` / `MEDIA_S3_SECRET_KEY` | les clés du jeton créé ci-dessus |
+| `MEDIA_PUBLIC_URL` | `https://pub-xxxx.r2.dev` (l'adresse de l'étape 2) |
 
-Puis un **deuxième bucket, privé**, pour les preuves de paiement, passeports et documents de visa :
+Le bucket privé réutilise les mêmes clés et le même endpoint. Sans lui, le site refuse d'enregistrer les
+documents privés (rien n'est jamais écrit sur le disque du serveur).
 
-1. **Storage → New bucket** : nom `prive`, **ne cochez pas** *Public bucket*.
-2. Ajoutez dans Vercel : `MEDIA_PRIVATE_S3_BUCKET` = `prive` (les clés et l'endpoint ci-dessus sont réutilisés).
-
-Sans ce bucket, le site refuse d'enregistrer les documents privés (rien n'est jamais écrit sur le disque du serveur).
+> L'adresse `r2.dev` convient pour démarrer (Cloudflare la limite en cas de très fort trafic). Avec un nom
+> de domaine, reliez plutôt un sous-domaine (ex. `media.iba.cm`) au bucket `media` et mettez-le dans
+> `MEDIA_PUBLIC_URL`.
 
 ## 4. Remplir la base
 
 Depuis le dossier du projet, venv activé :
 
 ```bash
-# 1. pointer le terminal vers la base en ligne : chaîne « Session pooler » (port 5432) de Supabase
-export DATABASE_URL="postgresql://postgres.xxxx:MOT_DE_PASSE@aws-0-....pooler.supabase.com:5432/postgres"
+# 1. pointer le terminal vers la base en ligne : chaîne de connexion DIRECTE (« unpooled ») de Neon,
+#    dans Neon → Dashboard → Connect (décochez « Connection pooling »)
+export DATABASE_URL="postgresql://neondb_owner:MOT_DE_PASSE@ep-xxxx.eu-central-1.aws.neon.tech/neondb?sslmode=require"
 #    Windows PowerShell : $env:DATABASE_URL="postgresql://..."
 #    (caractères spéciaux du mot de passe : @ → %40, : → %3A, / → %2F)
 
-# 2. créer les tables, charger le contenu du site et les aéroports, créer l'administrateur
+# 2. créer les tables, charger le contenu du site, les aéroports et les pays, créer l'administrateur
 python manage.py migrate
 python manage.py loaddata site_content
 pip install airportsdata babel && python manage.py seed_airports
+python manage.py seed_countries
 python manage.py createsuperuser        # identifiant = votre adresse e-mail
 
 # 3. revenir à la base locale (sinon runserver utiliserait la base en ligne)
@@ -106,6 +124,7 @@ unset DATABASE_URL
 
 Puis redéployez. Pendant le build de production, `build.py` applique les migrations ;
 les déploiements de prévisualisation (autres branches) ne touchent jamais à la base PostgreSQL.
+Pour tester une prévisualisation, remplissez la base une fois (étape 4) : la prévisualisation utilise la même base.
 
 ---
 
@@ -127,12 +146,13 @@ les déploiements de prévisualisation (autres branches) ne touchent jamais à l
 | Symptôme | Cause probable |
 |---|---|
 | Build en échec : « IBA_SECRET_KEY manquante » | Variable absente, ou pas cochée pour cet environnement (Production / Preview) |
-| Build en échec : « DATABASE_URL / POSTGRES_URL manquante » | Base Supabase non reliée au projet (étape 2) |
+| Build en échec : « DATABASE_URL / POSTGRES_URL manquante » | Base Neon non reliée au projet (étape 2) |
 | Page « Bad Request (400) » | Domaine personnalisé absent de `IBA_ALLOWED_HOSTS` |
 | Administration introuvable (404) | Elle est à `/gestion-iba/` (ou à l'adresse de `IBA_ADMIN_URL`), pas à `/admin/` |
 | Le formulaire de contact n'envoie rien, ou les clients ne reçoivent pas l'e-mail de confirmation | `IBA_SMTP_USER` / `IBA_SMTP_PASSWORD` absents ou mot de passe d'application invalide |
 | Erreur 403 « CSRF » à la connexion admin | Domaine absent de `IBA_ALLOWED_HOSTS` |
-| Erreur en envoyant une photo | Variables `MEDIA_S3_*` manquantes ou bucket non public |
+| Erreur en envoyant une photo | Variables `MEDIA_S3_*` manquantes, jeton R2 sans droit d'écriture, ou accès public `r2.dev` non activé |
+| Erreur en envoyant une preuve de paiement / un passeport | `MEDIA_PRIVATE_S3_BUCKET` absente, ou jeton R2 non autorisé sur le bucket `prive` |
 
 Les erreurs du site sont visibles dans Vercel → projet → **Logs**.
 
@@ -227,4 +247,4 @@ WhatsApp, la bulle n'apparaît pas.
 ## Bon à savoir
 
 - **Offre Vercel** : l'offre gratuite *Hobby* est réservée à un usage personnel et non commercial. Pour le site d'une agence, prévoyez l'offre **Pro** (qui permet aussi les tâches planifiées quotidiennes).
-- **Offre Supabase gratuite** : un projet sans activité pendant 7 jours est mis en pause (réactivation depuis le tableau de bord Supabase).
+- **Offres gratuites Neon et R2** : Neon 0,5 Go de base (largement suffisant au démarrage), R2 10 Go de fichiers sans frais de téléchargement. Neon se réveille tout seul après une période sans visite.
