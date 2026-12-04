@@ -808,6 +808,13 @@ ul {
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
+/* A logo with its own dark background fills the whole box. */
+.pay-brand--fill {
+  padding: 0;
+  object-fit: cover;
+  background: #000;
+}
+
 .pay-body {
   flex: 1 1 auto;
   min-width: 0;
@@ -1136,6 +1143,10 @@ ul {
     height: 38px;
     padding: 3px;
     border-radius: 9px;
+  }
+
+  .pay-brand--fill {
+    padding: 0;
   }
 
   .guarantees-visual {
