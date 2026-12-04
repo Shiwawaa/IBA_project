@@ -39,7 +39,7 @@ class Command(BaseCommand):
             import airportsdata
             from babel import Locale
         except ImportError:
-            raise CommandError("Installez d'abord les paquets :  pip install airportsdata babel")
+            raise CommandError("Installez d'abord les paquets :  pip install airportsdata babel") from None
         countries = Locale("fr").territories
         objs = []
         for code, a in airportsdata.load("IATA").items():
@@ -56,5 +56,6 @@ class Command(BaseCommand):
             update_fields=["city", "name", "country", "search_text"],
         )
         for code, city, name, country in PRIORITY:
-            Airport.objects.update_or_create(code=code, defaults=dict(city=city, name=name, country=country, priority=1))
+            Airport.objects.update_or_create(
+                code=code, defaults=dict(city=city, name=name, country=country, priority=1))
         self.stdout.write(self.style.SUCCESS(f"{Airport.objects.count()} aéroports disponibles."))

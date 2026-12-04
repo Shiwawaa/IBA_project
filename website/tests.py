@@ -52,6 +52,7 @@ class SettingsSelectionTests(TestCase):
 class SiteContentFixtureTests(TestCase):
     def test_fixture_loads_into_an_empty_database(self):
         from django.core.management import call_command
+
         from .models import ContactMessage, Service
         call_command("loaddata", "site_content", verbosity=0)
         self.assertEqual(Service.objects.count(), 9)

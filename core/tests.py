@@ -99,6 +99,7 @@ class AuditLogTests(TestCase):
     def test_admin_cannot_add_edit_or_delete_entries(self):
         from django.contrib.auth import get_user_model
         from django.urls import reverse
+
         from .audit import record
         entry = record("test.action", actor=self.user)
         self.client.force_login(get_user_model().objects.create_superuser("boss", "b@x.cm", "pw-not-used-12"))

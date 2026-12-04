@@ -184,7 +184,6 @@ TRANSLATIONS = {
 
     # Home footer tagline
     "la marketplace de voyage qui connecte l'afrique au monde.": "The travel marketplace connecting Africa to the world.",
-    "la marketplace de voyage qui connecte l'afrique au monde - vols, hotels, circuits et plus, payables en mobile money ou en miles.": "The travel marketplace connecting Africa to the world — flights, hotels, tours and more, payable with Mobile Money or miles.",
 
     # Services page
     "nos services - iba": "Our services — IBA",
@@ -288,7 +287,6 @@ TRANSLATIONS = {
     "aucun vol retour disponible ce jour-la pour {{ counter }} passagers.": "No return flight available that day for {{ counter }} passengers.",
 
     # Forms / e-mail
-    "nom complet": "Full name",
     "indiquez votre nom.": "Please enter your name.",
     "indiquez votre adresse e-mail.": "Please enter your email address.",
     "adresse e-mail invalide.": "Invalid email address.",
@@ -297,7 +295,6 @@ TRANSLATIONS = {
     "ecrivez votre message.": "Please write your message.",
     "votre message est trop court (10 caracteres minimum).": "Your message is too short (minimum 10 characters).",
     "nouveau message recu depuis le site iba": "New message received from the IBA website",
-    "nom": "Last name",
     "e-mail": "Email",
     "trop de messages envoyes depuis cet appareil. reessayez dans une heure.": "Too many messages sent from this device. Try again in an hour.",
 

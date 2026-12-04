@@ -147,7 +147,8 @@ class ViewTests(TestCase):
         self.assertEqual(data["dates"], [])
 
     def params(self, **kw):
-        p = dict(trip="round", origin="DLA", destination="NSI", depart=self.day, **{"return": self.rday}, adults=2, currency="XAF")
+        p = dict(trip="round", origin="DLA", destination="NSI", depart=self.day, **{"return": self.rday},
+                 adults=2, currency="XAF")
         p.update(kw)
         return p
 
@@ -205,7 +206,8 @@ class ViewTests(TestCase):
 
     def test_lookup_rate_limit(self):
         hdr = {"HTTP_X_REQUESTED_WITH": "XMLHttpRequest"}
-        codes = [self.client.post(reverse("booking:manage_lookup"), {"pnr": "ABCDEF", "last_name": "x1"}, **hdr).status_code
+        url = reverse("booking:manage_lookup")
+        codes = [self.client.post(url, {"pnr": "ABCDEF", "last_name": "x1"}, **hdr).status_code
                  for _ in range(8)]
         self.assertEqual(codes[-1], 429)
 

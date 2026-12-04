@@ -19,7 +19,8 @@ class StaffMemberAdmin(admin.ModelAdmin):
     @admin.display(description="Photo")
     def photo_preview(self, obj):
         if obj.photo:
-            return format_html('<img src="{}" style="width:44px;height:44px;object-fit:cover;border-radius:50%">', obj.photo.url)
+            return format_html('<img src="{}" style="width:44px;height:44px;object-fit:cover;border-radius:50%">',
+                               obj.photo.url)
         return "—"
 
 

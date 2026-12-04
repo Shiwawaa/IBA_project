@@ -1,6 +1,7 @@
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils.translation import gettext
+
 from .text import norm
 
 
@@ -80,8 +81,10 @@ class Booking(models.Model):
 
     pnr = models.CharField("Numéro de réservation", max_length=10, unique=True, editable=False)
     status = models.CharField("Statut", max_length=10, choices=Status.choices, default=Status.PENDING)
-    outbound = models.ForeignKey(Flight, on_delete=models.PROTECT, related_name="outbound_bookings", verbose_name="Vol aller")
-    inbound = models.ForeignKey(Flight, on_delete=models.PROTECT, null=True, blank=True, related_name="inbound_bookings", verbose_name="Vol retour")
+    outbound = models.ForeignKey(Flight, on_delete=models.PROTECT, related_name="outbound_bookings",
+                                 verbose_name="Vol aller")
+    inbound = models.ForeignKey(Flight, on_delete=models.PROTECT, null=True, blank=True,
+                                related_name="inbound_bookings", verbose_name="Vol retour")
     passengers_count = models.PositiveSmallIntegerField("Passagers")
     total_xaf = models.PositiveIntegerField("Total (XAF)")
     contact_email = models.EmailField("E-mail")

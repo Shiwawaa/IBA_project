@@ -116,8 +116,8 @@ def mark_paid(booking, *, request=None):
 
 
 def _new_pnr():
-    for _ in range(20):
-        pnr = "".join(secrets.choice(PNR_ALPHABET) for _ in range(6))
+    for _attempt in range(20):   # not "_": that name is gettext in this module
+        pnr = "".join(secrets.choice(PNR_ALPHABET) for _position in range(6))
         if not Booking.objects.filter(pnr=pnr).exists():
             return pnr
     raise BookingError(_("Impossible de générer un numéro de réservation. Réessayez."))

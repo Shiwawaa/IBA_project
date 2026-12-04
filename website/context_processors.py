@@ -29,7 +29,9 @@ def iba(request):
         digits = "".join(ch for ch in whatsapp if ch.isdigit())
         whatsapp_base = f"https://wa.me/{digits}" if digits else ""
         whatsapp_supports_text = bool(digits)
-    whatsapp_url = (whatsapp_base + "?text=" + quote(default_text)) if (whatsapp_base and whatsapp_supports_text) else whatsapp_base
+    whatsapp_url = whatsapp_base
+    if whatsapp_base and whatsapp_supports_text:
+        whatsapp_url = whatsapp_base + "?text=" + quote(default_text)
 
     query = _s("IBA_MAP_QUERY")
     embed = _s("IBA_MAP_EMBED_URL")
@@ -74,7 +76,8 @@ def _icon_font_url():
 
     names = set(TEMPLATE_ICONS)
     try:  # icônes choisies dans l'administration pour les services
-        names.update(i for i in Service.objects.filter(is_active=True).values_list("icon", flat=True) if ICON_NAME.match(i or ""))
+        icons = Service.objects.filter(is_active=True).values_list("icon", flat=True)
+        names.update(i for i in icons if ICON_NAME.match(i or ""))
     except DatabaseError:
         pass
     # Google Fonts exige les noms triés par ordre alphabétique.

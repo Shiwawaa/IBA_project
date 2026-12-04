@@ -14,7 +14,8 @@ class AirportAdmin(admin.ModelAdmin):
 
 @admin.register(Flight)
 class FlightAdmin(admin.ModelAdmin):
-    list_display = ("number", "origin", "destination", "departure", "price_xaf", "seats_available", "seats_total", "is_active")
+    list_display = ("number", "origin", "destination", "departure", "price_xaf",
+                    "seats_available", "seats_total", "is_active")
     list_filter = ("origin", "destination", "is_active")
     date_hierarchy = "departure"
     search_fields = ("number",)
@@ -35,7 +36,8 @@ class PassengerInline(admin.TabularInline):
 
 @admin.register(Booking)
 class BookingAdmin(admin.ModelAdmin):
-    list_display = ("pnr", "status", "outbound", "inbound", "passengers_count", "total_xaf", "contact_phone", "expires_at")
+    list_display = ("pnr", "status", "outbound", "inbound", "passengers_count", "total_xaf",
+                    "contact_phone", "expires_at")
     list_filter = ("status",)
     search_fields = ("pnr", "contact_email", "contact_phone", "passengers__last_name")
     # Status, flights, count and price change only through services.py (seat inventory).

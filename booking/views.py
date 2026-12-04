@@ -2,8 +2,8 @@ import re
 import time
 from datetime import date, timedelta
 
-from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -158,7 +158,7 @@ def _checkout_context(data):
         out_id = int(data.get("out"))
         in_id = int(data["in"]) if data.get("in") else None
     except (TypeError, ValueError):
-        raise ValueError(_("Sélection de vol invalide."))
+        raise ValueError(_("Sélection de vol invalide.")) from None
     if not 1 <= adults <= 9:
         raise ValueError(_("Le nombre de passagers doit être compris entre 1 et 9."))
     ids = [out_id] + ([in_id] if in_id else [])
@@ -169,8 +169,10 @@ def _checkout_context(data):
     now = timezone.now()
     for f in filter(None, (out, inn)):
         if not f.is_active or f.departure <= now + services.MIN_LEAD or (f.seats_available or 0) < adults:
-            raise ValueError(_("Le vol %(number)s n'est plus disponible pour %(adults)s passager(s).") % {"number": f.number, "adults": adults})
-    if inn and (inn.origin_id != out.destination_id or inn.destination_id != out.origin_id or inn.departure <= out.arrival):
+            raise ValueError(_("Le vol %(number)s n'est plus disponible pour %(adults)s passager(s).")
+                             % {"number": f.number, "adults": adults})
+    if inn and (inn.origin_id != out.destination_id or inn.destination_id != out.origin_id
+                or inn.departure <= out.arrival):
         raise ValueError(_("Le vol retour n'est pas compatible avec le vol aller."))
     total = adults * (out.price_xaf + (inn.price_xaf if inn else 0))
     return {"out": out, "inn": inn, "adults": adults, "currency": currency, "total": total,
@@ -192,7 +194,7 @@ def checkout(request):
             last = data.get(f"last_name_{i}", "").strip()
             row["first"], row["last"] = first, last
             if not (NAME_RE.match(first) and NAME_RE.match(last)):
-                errors.append(_("Passager %(n)s : renseignez un prénom et un nom valides, tels qu'ils figurent sur la pièce d'identité.") % {"n": i + 1})
+                errors.append(_("Passager %(n)s : renseignez un prénom et un nom valides, tels qu'ils figurent sur la pièce d'identité.") % {"n": i + 1})  # noqa: E501 (msgid on one line)
             passengers.append({"first_name": first, "last_name": last})
         email, phone = data.get("email", "").strip(), data.get("phone", "").strip()
         try:
