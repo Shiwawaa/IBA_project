@@ -13,3 +13,4 @@ ignore = [
 # Data tables (translations, seeded content): long string literals are clearer unwrapped.
 "scripts/build_translations.py" = ["E501"]
 "website/management/commands/seed_services.py" = ["E501"]
+"travel/checks.py" = ["E501"]   # translatable messages kept on one line
