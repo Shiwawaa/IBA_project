@@ -1,0 +1,17 @@
+{% extends "website/base_page.html" %}{% load static i18n %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}" />{% endblock %}
+{% block content %}
+<header class="pg-hero">
+  <div class="container">
+    <div class="eyebrow on-navy">{% trans "Mon compte" %}</div>
+    <h1>{% block heading %}{% endblock %}</h1>
+    {% block intro %}{% endblock %}
+  </div>
+</header>
+<section class="container pg-section">
+  <div class="acc-wrap{% block wrap_class %}{% endblock %}">
+    {% for message in messages %}<div class="pg-flash pg-flash--{% if message.level_tag == 'error' %}err{% else %}ok{% endif %}" role="status">{{ message }}</div>{% endfor %}
+    {% block body %}{% endblock %}
+  </div>
+</section>
+{% endblock %}

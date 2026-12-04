@@ -1,0 +1,26 @@
+/* "Mon compte" pages: narrow card on the site's background, reusing .ct-form / .ct-field from pages.css. */
+.acc-wrap { max-width: 480px; margin: 0 auto; }
+.acc-wrap--wide { max-width: 920px; }
+.acc-links { margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 8px 18px; font: 600 14px/1.5 var(--font-body); }
+.acc-links a { color: var(--navy-bright); }
+.acc-help { font: 500 13px/1.5 var(--font-body); color: var(--text-muted, #5b6b7b); margin: 6px 0 0; }
+.acc-text { font: 500 15px/1.7 var(--font-body); color: var(--text-body); margin: 0 0 14px; }
+.ct-form .pg-flash a { color: inherit; text-decoration: underline; }
+.acc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.acc-tile { display: block; background: #fff; border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-soft);
+  color: var(--text-body); text-decoration: none; }
+.acc-tile:hover, .acc-tile:focus-visible { transform: translateY(-2px); }
+.acc-tile strong { display: block; font: 700 17px var(--font-head); color: var(--navy); margin: 8px 0 4px; }
+.acc-tile .material-symbols-rounded { color: var(--navy-bright); }
+.acc-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: var(--radius-lg); overflow: hidden;
+  box-shadow: var(--shadow-soft); font: 500 14px/1.5 var(--font-body); }
+.acc-table th, .acc-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--divider); }
+.acc-table th { font-weight: 700; color: var(--navy); background: rgba(11, 94, 168, .05); }
+.acc-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font: 700 12px/1.6 var(--font-body);
+  background: #eef2f6; color: #2b3a4a; }
+.acc-badge--ok { background: #e3f3ea; color: #1d6b40; } .acc-badge--wait { background: #fff4d6; color: #7a5200; }
+.acc-badge--off { background: #fdecea; color: #a4262c; }
+.acc-logout { background: none; border: 0; padding: 0; cursor: pointer; color: var(--navy-bright); font: inherit; }
+@media (max-width: 560px) { .acc-table thead { display: none; } .acc-table tr { display: block; border-bottom: 1px solid var(--divider); }
+  .acc-table td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 8px 14px; }
+  .acc-table td::before { content: attr(data-label); font-weight: 700; color: var(--navy); } }

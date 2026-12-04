@@ -1,0 +1,11 @@
+{% load i18n %}{% autoescape off %}{% blocktrans with name=user.first_name %}Bonjour {{ name }},{% endblocktrans %}
+
+{% trans "Quelqu'un (peut-être vous) a essayé de créer un compte IBA avec cette adresse e-mail, qui en possède déjà un." %}
+
+{% trans "Pour vous connecter :" %} {{ login_link }}
+{% trans "Mot de passe oublié :" %} {{ reset_link }}
+
+{% trans "Si vous n'êtes pas à l'origine de cette demande, ignorez simplement ce message." %}
+
+{% trans "L'équipe IBA" %}
+{% endautoescape %}

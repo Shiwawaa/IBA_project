@@ -25,6 +25,9 @@ msgstr "Home"
 msgid "Accédez à la console IBA."
 msgstr "Access the IBA console."
 
+msgid "Accédez à vos réservations et à votre espace client."
+msgstr "Access your bookings and your customer area."
+
 msgid "Administrateur : renseignez IBA_MAP_QUERY (ou IBA_MAP_EMBED_URL) dans config/settings.py pour afficher la carte Google Maps."
 msgstr "Administrator: set IBA_MAP_QUERY (or IBA_MAP_EMBED_URL) in config/settings.py to display the Google Maps map."
 
@@ -88,6 +91,9 @@ msgstr "Insurance"
 msgid "Assurance voyage"
 msgstr "Travel insurance"
 
+msgid "Au moins 10 caractères, pas trop courant."
+msgstr "At least 10 characters, not too common."
+
 msgid "Aucun aéroport trouvé"
 msgstr "No airport found"
 
@@ -109,6 +115,9 @@ msgstr "Welcome, %(username)s. This page is a starting point for your dashboard.
 msgid "Billet émis et garanti"
 msgstr "Ticket issued and guaranteed"
 
+msgid "Bonjour %(name)s,"
+msgstr "Hello %(name)s,"
+
 msgid "Bonjour IBA, je souhaite gérer ma réservation."
 msgstr "Hello IBA, I would like to manage my booking."
 
@@ -118,8 +127,17 @@ msgstr "Hello IBA, I would like information about the service"
 msgid "Bonjour IBA, je souhaite réserver un vol."
 msgstr "Hello IBA, I would like to book a flight."
 
+msgid "Bonjour,"
+msgstr "Hello,"
+
 msgid "Carte d'embarquement"
 msgstr "Boarding pass"
+
+msgid "Ce lien de confirmation n'est plus valable (il expire au bout de 3 jours) ou il a été mal copié."
+msgstr "This confirmation link is no longer valid (it expires after 3 days) or it was copied incorrectly."
+
+msgid "Ce lien n'est plus valable : il a déjà servi ou il a expiré (3 jours)."
+msgstr "This link is no longer valid: it has already been used or it has expired (3 days)."
 
 msgid "Ce vol n'existe plus."
 msgstr "This flight no longer exists."
@@ -133,11 +151,17 @@ msgstr "Change your mind free of charge within 24 hours of purchase."
 msgid "Chercher"
 msgstr "Search"
 
+msgid "Choisir un mot de passe"
+msgstr "Choose a password"
+
 msgid "Choisissez comment nous contacter à propos de ce service."
 msgstr "Choose how to contact us about this service."
 
 msgid "Choisissez un sujet dans la liste."
 msgstr "Choose a subject from the list."
+
+msgid "Choisissez votre mot de passe avec ce lien (valable 3 jours, utilisable une seule fois) :"
+msgstr "Choose your password with this link (valid for 3 days, single use):"
 
 msgid "Circuit Kribi & Lobé"
 msgstr "Kribi & Lobé tour"
@@ -157,8 +181,17 @@ msgstr "Compare and book the best fares on airlines serving Africa."
 msgid "Conditions d'utilisation"
 msgstr "Terms of use"
 
+msgid "Confirmez d'abord votre adresse e-mail grâce au lien reçu par e-mail."
+msgstr "Please first confirm your email address using the link we emailed you."
+
+msgid "Confirmez le mot de passe"
+msgstr "Confirm the password"
+
 msgid "Confirmée"
 msgstr "Confirmed"
+
+msgid "Connecté avec %(email)s."
+msgstr "Signed in as %(email)s."
 
 msgid "Connexion"
 msgstr "Sign in"
@@ -184,6 +217,12 @@ msgstr "User agreement"
 msgid "Croisières"
 msgstr "Cruises"
 
+msgid "Créer mon compte"
+msgstr "Create my account"
+
+msgid "Créer un compte"
+msgstr "Create an account"
+
 msgid "Date de départ invalide."
 msgstr "Invalid departure date."
 
@@ -207,6 +246,9 @@ msgstr "Ask about:"
 
 msgid "Demander ce service"
 msgstr "Request this service"
+
+msgid "Demander un nouveau lien"
+msgstr "Request a new link"
 
 msgid "Des adresses sélectionnées, du budget au premium, partout sur le continent."
 msgstr "Selected addresses, from budget to premium, across the continent."
@@ -250,6 +292,12 @@ msgstr "Email"
 msgid "En attente de paiement"
 msgstr "Awaiting payment"
 
+msgid "Enregistrer le mot de passe"
+msgstr "Save the password"
+
+msgid "Envoyer le lien"
+msgstr "Send the link"
+
 msgid "Envoyer le message"
 msgstr "Send message"
 
@@ -286,17 +334,35 @@ msgstr "Opening hours"
 msgid "Hôtels"
 msgstr "Hotels"
 
+msgid "IBA vous a ouvert un accès à l'espace client : vous pourrez y réserver vos billets et suivre vos réservations."
+msgstr "IBA has opened access to the customer area for you: you can book your tickets and follow your bookings there."
+
+msgid "IBA vous a ouvert un accès à l'espace client pour %(company)s : vous pourrez y réserver vos billets et suivre vos factures."
+msgstr "IBA has opened access to the customer area for %(company)s: you can book your tickets and follow your invoices there."
+
 msgid "IBA vous emmène où cette saison"
 msgstr "Where IBA takes you this season"
 
 msgid "IBA vous garantit chaque réservation."
 msgstr "IBA guarantees every booking."
 
+msgid "IBA — Choisir un nouveau mot de passe"
+msgstr "IBA — Choose a new password"
+
+msgid "IBA — Confirmez votre adresse e-mail"
+msgstr "IBA — Confirm your email address"
+
 msgid "IBA — International Business Aviation. Flights, hotels, tours and more: we organise your whole trip."
 msgstr "IBA — International Business Aviation. Flights, hotels, tours and more: we organise your whole trip."
 
 msgid "IBA — Le Nec plus ultra pour votre satisfaction"
 msgstr "IBA — The ultimate in satisfaction"
+
+msgid "IBA — Votre accès à l'espace client"
+msgstr "IBA — Your access to the customer area"
+
+msgid "IBA — Vous avez déjà un compte"
+msgstr "IBA — You already have an account"
 
 msgid "IBA — Voyagez léger, réservez malin"
 msgstr "IBA — Travel light, book smart"
@@ -310,6 +376,9 @@ msgstr "They travel with IBA"
 msgid "Impossible de générer un numéro de réservation. Réessayez."
 msgstr "Unable to generate a booking number. Please try again."
 
+msgid "Indiquez votre adresse e-mail : nous vous envoyons un lien pour choisir un nouveau mot de passe."
+msgstr "Enter your email address: we will send you a link to choose a new password."
+
 msgid "Indiquez votre adresse e-mail."
 msgstr "Please enter your email address."
 
@@ -322,8 +391,14 @@ msgstr "International Business Aviation"
 msgid "Itinéraire"
 msgstr "Route"
 
+msgid "J'ai déjà un compte"
+msgstr "I already have an account"
+
 msgid "L'arrivée doit être différente du départ"
 msgstr "Arrival must be different from departure"
+
+msgid "L'équipe IBA"
+msgstr "The IBA team"
 
 msgid "L'équipe sera bientôt présentée ici."
 msgstr "Our team will be introduced here soon."
@@ -394,8 +469,14 @@ msgstr "The selected return flight is not compatible with the outbound flight."
 msgid "Le vol retour n'est pas compatible avec le vol aller."
 msgstr "The return flight is not compatible with the outbound flight."
 
+msgid "Les deux mots de passe ne sont pas identiques."
+msgstr "The two passwords do not match."
+
 msgid "Les personnes qui préparent votre voyage"
 msgstr "The people behind your trip"
+
+msgid "Lien invalide ou expiré"
+msgstr "Invalid or expired link"
 
 msgid "Localisation d'IBA sur Google Maps"
 msgstr "IBA location on Google Maps"
@@ -421,6 +502,9 @@ msgstr "Menu"
 msgid "Merci ! Votre message a bien été transmis à IBA. Nous vous répondons très vite."
 msgstr "Thank you! Your message has been sent to IBA. We'll get back to you very soon."
 
+msgid "Merci d'avoir créé votre compte IBA. Pour l'activer, ouvrez ce lien (valable 3 jours) :"
+msgstr "Thank you for creating your IBA account. To activate it, open this link (valid for 3 days):"
+
 msgid "Merci de me recontacter."
 msgstr "Please contact me again."
 
@@ -439,8 +523,26 @@ msgstr "MTN & Orange Mobile Money, encrypted end to end."
 msgid "Modifier"
 msgstr "Edit"
 
+msgid "Mon compte"
+msgstr "My account"
+
+msgid "Mon espace"
+msgstr "My space"
+
 msgid "Mot de passe"
 msgstr "Password"
+
+msgid "Mot de passe enregistré"
+msgstr "Password saved"
+
+msgid "Mot de passe oublié"
+msgstr "Forgotten password"
+
+msgid "Mot de passe oublié :"
+msgstr "Forgotten password:"
+
+msgid "Mot de passe oublié ?"
+msgstr "Forgotten password?"
 
 msgid "Navigation mobile"
 msgstr "Mobile navigation"
@@ -592,6 +694,9 @@ msgstr "Gate 08"
 msgid "Pour toute modification ou annulation, contactez l'agence à"
 msgstr "For any change or cancellation, contact the agency at"
 
+msgid "Pour vous connecter :"
+msgstr "To sign in:"
+
 msgid "Pourquoi IBA"
 msgstr "Why IBA"
 
@@ -604,6 +709,12 @@ msgstr "Could you tell me the availability and prices? Thank you."
 msgid "Prénom"
 msgstr "First name"
 
+msgid "Quelqu'un (peut-être vous) a essayé de créer un compte IBA avec cette adresse e-mail, qui en possède déjà un."
+msgstr "Someone (perhaps you) tried to create an IBA account with this email address, which already has one."
+
+msgid "Recevoir un nouveau lien"
+msgstr "Get a new link"
+
 msgid "Rechercher un vol"
 msgstr "Search a flight"
 
@@ -613,8 +724,17 @@ msgstr "Return"
 msgid "Retour au site"
 msgstr "Back to the site"
 
+msgid "Retour à la connexion"
+msgstr "Back to sign in"
+
 msgid "Retour à la recherche"
 msgstr "Back to search"
+
+msgid "Retrouvez toutes vos réservations au même endroit. Les comptes entreprise sont ouverts par IBA : contactez-nous."
+msgstr "Find all your bookings in one place. Company accounts are opened by IBA: contact us."
+
+msgid "Rien reçu après quelques minutes ? Regardez dans les courriers indésirables."
+msgstr "Nothing after a few minutes? Check your spam folder."
 
 msgid "Récapitulatif"
 msgstr "Summary"
@@ -658,8 +778,20 @@ msgstr "Services"
 msgid "Seule une réservation en attente peut être marquée payée."
 msgstr "Only a pending booking can be marked as paid."
 
+msgid "Si l'adresse indiquée peut être utilisée, un e-mail vient d'y être envoyé. Cliquez sur le lien qu'il contient (valable 3 jours) pour continuer."
+msgstr "If this address can be used, an email has just been sent to it. Click the link it contains (valid for 3 days) to continue."
+
+msgid "Si un compte existe avec cette adresse, un lien pour choisir un nouveau mot de passe vient d'y être envoyé (valable 3 jours)."
+msgstr "If an account exists with this address, a link to choose a new password has just been sent to it (valid for 3 days)."
+
 msgid "Si vous avez oublié votre mot de passe, contactez IBA."
 msgstr "If you have forgotten your password, please contact IBA."
+
+msgid "Si vous n'êtes pas à l'origine de cette demande, ignorez simplement ce message : votre mot de passe ne change pas."
+msgstr "If you did not make this request, simply ignore this message: your password does not change."
+
+msgid "Si vous n'êtes pas à l'origine de cette demande, ignorez simplement ce message."
+msgstr "If you did not make this request, simply ignore this message."
 
 msgid "Star Miles"
 msgstr ""
@@ -702,6 +834,9 @@ msgstr "Too many messages sent from this device. Try again in an hour."
 
 msgid "Trop de tentatives de connexion ont échoué. Pour protéger votre compte, la connexion est bloquée pendant 15 minutes."
 msgstr "Too many sign-in attempts failed. To protect your account, sign-in is blocked for 15 minutes."
+
+msgid "Trop de tentatives depuis votre connexion. Réessayez dans une heure."
+msgstr "Too many attempts from your connection. Please try again in an hour."
 
 msgid "Trop de tentatives. Réessayez dans quelques minutes."
 msgstr "Too many attempts. Try again in a few minutes."
@@ -763,6 +898,9 @@ msgstr "Your details"
 msgid "Vos places sont bloquées 24 h (ou jusqu'à 2 h avant le départ). Sans paiement dans ce délai, la réservation est annulée automatiquement."
 msgstr "Your seats are held for 24 hours (or until 2 hours before departure). Without payment within that time, the booking is automatically cancelled."
 
+msgid "Votre adresse e-mail est confirmée. Vous pouvez vous connecter."
+msgstr "Your email address is confirmed. You can now sign in."
+
 msgid "Votre carte d'embarquement pour tout le voyage"
 msgstr "Your boarding pass for the whole journey"
 
@@ -771,6 +909,9 @@ msgstr "Your request is sent to the agency on WhatsApp: an advisor will help you
 
 msgid "Votre demande est envoyée à l'agence sur WhatsApp : un conseiller vous répond avec les disponibilités et les tarifs."
 msgstr "Your request is sent to the agency on WhatsApp: an advisor will reply with availability and prices."
+
+msgid "Votre identifiant de connexion est votre adresse e-mail : %(email)s"
+msgstr "Your sign-in name is your email address: %(email)s"
 
 msgid "Votre message"
 msgstr "Your message"
@@ -784,8 +925,14 @@ msgstr "Your message is too short (minimum 10 characters)."
 msgid "Votre message*"
 msgstr "Your message*"
 
+msgid "Votre mot de passe est enregistré. Vous pouvez maintenant vous connecter."
+msgstr "Your password is saved. You can now sign in."
+
 msgid "Votre réservation est enregistrée. Conservez ce numéro : il vous permettra de la retrouver."
 msgstr "Your booking is confirmed. Keep this number: it will let you find it again."
+
+msgid "Vous avez demandé à choisir un nouveau mot de passe pour votre compte IBA. Ouvrez ce lien (valable 3 jours, utilisable une seule fois) :"
+msgstr "You asked to choose a new password for your IBA account. Open this link (valid for 3 days, single use):"
 
 msgid "Voyageurs satisfaits"
 msgstr "Happy travellers"
@@ -798,6 +945,9 @@ msgstr "Travel with peace of mind"
 
 msgid "Vue aérienne d'Abidjan"
 msgstr "Aerial view of Abidjan"
+
+msgid "Vérifiez votre boîte e-mail"
+msgstr "Check your inbox"
 
 msgid "Week-end"
 msgstr "Weekend"

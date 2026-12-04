@@ -42,3 +42,14 @@ class AuditLog(models.Model):
 
     def delete(self, *args, **kwargs):
         raise PermissionError("Le journal d'audit est en ajout seul.")
+
+
+class RateLimitHit(models.Model):
+    """One attempt at a rate-limited action (sign-up, password reset…). Old rows are pruned on use."""
+
+    key = models.CharField(max_length=120, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        verbose_name = "tentative limitée"
+        verbose_name_plural = "tentatives limitées"

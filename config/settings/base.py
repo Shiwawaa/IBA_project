@@ -22,6 +22,8 @@ from django.utils.csp import CSP
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 
+PASSWORD_RESET_TIMEOUT = 3 * 24 * 3600   # reset and invitation links: 3 days
+
 # Production values by default (fail closed). dev.py relaxes them; prod.py adds the
 # production-only settings. config/settings/__init__.py picks one of the two.
 DEBUG = False
@@ -155,6 +157,7 @@ AUTH_PASSWORD_VALIDATORS = [
     },
     {
         'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+        'OPTIONS': {'min_length': 10},
     },
     {
         'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
@@ -180,7 +183,8 @@ STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'   # used by `collectstatic` (production)
 
 # Login / logout ("console" app)
-LOGIN_URL = 'console:login'
+LOGIN_URL = 'console:login'          # staff (console)
+CUSTOMER_LOGIN_URL = 'accounts:login'  # customers ("Mon espace")
 LOGIN_REDIRECT_URL = 'console:dashboard'
 LOGOUT_REDIRECT_URL = 'website:home'
 

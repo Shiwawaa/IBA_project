@@ -1,0 +1,9 @@
+{% extends "accounts/_layout.html" %}{% load i18n %}
+{% block title %}{% trans "Lien invalide ou expiré" %} — IBA{% endblock %}
+{% block heading %}{% trans "Lien invalide ou expiré" %}{% endblock %}
+{% block body %}
+<div class="ct-form" role="alert">
+  <p class="acc-text">{% trans "Ce lien de confirmation n'est plus valable (il expire au bout de 3 jours) ou il a été mal copié." %}</p>
+  <p class="acc-links"><a href="{% url 'accounts:resend_confirmation' %}">{% trans "Recevoir un nouveau lien" %}</a></p>
+</div>
+{% endblock %}

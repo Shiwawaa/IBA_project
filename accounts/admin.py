@@ -1,10 +1,28 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
+from core import audit
 from core.admin_mixins import AuditedAdminMixin
 
+from . import emails
 from .forms_admin import UserChangeAdminForm, UserCreationAdminForm
 from .models import Company, CompanyMember, CustomerProfile, User
+
+
+def _invite(modeladmin, request, pairs):
+    """pairs: (user, company or None). Sends the "choose your password" e-mail to active users."""
+    sent = 0
+    for user, company in pairs:
+        if not user.is_active:
+            modeladmin.message_user(request, f"{user.email} : compte désactivé, invitation non envoyée.",
+                                    messages.WARNING)
+            continue
+        emails.send_invitation(request, user, company)
+        audit.record("user.invited", user, request=request,
+                     after={"company": company.name if company else None})
+        sent += 1
+    if sent:
+        modeladmin.message_user(request, f"{sent} invitation(s) envoyée(s) (lien valable 3 jours).")
 
 
 class CustomerProfileInline(admin.StackedInline):
@@ -18,6 +36,7 @@ class UserAdmin(AuditedAdminMixin, BaseUserAdmin):
     form = UserChangeAdminForm
     add_form = UserCreationAdminForm
     inlines = [CustomerProfileInline]
+    actions = ["send_invitation"]
     ordering = ("email",)
     list_display = ("email", "first_name", "last_name", "is_staff", "is_active", "email_verified_at")
     list_filter = ("is_staff", "is_superuser", "is_active", "groups")
@@ -33,6 +52,11 @@ class UserAdmin(AuditedAdminMixin, BaseUserAdmin):
         (None, {"classes": ("wide",),
                 "fields": ("email", "first_name", "last_name", "usable_password", "password1", "password2")}),
     )
+
+    @admin.action(description="Envoyer une invitation (le client choisit son mot de passe)")
+    def send_invitation(self, request, queryset):
+        from .services import active_membership
+        _invite(self, request, [(u, getattr(active_membership(u), "company", None)) for u in queryset])
 
 
 class CompanyMemberInline(admin.TabularInline):
@@ -63,3 +87,8 @@ class CompanyMemberAdmin(AuditedAdminMixin, admin.ModelAdmin):
     search_fields = ("user__email", "company__name")
     autocomplete_fields = ("user", "company")
     list_select_related = ("user", "company")
+    actions = ["send_invitation"]
+
+    @admin.action(description="Envoyer une invitation (le client choisit son mot de passe)")
+    def send_invitation(self, request, queryset):
+        _invite(self, request, [(m.user, m.company) for m in queryset.select_related("user", "company")])

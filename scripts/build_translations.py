@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "locale" / "en" / "LC_MESSAGES"
-SOURCE_DIRS = [ROOT / "website", ROOT / "booking", ROOT / "console", ROOT / "core"]
+SOURCE_DIRS = [ROOT / "website", ROOT / "booking", ROOT / "console", ROOT / "core", ROOT / "accounts"]
 
 
 VAR_RE = re.compile(r"{{\s*(\w+)\s*}}")
@@ -379,6 +379,57 @@ TRANSLATIONS = {
     "type de fichier non accepte. formats acceptes : %(types)s.": "File type not accepted. Accepted formats: %(types)s.",
     "fichier trop volumineux (maximum %(mb)s mo).": "File too large (maximum %(mb)s MB).",
     "le contenu du fichier ne correspond pas a son format.": "The file content does not match its format.",
+    # Customer accounts (accounts app)
+    "accedez a vos reservations et a votre espace client.": "Access your bookings and your customer area.",
+    "au moins 10 caracteres, pas trop courant.": "At least 10 characters, not too common.",
+    "bonjour %(name)s,": "Hello %(name)s,",
+    "bonjour,": "Hello,",
+    "ce lien de confirmation n'est plus valable (il expire au bout de 3 jours) ou il a ete mal copie.": "This confirmation link is no longer valid (it expires after 3 days) or it was copied incorrectly.",
+    "ce lien n'est plus valable : il a deja servi ou il a expire (3 jours).": "This link is no longer valid: it has already been used or it has expired (3 days).",
+    "choisir un mot de passe": "Choose a password",
+    "choisissez votre mot de passe avec ce lien (valable 3 jours, utilisable une seule fois) :": "Choose your password with this link (valid for 3 days, single use):",
+    "confirmez d'abord votre adresse e-mail grace au lien recu par e-mail.": "Please first confirm your email address using the link we emailed you.",
+    "confirmez le mot de passe": "Confirm the password",
+    "connecte avec %(email)s.": "Signed in as %(email)s.",
+    "creer mon compte": "Create my account",
+    "creer un compte": "Create an account",
+    "demander un nouveau lien": "Request a new link",
+    "enregistrer le mot de passe": "Save the password",
+    "envoyer le lien": "Send the link",
+    "iba vous a ouvert un acces a l'espace client : vous pourrez y reserver vos billets et suivre vos reservations.": "IBA has opened access to the customer area for you: you can book your tickets and follow your bookings there.",
+    "iba vous a ouvert un acces a l'espace client pour %(company)s : vous pourrez y reserver vos billets et suivre vos factures.": "IBA has opened access to the customer area for %(company)s: you can book your tickets and follow your invoices there.",
+    "iba - choisir un nouveau mot de passe": "IBA — Choose a new password",
+    "iba - confirmez votre adresse e-mail": "IBA — Confirm your email address",
+    "iba - votre acces a l'espace client": "IBA — Your access to the customer area",
+    "iba - vous avez deja un compte": "IBA — You already have an account",
+    "indiquez votre adresse e-mail : nous vous envoyons un lien pour choisir un nouveau mot de passe.": "Enter your email address: we will send you a link to choose a new password.",
+    "j'ai deja un compte": "I already have an account",
+    "l'equipe iba": "The IBA team",
+    "les deux mots de passe ne sont pas identiques.": "The two passwords do not match.",
+    "lien invalide ou expire": "Invalid or expired link",
+    "merci d'avoir cree votre compte iba. pour l'activer, ouvrez ce lien (valable 3 jours) :": "Thank you for creating your IBA account. To activate it, open this link (valid for 3 days):",
+    "mon compte": "My account",
+    "mon espace": "My space",
+    "mot de passe enregistre": "Password saved",
+    "mot de passe oublie": "Forgotten password",
+    "mot de passe oublie :": "Forgotten password:",
+    "mot de passe oublie ?": "Forgotten password?",
+    "pour vous connecter :": "To sign in:",
+    "quelqu'un (peut-etre vous) a essaye de creer un compte iba avec cette adresse e-mail, qui en possede deja un.": "Someone (perhaps you) tried to create an IBA account with this email address, which already has one.",
+    "recevoir un nouveau lien": "Get a new link",
+    "retour a la connexion": "Back to sign in",
+    "retrouvez toutes vos reservations au meme endroit. les comptes entreprise sont ouverts par iba : contactez-nous.": "Find all your bookings in one place. Company accounts are opened by IBA: contact us.",
+    "rien recu apres quelques minutes ? regardez dans les courriers indesirables.": "Nothing after a few minutes? Check your spam folder.",
+    "si l'adresse indiquee peut etre utilisee, un e-mail vient d'y etre envoye. cliquez sur le lien qu'il contient (valable 3 jours) pour continuer.": "If this address can be used, an email has just been sent to it. Click the link it contains (valid for 3 days) to continue.",
+    "si un compte existe avec cette adresse, un lien pour choisir un nouveau mot de passe vient d'y etre envoye (valable 3 jours).": "If an account exists with this address, a link to choose a new password has just been sent to it (valid for 3 days).",
+    "si vous n'etes pas a l'origine de cette demande, ignorez simplement ce message : votre mot de passe ne change pas.": "If you did not make this request, simply ignore this message: your password does not change.",
+    "si vous n'etes pas a l'origine de cette demande, ignorez simplement ce message.": "If you did not make this request, simply ignore this message.",
+    "trop de tentatives depuis votre connexion. reessayez dans une heure.": "Too many attempts from your connection. Please try again in an hour.",
+    "votre adresse e-mail est confirmee. vous pouvez vous connecter.": "Your email address is confirmed. You can now sign in.",
+    "votre identifiant de connexion est votre adresse e-mail : %(email)s": "Your sign-in name is your email address: %(email)s",
+    "votre mot de passe est enregistre. vous pouvez maintenant vous connecter.": "Your password is saved. You can now sign in.",
+    "vous avez demande a choisir un nouveau mot de passe pour votre compte iba. ouvrez ce lien (valable 3 jours, utilisable une seule fois) :": "You asked to choose a new password for your IBA account. Open this link (valid for 3 days, single use):",
+    "verifiez votre boite e-mail": "Check your inbox",
 }
 
 
@@ -399,7 +450,7 @@ def extract():
         for path in base.rglob("*"):
             if not path.is_file() or "migrations" in path.parts:
                 continue
-            if path.suffix not in {".html", ".py"}:
+            if path.suffix not in {".html", ".py", ".txt"}:
                 continue
             text = path.read_text(encoding="utf-8")
             for match in TRANS_RE.finditer(text):

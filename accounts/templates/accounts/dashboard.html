@@ -1,0 +1,8 @@
+{% extends "accounts/_layout.html" %}{% load i18n %}
+{% block title %}{% trans "Mon espace" %} — IBA{% endblock %}
+{% block heading %}{% trans "Mon espace" %}{% endblock %}
+{% block wrap_class %} acc-wrap--wide{% endblock %}
+{% block body %}
+<p class="acc-text">{% blocktrans with email=request.user.email %}Connecté avec {{ email }}.{% endblocktrans %}</p>
+<form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="acc-logout" type="submit">{% trans "Se déconnecter" %}</button></form>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% load i18n %}{% autoescape off %}{% blocktrans with name=user.first_name %}Bonjour {{ name }},{% endblocktrans %}
+
+{% if company %}{% blocktrans with company=company.name %}IBA vous a ouvert un accès à l'espace client pour {{ company }} : vous pourrez y réserver vos billets et suivre vos factures.{% endblocktrans %}{% else %}{% trans "IBA vous a ouvert un accès à l'espace client : vous pourrez y réserver vos billets et suivre vos réservations." %}{% endif %}
+
+{% trans "Choisissez votre mot de passe avec ce lien (valable 3 jours, utilisable une seule fois) :" %}
+{{ link }}
+
+{% blocktrans with email=user.email %}Votre identifiant de connexion est votre adresse e-mail : {{ email }}{% endblocktrans %}
+
+{% trans "L'équipe IBA" %}
+{% endautoescape %}
