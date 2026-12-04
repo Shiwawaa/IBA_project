@@ -193,6 +193,18 @@ Variables nécessaires (Vercel → Settings → Environment Variables) :
 
 Pour lancer la facturation à la main : `python manage.py billing_daily` (sans risque de doublon).
 
+## Pays, conditions d'entrée et carnet de voyage
+
+1. Une seule fois, chargez la liste des pays (noms FR/EN, monnaie) : `python manage.py seed_countries`.
+   Tous les pays arrivent **non publiés** : le site ne devine aucune règle de visa.
+2. Pour chaque pays de destination vendu par IBA, dans l'administration (*Travel → Pays*) : vérifiez sur les
+   **sources officielles** (ambassade, portail e-Visa), renseignez la validité du passeport, la fièvre jaune,
+   les conseils, puis la **condition d'entrée** pour le passeport camerounais (sans visa / e-Visa / à
+   l'arrivée / ambassade, durée maximale, site officiel, documents exigés). Cochez enfin « Vérifié et publié ».
+3. Tant qu'un pays n'est pas publié, le carnet de voyage des clients affiche « contactez IBA » en rouge.
+4. Le client complète son carnet depuis sa réservation ; la console montre l'état de chaque passager et
+   les scans envoyés. Les scans sont **supprimés 30 jours après le voyage** (tâche quotidienne).
+
 ## Bon à savoir
 
 - **Offre Vercel** : l'offre gratuite *Hobby* est réservée à un usage personnel et non commercial. Pour le site d'une agence, prévoyez l'offre **Pro** (qui permet aussi les tâches planifiées quotidiennes).

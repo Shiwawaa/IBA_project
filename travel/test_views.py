@@ -117,3 +117,23 @@ class NotebookPageTests(TestCase):
         self.assertIsNotNone(docs.scans_deleted_at)
         self.assertFalse(storage.exists(name))
         self.assertEqual(docs.passport_expires_on, date(2031, 1, 1))      # typed dates are kept
+
+
+class ConsoleNotebookTests(NotebookPageTests):
+    def test_staff_see_status_and_scans_customer_cannot(self):
+        from django.contrib.auth import get_user_model
+        from django.contrib.auth.models import Group
+        self.verify()
+        self.post(passport_scan=SimpleUploadedFile("p.pdf", PDF, content_type="application/pdf"), consent="on")
+        url = reverse("console:passenger_scan", args=[self.booking.pnr, self.passenger.pk, "passeport"])
+        customer = get_user_model().objects.create_user("client@x.test", password="pw-not-used-123")
+        self.client.force_login(customer)
+        self.assertEqual(self.client.get(url).status_code, 403)
+        agent = get_user_model().objects.create_user("agent@iba.test", password="pw-not-used-123")
+        agent.groups.add(Group.objects.get(name="Agent"))
+        self.client.force_login(agent)
+        self.assertContains(self.client.get(reverse("console:booking_detail", args=[self.booking.pnr])), "à compléter")
+        response = self.client.get(url)
+        self.assertEqual(b"".join(response.streaming_content), PDF)
+        response.close()
+        self.assertTrue(AuditLog.objects.filter(action="travel.scan_viewed").exists())

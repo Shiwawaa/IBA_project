@@ -57,6 +57,7 @@ python manage.py migrate
 python manage.py loaddata site_content          # services shown on the site
 pip install airportsdata babel
 python manage.py seed_airports                  # every IATA airport, for the flight search
+python manage.py seed_countries                 # every country (names, currency), unpublished
 ```
 
 ## 7. Create your admin account

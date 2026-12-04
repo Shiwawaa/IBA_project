@@ -7,11 +7,13 @@ from billing.models import Invoice
 from booking.models import Booking
 from booking.services import BookingError
 from booking.tickets import attach_ticket
+from core import audit
 from core.permissions import ACCOUNTING, ADMINISTRATOR, staff_required, staff_roles
 from core.storage import private_file_response
 from payments import services as payment_services
 from payments.forms import ConfirmForm, CounterInvoicePaymentForm, CounterPaymentForm, RejectForm
 from payments.models import Payment
+from travel import services as travel_services
 
 from .forms import TicketForm
 
@@ -134,6 +136,7 @@ def booking_detail(request, pnr):
         "section": "bookings",
         "b": booking, "payments": booking.payments.select_related("method", "decided_by"),
         "can_take": can_take, "form": form, "ticket_form": TicketForm(),
+        "notebook": travel_services.notebook(booking) if booking.status in ("PENDING", "CONFIRMED") else None,
     })
 
 
@@ -201,3 +204,16 @@ def invoice_detail(request, number):
         "section": "invoices", "i": invoice, "lines": invoice.lines.select_related("booking"),
         "payments": invoice.payments.select_related("method", "decided_by"), "can_take": can_take, "form": form,
     })
+
+
+
+@staff_required()
+def passenger_scan(request, pnr, passenger_id, kind):
+    """A passport or visa scan sent by the customer (staff only; files deleted 30 days after the trip)."""
+    from travel.models import TravelDocuments
+    docs = get_object_or_404(TravelDocuments, passenger_id=passenger_id, passenger__booking__pnr=pnr.upper())
+    field = docs.passport_scan if kind == "passeport" else docs.visa_scan if kind == "visa" else None
+    if not field:
+        return redirect("console:booking_detail", pnr=pnr.upper())
+    audit.record("travel.scan_viewed", docs, request=request, after={"kind": kind})
+    return private_file_response(field)

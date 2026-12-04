@@ -40,7 +40,10 @@ Chaque valeur est modifiable sans réécrire le site, sauf mention contraire.
 | Passeports non camerounais ? | Passeport camerounais seulement, au début. |
 | Validité minimale du passeport quand le pays ne précise rien ? | 6 mois après la date de retour. |
 | Qui, chez IBA, vérifie régulièrement les conditions d'entrée de chaque pays ? | **Personne n'est désigné.** Un pays non vérifié n'est pas proposé aux clients. |
-| Texte de consentement et durée de conservation des passeports et documents de visa (loi camerounaise sur les données personnelles) ? | **À valider** (avis juridique recommandé) avant la phase 4. |
+| Texte de consentement et durée de conservation des passeports et documents de visa (loi camerounaise sur les données personnelles) ? | **À valider (avis juridique recommandé).** En place : case de consentement obligatoire avant tout envoi de scan (texte versionné « 2026-12-v1 »), scans supprimés automatiquement 30 jours après le voyage ; les dates saisies sont conservées. |
+| Un pays dont IBA n'a pas encore vérifié les conditions : que voit le client ? | Un point rouge « contactez IBA » : le carnet ne peut pas être complet. |
+| Liste des pays à e-Visa et leurs exigences | **Non remplie** : à saisir et vérifier par le personnel d'IBA sur les sources officielles (aucune règle n'est inventée par le site). |
+| Les dates du voyage sont calculées en heure du Cameroun. Un vol qui arrive après minuit à destination peut compter un jour d'écart. | Accepté pour l'instant ; à affiner avec les fuseaux horaires des aéroports si nécessaire. |
 | Hébergement : Vercel limite chaque envoi à environ 4,5 Mo. Les scans de passeport doivent rester sous 4 Mo, ou être envoyés directement au stockage, ou le site doit passer sur un serveur (VPS). | Limite de 4 Mo par fichier. Décision à prendre avant la phase 5. |
 
 ## Comptes clients (phase 1, en place)
