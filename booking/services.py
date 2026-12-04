@@ -80,10 +80,11 @@ def expire_holds(now=None):
             booking.save(update_fields=["status"])
 
 
-def cancel_booking(booking):
+def cancel_booking(booking, allowed=(Booking.Status.PENDING, Booking.Status.CONFIRMED)):
+    """`allowed` is checked on the locked row, so it holds even if the status just changed."""
     with transaction.atomic():
         booking = Booking.objects.select_for_update().get(pk=booking.pk)
-        if booking.status not in (Booking.Status.PENDING, Booking.Status.CONFIRMED):
+        if booking.status not in allowed:
             raise BookingError(_("Cette réservation ne peut plus être annulée."))
         _release(booking)
         booking.status = Booking.Status.CANCELLED

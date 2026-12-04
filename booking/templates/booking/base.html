@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{% block title %}IBA — {% trans "Vols" %}{% endblock %}</title>
-  <link rel="icon" href="{% static 'website/img/IBA-logo.jpeg' %}" />
+  <link rel="icon" href="{% static 'website/img/IBA-logo.png' %}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -15,7 +15,7 @@
 <body class="bkp">
   <header class="bkp-header">
     <div class="container bkp-header-inner">
-      <a href="{% url 'website:home' %}"><img class="bkp-logo" src="{% static 'website/img/IBA-logo.jpeg' %}" alt="IBA" /></a>
+      <a href="{% url 'website:home' %}"><img class="bkp-logo" src="{% static 'website/img/IBA-logo.png' %}" alt="IBA" /></a>
       <div class="bkp-actions">
         <form class="lang-switch" method="post" action="{% url 'set_language' %}">
           {% csrf_token %}

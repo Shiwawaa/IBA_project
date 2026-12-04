@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -92,6 +93,32 @@ class ServiceTests(TestCase):
                                     email="a@b.cm", phone="+237600000000")
 
 
+class AdminTests(TestCase):
+    def setUp(self):
+        self.out, _back = make_flights(seats=3)
+        self.booking = services.create_booking(
+            outbound_id=self.out.pk, inbound_id=None, passengers=PAX,
+            email="a@b.cm", phone="+237600000000")
+        self.client.force_login(get_user_model().objects.create_superuser("admin", "a@b.cm", "pw"))
+
+    def test_booking_cannot_be_added_or_deleted_by_hand(self):
+        self.assertEqual(self.client.get(reverse("admin:booking_booking_add")).status_code, 403)
+        url = reverse("admin:booking_booking_delete", args=[self.booking.pk])
+        self.assertEqual(self.client.post(url, {"post": "yes"}).status_code, 403)
+        self.assertEqual(Booking.objects.count(), 1)
+
+    def test_seat_fields_are_read_only(self):
+        url = reverse("admin:booking_booking_change", args=[self.booking.pk])
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        form = response.context["adminform"].form
+        for name in ("status", "outbound", "inbound", "passengers_count", "total_xaf"):
+            self.assertNotIn(name, form.fields)
+        inline = response.context["inline_admin_formsets"][0]
+        self.assertFalse(inline.has_add_permission)
+        self.assertFalse(inline.has_delete_permission)
+
+
 class ViewTests(TestCase):
     def setUp(self):
         self.out, self.back = make_flights(seats=4)
@@ -101,6 +128,8 @@ class ViewTests(TestCase):
     def test_airports_api_accent_insensitive(self):
         data = self.client.get(reverse("booking:airports_api"), {"q": "yaounde"}).json()
         self.assertEqual([a["code"] for a in data["results"]], ["NSI"])
+        # with no query, only priority (suggested) airports are listed
+        Airport.objects.update(priority=1)
         data = self.client.get(reverse("booking:airports_api"), {"exclude": "DLA"}).json()
         self.assertEqual([a["code"] for a in data["results"]], ["NSI"])
 
@@ -153,6 +182,26 @@ class ViewTests(TestCase):
         good = other.post(reverse("booking:manage_lookup"), {"pnr": b.pnr.lower(), "last_name": "MBARGA"}, **hdr)
         self.assertEqual(good.json()["ok"], True)
         self.assertEqual(other.get(good.json()["url"]).status_code, 200)
+
+    def test_customer_cannot_cancel_a_paid_or_cancelled_booking(self):
+        booking = services.create_booking(
+            outbound_id=self.out.pk, inbound_id=None, passengers=PAX,
+            email="a@b.cm", phone="+237600000000")
+        session = self.client.session
+        session["bk_pnrs"] = [booking.pnr]
+        session.save()
+        url = reverse("booking:cancel", args=[booking.pnr])
+
+        services.mark_paid(booking)
+        self.assertEqual(self.client.post(url).status_code, 302)
+        booking.refresh_from_db(); self.out.refresh_from_db()
+        self.assertEqual(booking.status, Booking.Status.CONFIRMED)
+        self.assertEqual(self.out.seats_available, 3)
+
+        services.cancel_booking(booking)
+        self.assertEqual(self.client.post(url).status_code, 302)
+        self.out.refresh_from_db()
+        self.assertEqual(self.out.seats_available, 4)  # released once, not twice
 
     def test_lookup_rate_limit(self):
         hdr = {"HTTP_X_REQUESTED_WITH": "XMLHttpRequest"}

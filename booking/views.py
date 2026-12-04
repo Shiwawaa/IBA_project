@@ -256,6 +256,9 @@ def cancel(request, pnr):
     booking = get_object_or_404(Booking, pnr=pnr.upper())
     if booking.pnr not in _verified(request):
         return redirect(reverse("website:home") + "#reservation")
-    if booking.status == Booking.Status.PENDING:
-        services.cancel_booking(booking)
+    try:
+        # Customers may only cancel an unpaid booking.
+        services.cancel_booking(booking, allowed=(Booking.Status.PENDING,))
+    except services.BookingError:
+        pass  # no longer pending: the detail page shows the current status
     return redirect("booking:detail", pnr=booking.pnr)
