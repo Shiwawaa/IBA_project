@@ -8,7 +8,7 @@ from pathlib import Path
 from django.core.exceptions import ImproperlyConfigured
 
 from .base import *  # noqa: F403
-from .base import BASE_DIR, DATABASE_URL, DATABASES, MIDDLEWARE
+from .base import BASE_DIR, DATABASE_URL, DATABASES, MIDDLEWARE, STORAGES
 
 SECRET_KEY = os.environ.get("IBA_SECRET_KEY", "")
 if not SECRET_KEY:
@@ -63,10 +63,25 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")   # only behind a 
 # still reaches Django (it then reads directly from the app folders).
 MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
 WHITENOISE_USE_FINDERS = True
-STORAGES = {
-    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
-}
+# Private files: a PRIVATE S3-compatible bucket (e.g. a second, non-public Supabase bucket).
+# Without it, nothing private can be stored online: core.storage refuses to save rather than
+# writing to a disk that Vercel erases.
+STORAGES = {k: v for k, v in STORAGES.items() if k != "private"}  # no local disk online
+if os.environ.get("MEDIA_PRIVATE_S3_BUCKET"):
+    STORAGES["private"] = {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "bucket_name": os.environ["MEDIA_PRIVATE_S3_BUCKET"],
+            "endpoint_url": os.environ.get("MEDIA_PRIVATE_S3_ENDPOINT") or os.environ.get("MEDIA_S3_ENDPOINT") or None,
+            "region_name": os.environ.get("MEDIA_PRIVATE_S3_REGION") or os.environ.get("MEDIA_S3_REGION") or None,
+            "access_key": os.environ.get("MEDIA_PRIVATE_S3_ACCESS_KEY") or os.environ.get("MEDIA_S3_ACCESS_KEY"),
+            "secret_key": os.environ.get("MEDIA_PRIVATE_S3_SECRET_KEY") or os.environ.get("MEDIA_S3_SECRET_KEY"),
+            "querystring_auth": True,      # signed links only…
+            "querystring_expire": 120,     # …valid 2 minutes, handed out after the permission check
+            "file_overwrite": False,
+            "addressing_style": "path",
+        },
+    }
 
 # Photos uploaded from the admin (services, staff): on Vercel the disk is
 # read-only, so they go to S3-compatible storage (Supabase Storage,

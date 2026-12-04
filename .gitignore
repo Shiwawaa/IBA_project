@@ -13,3 +13,4 @@ data.json
 
 # Dossier local créé par la CLI Vercel
 .vercel/
+private_media/

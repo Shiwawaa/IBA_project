@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
 
     # Project apps
+    'core',
     'website',
     'console',
     'booking',
@@ -165,6 +166,18 @@ LOGOUT_REDIRECT_URL = 'website:home'
 
 MEDIA_URL = "/media/"                      # staff photos uploaded from the admin
 MEDIA_ROOT = BASE_DIR / "media"
+
+# PRIVATE files (payment proofs, passports, visa documents): never under MEDIA_URL,
+# only served by a logged-in, permission-checked view (see core/storage.py).
+# Locally: the private_media/ folder (git-ignored). Production: see prod.py.
+PRIVATE_MEDIA_ROOT = BASE_DIR / "private_media"
+PRIVATE_UPLOAD_MAX_BYTES = 4 * 1024 * 1024     # Vercel refuses requests over ~4.5 MB
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    "private": {"BACKEND": "django.core.files.storage.FileSystemStorage",
+                "OPTIONS": {"location": PRIVATE_MEDIA_ROOT, "base_url": None}},
+}
 
 # --- FILL IN with the real IBA information (leave "" = the element is not displayed) ---
 # If your templates build "https://wa.me/<number>", use "237655255996" instead
