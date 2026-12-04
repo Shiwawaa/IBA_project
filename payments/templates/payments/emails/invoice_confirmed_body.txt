@@ -1,0 +1,10 @@
+{% load i18n booking_extras %}{% autoescape off %}{% trans "Bonjour," %}
+
+{% blocktrans with number=i.number amount=p.amount_xaf|price:"XAF" %}IBA a bien reçu votre paiement de {{ amount }} pour la facture {{ number }}.{% endblocktrans %}
+{% trans "N° de reçu" %} : {{ p.receipt_number }}
+{% trans "Reste à payer" %} : {{ i.remaining_xaf|price:"XAF" }}
+
+{{ invoice_url }}
+
+{% trans "L'équipe IBA" %}
+{% endautoescape %}

@@ -1,17 +1,17 @@
 {% extends "console/_layout.html" %}{% load booking_extras %}
 {% block title %}Paiement {{ p.pk }}{% endblock %}
 {% block content %}
-<h1>Paiement — réservation <a href="{% url 'console:booking_detail' b.pnr %}">{{ b.pnr }}</a></h1>
+<h1>Paiement — {% if b %}réservation <a href="{% url 'console:booking_detail' b.pnr %}">{{ b.pnr }}</a>{% else %}facture <a href="{% url 'console:invoice_detail' i.number %}">{{ i.number }}</a>{% endif %}</h1>
 <div class="cs-card">
   <dl class="cs-dl">
     <dt>Statut</dt><dd><span class="cs-badge cs-badge--{{ p.status }}">{{ p.get_status_display }}</span>{% if p.receipt_number %} — reçu {{ p.receipt_number }}{% endif %}</dd>
-    <dt>Montant</dt><dd><strong>{{ p.amount_xaf|price:"XAF" }}</strong> (total de la réservation : {{ b.total_xaf|price:"XAF" }})</dd>
+    <dt>Montant</dt><dd><strong>{{ p.amount_xaf|price:"XAF" }}</strong> {% if b %}(total de la réservation : {{ b.total_xaf|price:"XAF" }}){% else %}(reste à payer sur la facture : {{ i.remaining_xaf|price:"XAF" }}){% endif %}</dd>
     <dt>Moyen</dt><dd>{{ p.method.label_fr }}</dd>
     <dt>Référence donnée</dt><dd>{{ p.payer_reference|default:"—" }}</dd>
     <dt>Preuve</dt><dd>{% if p.proof %}<a href="{% url 'console:payment_proof' p.pk %}" target="_blank" rel="noopener">Ouvrir la preuve</a>{% else %}—{% endif %}</dd>
     <dt>Déclaré le</dt><dd>{{ p.declared_at|date:"d/m/Y H:i" }}{% if p.declared_by %} par {{ p.declared_by.email }}{% else %} (client sans compte){% endif %}</dd>
-    <dt>Vol</dt><dd>{{ b.outbound.origin.city }} → {{ b.outbound.destination.city }}, {{ b.outbound.departure|date:"d/m/Y H:i" }}</dd>
-    <dt>Contact client</dt><dd>{{ b.contact_email }} · {{ b.contact_phone }}</dd>
+    {% if b %}<dt>Vol</dt><dd>{{ b.outbound.origin.city }} → {{ b.outbound.destination.city }}, {{ b.outbound.departure|date:"d/m/Y H:i" }}</dd>
+    <dt>Contact client</dt><dd>{{ b.contact_email }} · {{ b.contact_phone }}</dd>{% else %}<dt>Entreprise</dt><dd>{{ i.company.name }} · {{ i.company.billing_email }}</dd>{% endif %}
     {% if p.decided_at %}<dt>Décision</dt><dd>{{ p.decided_at|date:"d/m/Y H:i" }}{% if p.decided_by %} par {{ p.decided_by.email }}{% endif %}{% if p.decision_note %} — « {{ p.decision_note }} »{% endif %}</dd>{% endif %}
   </dl>
 </div>

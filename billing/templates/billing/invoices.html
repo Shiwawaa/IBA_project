@@ -15,7 +15,7 @@
   <tbody>
   {% for i in invoices %}
     <tr>
-      <td data-label="{% trans 'Facture' %}"><a href="{% url 'billing:invoice' i.number %}">{{ i.number }}</a></td>
+      <td data-label="{% trans 'Facture' %}"><a href="{% url 'billing:invoice' i.number %}">{{ i.number }}</a>{% if i.status != "PAID" %} · <a href="{% url 'payments:pay_invoice' i.number %}">{% trans "Payer" %}</a>{% endif %}</td>
       <td data-label="{% trans 'Période' %}">{{ i.period_start|date:"d/m" }} – {{ i.period_end|date:"d/m/Y" }}</td>
       <td data-label="{% trans 'Montant' %}">{{ i.total_xaf|price:"XAF" }}</td>
       <td data-label="{% trans 'Échéance' %}">{{ i.due_on|date:"d/m/Y" }}</td>

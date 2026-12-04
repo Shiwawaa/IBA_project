@@ -6,10 +6,10 @@ from django.utils.translation import gettext as _
 
 from booking.access import can_open
 from booking.models import Booking
-from core.permissions import public
+from core.permissions import customer_required, public
 
 from . import services
-from .forms import DeclarePaymentForm
+from .forms import DeclareInvoicePaymentForm, DeclarePaymentForm
 from .models import Payment, PaymentMethod
 
 
@@ -61,3 +61,31 @@ def receipt(request, pnr):
     for p in payments:
         p.method_label = p.method.label(language)
     return render(request, "payments/receipt.html", {"b": booking, "payments": payments})
+
+
+@customer_required
+def pay_invoice(request, number):
+    """A company manager declares a payment (full or partial) of one of the company's invoices."""
+    from billing.models import Invoice
+    from billing.views import _managed_company
+    company = _managed_company(request.user)
+    invoice = get_object_or_404(Invoice, number=number, company=company)
+    back = redirect("billing:invoice", number=invoice.number)
+    if invoice.status == Invoice.Status.PAID:
+        return back
+    if invoice.payments.filter(status=Payment.Status.DECLARED).exists():
+        messages.info(request, _("Un paiement de cette facture est déjà en cours de vérification."))
+        return redirect("billing:invoices")
+    form = DeclareInvoicePaymentForm(request.POST or None, request.FILES or None,
+                                     initial={"amount_xaf": invoice.remaining_xaf})
+    if request.method == "POST" and form.is_valid():
+        data = form.cleaned_data
+        try:
+            services.declare_invoice_payment(invoice, data["method"], data["amount_xaf"], reference=data["reference"],
+                                             proof=data["proof"], request=request)
+        except services.PaymentError as exc:
+            form.add_error(None, str(exc))
+        else:
+            messages.success(request, _("Merci ! IBA vérifie votre paiement et vous confirme sa réception par e-mail."))
+            return redirect("billing:invoices")
+    return render(request, "payments/pay_invoice.html", {"i": invoice, "form": form, "methods": _methods_for_display()})

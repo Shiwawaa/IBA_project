@@ -3,13 +3,14 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 
+from billing.models import Invoice
 from booking.models import Booking
 from booking.services import BookingError
 from booking.tickets import attach_ticket
 from core.permissions import ACCOUNTING, ADMINISTRATOR, staff_required, staff_roles
 from core.storage import private_file_response
 from payments import services as payment_services
-from payments.forms import ConfirmForm, CounterPaymentForm, RejectForm
+from payments.forms import ConfirmForm, CounterInvoicePaymentForm, CounterPaymentForm, RejectForm
 from payments.models import Payment
 
 from .forms import TicketForm
@@ -35,7 +36,8 @@ def payments(request):
     status = request.GET.get("statut", Payment.Status.DECLARED)
     if status not in Payment.Status.values and status != "tous":
         status = Payment.Status.DECLARED
-    qs = Payment.objects.select_related("booking", "method", "decided_by").order_by("-declared_at")
+    qs = Payment.objects.select_related("booking", "invoice__company", "method", "decided_by").order_by(
+        "-declared_at")
     if status != "tous":
         qs = qs.filter(status=status)
     if status == Payment.Status.DECLARED:
@@ -49,10 +51,11 @@ def payments(request):
 @staff_required()
 def payment_detail(request, pk):
     payment = get_object_or_404(Payment.objects.select_related(
-        "booking__outbound__origin", "booking__outbound__destination", "method", "declared_by", "decided_by"), pk=pk)
+        "booking__outbound__origin", "booking__outbound__destination", "invoice__company", "method",
+        "declared_by", "decided_by"), pk=pk)
     return render(request, "console/payment_detail.html", {
         "section": "payments",
-        "p": payment, "b": payment.booking, "can_decide": _can_handle_money(request.user),
+        "p": payment, "b": payment.booking, "i": payment.invoice, "can_decide": _can_handle_money(request.user),
         "confirm_form": ConfirmForm(), "reject_form": RejectForm(),
     })
 
@@ -159,3 +162,42 @@ def booking_ticket_file(request, pnr):
     if not booking.ticket_file:
         return redirect("console:booking_detail", pnr=booking.pnr)
     return private_file_response(booking.ticket_file)
+
+
+
+@staff_required()
+def invoices(request):
+    status = request.GET.get("statut", "impayees")
+    qs = Invoice.objects.select_related("company").order_by("due_on", "number")
+    if status == "impayees":
+        qs = qs.exclude(status=Invoice.Status.PAID)
+    elif status in Invoice.Status.values:
+        qs = qs.filter(status=status)
+    page = Paginator(qs, 30).get_page(request.GET.get("page"))
+    return render(request, "console/invoices.html", {"section": "invoices", "page": page, "status": status,
+                                                     "statuses": Invoice.Status.choices})
+
+
+@staff_required()
+def invoice_detail(request, number):
+    invoice = get_object_or_404(Invoice.objects.select_related("company"), number=number)
+    can_take = _can_handle_money(request.user) and invoice.status != Invoice.Status.PAID
+    form = CounterInvoicePaymentForm(request.POST or None, initial={"amount_xaf": invoice.remaining_xaf})
+    if request.method == "POST":
+        if not can_take:
+            messages.error(request, "Action non autorisée pour cette facture.")
+        elif form.is_valid():
+            data = form.cleaned_data
+            try:
+                payment = payment_services.record_counter_invoice_payment(
+                    invoice, data["method"], data["amount_xaf"], reference=data["reference"], note=data["note"],
+                    request=request)
+            except payment_services.PaymentError as exc:
+                messages.error(request, str(exc))
+            else:
+                messages.success(request, f"Paiement enregistré — reçu {payment.receipt_number}.")
+                return redirect("console:invoice_detail", number=invoice.number)
+    return render(request, "console/invoice_detail.html", {
+        "section": "invoices", "i": invoice, "lines": invoice.lines.select_related("booking"),
+        "payments": invoice.payments.select_related("method", "decided_by"), "can_take": can_take, "form": form,
+    })

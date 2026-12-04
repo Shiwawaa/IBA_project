@@ -108,7 +108,8 @@ def _site_url():
 
 def _send(invoice, template, extra=None):
     context = {"i": invoice, "company": invoice.company,
-               "invoice_url": _site_url() + reverse("billing:invoice", args=[invoice.number]), **(extra or {})}
+               "invoice_url": _site_url() + reverse("billing:invoice", args=[invoice.number]),
+               "pay_url": _site_url() + reverse("payments:pay_invoice", args=[invoice.number]), **(extra or {})}
     with translation.override(settings.LANGUAGE_CODE):
         subject = render_to_string(f"billing/emails/{template}_subject.txt", context).strip()
         body = render_to_string(f"billing/emails/{template}_body.txt", context)

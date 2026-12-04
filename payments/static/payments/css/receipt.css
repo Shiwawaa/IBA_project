@@ -19,3 +19,4 @@ body { margin: 0; padding: 24px 16px; background: #eef1f5; color: #111; font: 15
 .rc-lines { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px; }
 .rc-lines th, .rc-lines td { text-align: left; padding: 9px 8px; border-bottom: 1px solid #dde3ea; vertical-align: top; }
 .rc-lines th { color: #002458; } .rc-lines .num { text-align: right; white-space: nowrap; }
+.rc-pay { padding: 11px 18px; border-radius: 8px; background: #f8970c; color: #1b1300 !important; font-weight: 700; text-decoration: none; }

@@ -175,6 +175,9 @@ msgstr "This payment has already been processed."
 msgid "Ce vol n'existe plus."
 msgstr "This flight no longer exists."
 
+msgid "Cette facture est déjà payée."
+msgstr "This invoice has already been paid."
+
 msgid "Cette réservation dépasse le crédit disponible de votre entreprise. Payez-la maintenant ou contactez IBA."
 msgstr "This booking exceeds your company's available credit. Pay for it now or contact IBA."
 
@@ -362,7 +365,7 @@ msgid "En attente de paiement"
 msgstr "Awaiting payment"
 
 msgid "En retard"
-msgstr "overdue"
+msgstr "Overdue"
 
 msgid "Enregistrer"
 msgstr "Save"
@@ -433,6 +436,12 @@ msgstr "Hotels"
 msgid "IBA a bien reçu votre paiement : votre réservation %(pnr)s est confirmée."
 msgstr "IBA has received your payment: your booking %(pnr)s is confirmed."
 
+msgid "IBA a bien reçu votre paiement de %(amount)s pour la facture %(number)s."
+msgstr "IBA has received your payment of %(amount)s for invoice %(number)s."
+
+msgid "IBA n'a pas pu confirmer le paiement de %(amount)s déclaré pour la facture %(number)s."
+msgstr "IBA could not confirm the payment of %(amount)s declared for invoice %(number)s."
+
 msgid "IBA n'a pas pu confirmer le paiement déclaré pour votre réservation %(pnr)s."
 msgstr "IBA could not confirm the payment declared for your booking %(pnr)s."
 
@@ -475,8 +484,14 @@ msgstr "IBA — The ultimate in satisfaction"
 msgid "IBA — Paiement confirmé, réservation %(pnr)s"
 msgstr "IBA — Payment confirmed, booking %(pnr)s"
 
+msgid "IBA — Paiement non confirmé, facture %(number)s"
+msgstr "IBA — Payment not confirmed, invoice %(number)s"
+
 msgid "IBA — Paiement non confirmé, réservation %(pnr)s"
 msgstr "IBA — Payment not confirmed, booking %(pnr)s"
+
+msgid "IBA — Paiement reçu, facture %(number)s"
+msgstr "IBA — Payment received, invoice %(number)s"
 
 msgid "IBA — Rappel : facture %(number)s à payer bientôt"
 msgstr "IBA — Reminder: invoice %(number)s due soon"
@@ -511,8 +526,14 @@ msgstr "Enter the transaction reference."
 msgid "Indiquez le motif du refus : il sera communiqué au client."
 msgstr "Enter the reason for refusing: it will be shown to the customer."
 
+msgid "Indiquez toujours le numéro de facture %(number)s dans le motif du paiement."
+msgstr "Always quote invoice number %(number)s in the payment reference."
+
 msgid "Indiquez toujours votre numéro de réservation %(pnr)s dans le motif du paiement."
 msgstr "Always quote your booking number %(pnr)s in the payment reference."
+
+msgid "Indiquez un montant en francs CFA."
+msgstr "Enter an amount in CFA francs."
 
 msgid "Indiquez votre adresse e-mail : nous vous envoyons un lien pour choisir un nouveau mot de passe."
 msgstr "Enter your email address: we will send you a link to choose a new password."
@@ -607,6 +628,9 @@ msgstr "The file content does not match its format."
 msgid "Le départ et l'arrivée doivent être différents."
 msgstr "Departure and arrival must be different."
 
+msgid "Le montant dépasse ce qui reste à payer sur la facture (%(amount)s XAF)."
+msgstr "The amount is more than what remains due on the invoice (%(amount)s XAF)."
+
 msgid "Le nombre de passagers doit être compris entre 1 et 9."
 msgstr "The number of passengers must be between 1 and 9."
 
@@ -667,6 +691,9 @@ msgstr "Menu"
 msgid "Merci ! IBA vérifie votre paiement et vous confirme la réservation par e-mail."
 msgstr "Thank you! IBA is checking your payment and will confirm your booking by email."
 
+msgid "Merci ! IBA vérifie votre paiement et vous confirme sa réception par e-mail."
+msgstr "Thank you! IBA is checking your payment and will confirm receipt by email."
+
 msgid "Merci ! Votre message a bien été transmis à IBA. Nous vous répondons très vite."
 msgstr "Thank you! Your message has been sent to IBA. We'll get back to you very soon."
 
@@ -711,6 +738,9 @@ msgstr "Amount"
 
 msgid "Montant dû (factures non payées et réservations à facturer)"
 msgstr "Amount owed (unpaid invoices and bookings not yet invoiced)"
+
+msgid "Montant payé (XAF)"
+msgstr "Amount paid (XAF)"
 
 msgid "Montant reçu"
 msgstr "Amount received"
@@ -867,6 +897,18 @@ msgstr "Passengers"
 
 msgid "Passé ce délai, la réservation est annulée automatiquement et les places sont libérées."
 msgstr "After this time, the booking is automatically cancelled and the seats are released."
+
+msgid "Payer"
+msgstr "Pay"
+
+msgid "Payer :"
+msgstr "Pay:"
+
+msgid "Payer cette facture"
+msgstr "Pay this invoice"
+
+msgid "Payer la facture"
+msgstr "Pay the invoice"
 
 msgid "Payer la réservation"
 msgstr "Pay for the booking"
@@ -1156,6 +1198,9 @@ msgstr "Step-by-step support with your paperwork, including Hajj & Umrah."
 msgid "Un chauffeur vous attend à l'aéroport, où que vous atterrissiez."
 msgstr "A driver waits for you at the airport, wherever you land."
 
+msgid "Un paiement de cette facture est déjà en cours de vérification."
+msgstr "A payment for this invoice is already being checked."
+
 msgid "Un paiement est déjà en cours de vérification pour cette réservation."
 msgstr "A payment for this booking is already being checked."
 
@@ -1179,6 +1224,9 @@ msgstr "Visa & pilgrimage"
 
 msgid "Voici la facture %(number)s des billets réservés du %(start)s au %(end)s."
 msgstr "Here is invoice %(number)s for the tickets booked from %(start)s to %(end)s."
+
+msgid "Voir la facture"
+msgstr "See the invoice"
 
 msgid "Voir mon reçu"
 msgstr "See my receipt"
@@ -1273,6 +1321,12 @@ msgstr "You asked to choose a new password for your IBA account. Open this link 
 msgid "Vous avez réservé sans être connecté ? Ajoutez la réservation à votre compte avec son numéro et le nom d'un passager."
 msgstr "Booked without being signed in? Add the booking to your account with its number and a passenger's last name."
 
+msgid "Vous pouvez déclarer le paiement à nouveau ici :"
+msgstr "You can declare the payment again here:"
+
+msgid "Vous pouvez payer la facture en plusieurs fois."
+msgstr "You can pay the invoice in several instalments."
+
 msgid "Vous voyez aussi les réservations des membres de %(company)s."
 msgstr "You also see the bookings of the members of %(company)s."
 
@@ -1307,7 +1361,7 @@ msgid "en indiquant votre numéro de réservation."
 msgstr "quoting your booking number."
 
 msgid "en retard"
-msgstr "overdue"
+msgstr "Overdue"
 
 msgid "ex.: Pierre Martin"
 msgstr "e.g. John Smith"

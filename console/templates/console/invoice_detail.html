@@ -1,0 +1,56 @@
+{% extends "console/_layout.html" %}{% load booking_extras %}
+{% block title %}Facture {{ i.number }}{% endblock %}
+{% block content %}
+<h1>Facture {{ i.number }} <span class="cs-badge cs-badge--{% if i.status == 'PAID' %}CONFIRMED{% else %}DECLARED{% endif %}">{{ i.get_status_display }}</span>{% if i.is_overdue %} <span class="cs-badge cs-badge--REJECTED">en retard</span>{% endif %}</h1>
+<div class="cs-card">
+  <dl class="cs-dl">
+    <dt>Entreprise</dt><dd>{{ i.company.name }} · {{ i.company.billing_email }}</dd>
+    <dt>Période</dt><dd>{{ i.period_start|date:"d/m/Y" }} – {{ i.period_end|date:"d/m/Y" }}</dd>
+    <dt>Émise le</dt><dd>{{ i.issued_on|date:"d/m/Y" }}{% if i.sent_at %} · envoyée le {{ i.sent_at|date:"d/m/Y H:i" }}{% else %} · pas encore envoyée{% endif %}</dd>
+    <dt>Échéance</dt><dd>{{ i.due_on|date:"d/m/Y" }}{% if i.last_reminder_on %} · dernière relance le {{ i.last_reminder_on|date:"d/m/Y" }}{% endif %}</dd>
+    <dt>Total</dt><dd><strong>{{ i.total_xaf|price:"XAF" }}</strong></dd>
+    <dt>Reste à payer</dt><dd><strong>{{ i.remaining_xaf|price:"XAF" }}</strong></dd>
+  </dl>
+</div>
+
+<h2>Lignes</h2>
+<table class="cs-table">
+  <thead><tr><th scope="col">Réservation</th><th scope="col">Montant</th></tr></thead>
+  <tbody>
+  {% for line in lines %}<tr><td data-label="Réservation"><a href="{% url 'console:booking_detail' line.booking.pnr %}">{{ line.description }}</a></td><td data-label="Montant">{{ line.amount_xaf|price:"XAF" }}</td></tr>{% endfor %}
+  </tbody>
+</table>
+
+<h2>Paiements</h2>
+{% if payments %}
+<table class="cs-table">
+  <thead><tr><th scope="col">Date</th><th scope="col">Moyen</th><th scope="col">Montant</th><th scope="col">Statut</th></tr></thead>
+  <tbody>
+  {% for p in payments %}
+    <tr>
+      <td data-label="Date"><a href="{% url 'console:payment_detail' p.pk %}">{{ p.declared_at|date:"d/m/Y H:i" }}</a></td>
+      <td data-label="Moyen">{{ p.method.label_fr }}</td>
+      <td data-label="Montant">{{ p.amount_xaf|price:"XAF" }}</td>
+      <td data-label="Statut"><span class="cs-badge cs-badge--{{ p.status }}">{{ p.get_status_display }}</span>{% if p.receipt_number %} {{ p.receipt_number }}{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="cs-card">Aucun paiement.</p>{% endif %}
+
+{% if can_take %}
+<form class="cs-card cs-form" method="post">
+  {% csrf_token %}
+  <h2>Enregistrer un paiement reçu</h2>
+  <p class="cs-muted">Chèque remis, espèces, ou virement vu sur le relevé sans déclaration du client. Le reçu est émis immédiatement.</p>
+  {% for e in form.non_field_errors %}<p class="cs-flash cs-flash--error">{{ e }}</p>{% endfor %}
+  <label for="id_amount_xaf">{{ form.amount_xaf.label }}</label>{{ form.amount_xaf }}
+  {% for e in form.amount_xaf.errors %}<p class="cs-flash cs-flash--error">{{ e }}</p>{% endfor %}
+  <label for="id_method">{{ form.method.label }}</label>{{ form.method }}
+  <label for="id_reference">{{ form.reference.label }}</label>{{ form.reference }}
+  <label for="id_note">{{ form.note.label }}</label>{{ form.note }}
+  <button class="cs-btn cs-btn--ok" type="submit">Montant reçu : enregistrer</button>
+</form>
+{% endif %}
+<p><a href="{% url 'console:invoices' %}">← Retour aux factures</a></p>
+{% endblock %}

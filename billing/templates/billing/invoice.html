@@ -40,6 +40,6 @@
   {% endif %}
   <p class="rc-note">{% trans "Montants en francs CFA (XAF). Merci d'indiquer le numéro de facture dans le motif de votre paiement." %}</p>
 </article>
-<p class="rc-actions"><button type="button" onclick="window.print()">{% trans "Imprimer / enregistrer en PDF" %}</button> <a href="{% url 'billing:invoices' %}">{% trans "Toutes mes factures" %}</a></p>
+<p class="rc-actions">{% if i.status != "PAID" %}<a class="rc-pay" href="{% url 'payments:pay_invoice' i.number %}">{% trans "Payer cette facture" %}</a>{% endif %}<button type="button" onclick="window.print()">{% trans "Imprimer / enregistrer en PDF" %}</button> <a href="{% url 'billing:invoices' %}">{% trans "Toutes mes factures" %}</a></p>
 </body>
 </html>

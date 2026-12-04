@@ -3,6 +3,9 @@
 declare_payment  customer says "I paid" (reference + proof)  -> DECLARED; the booking's hold is paused
 confirm_payment  staff checked the money arrived              -> CONFIRMED, receipt number, booking paid
 reject_payment   staff did not find the money (reason)        -> REJECTED; the hold resumes with extra time
+
+declare_invoice_payment / record_counter_invoice_payment: the same for a company invoice, which may be
+paid in several instalments (each at most what remains due); the invoice becomes PARTIAL, then PAID.
 """
 from datetime import timedelta
 
@@ -73,6 +76,8 @@ def confirm_payment(payment, *, request=None, note=""):
             return payment                                   # idempotent
         if payment.status != Payment.Status.DECLARED:
             raise PaymentError(_("Ce paiement a déjà été refusé."))
+        if payment.invoice_id:
+            return _confirm_invoice_payment(payment, request=request, note=note)
         booking = Booking.objects.select_for_update().get(pk=payment.booking_id)
         if booking.status != Booking.Status.PENDING:
             raise PaymentError(_("La réservation n'est plus en attente de paiement (%(status)s) : contactez le client avant toute décision.")  # noqa: E501 (msgid on one line)
@@ -102,6 +107,8 @@ def reject_payment(payment, *, reason, request=None):
         payment = Payment.objects.select_for_update().get(pk=payment.pk)
         if payment.status != Payment.Status.DECLARED:
             raise PaymentError(_("Ce paiement a déjà été traité."))
+        if payment.invoice_id:
+            return _reject_invoice_payment(payment, reason=reason, request=request)
         booking = Booking.objects.select_for_update().get(pk=payment.booking_id)
         payment.status = Payment.Status.REJECTED
         payment.decided_by = _user(request)
@@ -134,5 +141,94 @@ def record_counter_payment(booking, method, *, reference="", request=None, note=
                                          payer_reference=(reference or "").strip()[:80], declared_by=_user(request))
         audit.record("payment.declared", payment, request=request,
                      after={"booking": booking.pnr, "method": method.kind, "amount_xaf": payment.amount_xaf,
+                            "at_counter": True})
+        return confirm_payment(payment, request=request, note=note)
+
+
+# ------------------------------------------------------------------ invoices --
+def _locked_invoice(invoice):
+    from billing.models import Invoice
+    return Invoice.objects.select_for_update().select_related("company").get(pk=invoice.pk)
+
+
+def _check_invoice_amount(invoice, amount):
+    if invoice.status == invoice.Status.PAID:
+        raise PaymentError(_("Cette facture est déjà payée."))
+    if not isinstance(amount, int) or amount <= 0:
+        raise PaymentError(_("Indiquez un montant en francs CFA."))
+    if amount > invoice.remaining_xaf:
+        raise PaymentError(_("Le montant dépasse ce qui reste à payer sur la facture (%(amount)s XAF).")
+                           % {"amount": invoice.remaining_xaf})
+
+
+def declare_invoice_payment(invoice, method, amount_xaf, *, reference="", proof=None, request=None):
+    """A company declares a payment of (part of) an invoice. Staff then confirm or refuse it."""
+    with transaction.atomic():
+        invoice = _locked_invoice(invoice)
+        _check_invoice_amount(invoice, amount_xaf)
+        if not method.is_active or method.kind == method.Kind.CASH:
+            raise PaymentError(_("Ce moyen de paiement n'est pas disponible."))
+        if invoice.payments.filter(status=Payment.Status.DECLARED).exists():
+            raise PaymentError(_("Un paiement de cette facture est déjà en cours de vérification."))
+        reference = (reference or "").strip()
+        if method.requires_proof and not proof:
+            raise PaymentError(_("Joignez la preuve du paiement (capture, reçu ou avis de virement)."))
+        if method.requires_proof and not reference:
+            raise PaymentError(_("Indiquez la référence de la transaction."))
+        payment = Payment(invoice=invoice, method=method, amount_xaf=amount_xaf, payer_reference=reference[:80],
+                          declared_by=_user(request))
+        if proof:
+            payment.proof = proof
+        payment.save()
+        audit.record("payment.declared", payment, request=request,
+                     after={"invoice": invoice.number, "method": method.kind, "amount_xaf": amount_xaf})
+    return payment
+
+
+def _confirm_invoice_payment(payment, *, request, note):
+    """Runs inside confirm_payment's transaction, the payment row already locked."""
+    invoice = _locked_invoice(payment.invoice)
+    _check_invoice_amount(invoice, payment.amount_xaf)       # remaining counts confirmed payments only
+    now = timezone.now()
+    payment.status = Payment.Status.CONFIRMED
+    payment.decided_by = _user(request)
+    payment.decided_at = now
+    payment.decision_note = (note or "").strip()
+    payment.receipt_number = _next_receipt_number(now)
+    payment.save(update_fields=["status", "decided_by", "decided_at", "decision_note", "receipt_number"])
+    before = invoice.status
+    invoice.status = invoice.Status.PAID if invoice.remaining_xaf == 0 else invoice.Status.PARTIAL
+    invoice.save(update_fields=["status"])
+    audit.record("payment.confirmed", payment, request=request, before={"status": "DECLARED"},
+                 after={"status": "CONFIRMED", "receipt": payment.receipt_number, "amount_xaf": payment.amount_xaf,
+                        "invoice": invoice.number, "invoice_status": f"{before} -> {invoice.status}"})
+    transaction.on_commit(lambda: send_payment_decision(payment, request))
+    return payment
+
+
+def _reject_invoice_payment(payment, *, reason, request):
+    """Runs inside reject_payment's transaction, the payment row already locked."""
+    payment.status = Payment.Status.REJECTED
+    payment.decided_by = _user(request)
+    payment.decided_at = timezone.now()
+    payment.decision_note = reason
+    payment.save(update_fields=["status", "decided_by", "decided_at", "decision_note"])
+    audit.record("payment.rejected", payment, request=request, before={"status": "DECLARED"},
+                 after={"status": "REJECTED", "reason": reason, "invoice": payment.invoice.number})
+    transaction.on_commit(lambda: send_payment_decision(payment, request))
+    return payment
+
+
+def record_counter_invoice_payment(invoice, method, amount_xaf, *, reference="", request=None, note=""):
+    """Staff received (part of) an invoice payment directly (cheque handed over, cash, transfer seen)."""
+    with transaction.atomic():
+        invoice = _locked_invoice(invoice)
+        _check_invoice_amount(invoice, amount_xaf)
+        if invoice.payments.filter(status=Payment.Status.DECLARED).exists():
+            raise PaymentError(_("Un paiement de cette facture est déjà en cours de vérification."))
+        payment = Payment.objects.create(invoice=invoice, method=method, amount_xaf=amount_xaf,
+                                         payer_reference=(reference or "").strip()[:80], declared_by=_user(request))
+        audit.record("payment.declared", payment, request=request,
+                     after={"invoice": invoice.number, "method": method.kind, "amount_xaf": amount_xaf,
                             "at_counter": True})
         return confirm_payment(payment, request=request, note=note)

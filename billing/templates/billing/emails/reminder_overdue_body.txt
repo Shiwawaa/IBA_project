@@ -2,6 +2,7 @@
 
 {% blocktrans with number=i.number date=i.due_on|date:"d/m/Y" amount=i.remaining_xaf|price:"XAF" %}La facture {{ number }} était à payer le {{ date }}. Reste à payer : {{ amount }}.{% endblocktrans %}
 {{ invoice_url }}
+{% trans "Payer :" %} {{ pay_url }}
 
 {% trans "Si le paiement est déjà parti, merci de ne pas tenir compte de ce message." %}
 {% trans "Pour toute question, contactez la comptabilité d'IBA." %}

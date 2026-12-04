@@ -35,3 +35,11 @@ class CounterPaymentForm(forms.Form):
     method = forms.ModelChoiceField(queryset=PaymentMethod.objects.all(), label="Moyen de paiement", empty_label=None)
     reference = forms.CharField(label="Référence (n° de chèque, de transaction…)", max_length=80, required=False)
     note = forms.CharField(label="Remarque (facultatif)", max_length=500, required=False)
+
+
+class DeclareInvoicePaymentForm(DeclarePaymentForm):
+    amount_xaf = forms.IntegerField(label=_("Montant payé (XAF)"), min_value=1)
+
+
+class CounterInvoicePaymentForm(CounterPaymentForm):
+    amount_xaf = forms.IntegerField(label="Montant reçu (XAF)", min_value=1)

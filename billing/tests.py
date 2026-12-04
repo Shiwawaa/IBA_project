@@ -183,3 +183,78 @@ class InvoicePageTests(CreditTestCase):
             ok = self.client.get(url, HTTP_AUTHORIZATION="Bearer s3cret-value")
             self.assertEqual(ok.status_code, 200)
             self.assertIn("invoices", ok.json())
+
+
+class InvoicePaymentTests(InvoicePageTests):
+    """Reuses the invoice of InvoicePageTests (one 45 000 XAF booking, manager = self.member)."""
+
+    def setUp(self):
+        super().setUp()
+        import shutil
+        import tempfile
+
+        from django.test import override_settings
+
+        from payments.models import PaymentMethod
+        root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        override = override_settings(STORAGES={
+            "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+            "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+            "private": {"BACKEND": "django.core.files.storage.FileSystemStorage",
+                        "OPTIONS": {"location": root, "base_url": None}}})
+        override.enable()
+        self.addCleanup(override.disable)
+        self.transfer = PaymentMethod.objects.get(kind="TRANSFER")
+        self.transfer.is_active = True
+        self.transfer.save()
+
+    def declare(self, amount, user=None):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        self.client.force_login(user or self.member)
+        return self.client.post(reverse("payments:pay_invoice", args=[self.invoice.number]), {
+            "method": self.transfer.pk, "amount_xaf": amount, "reference": "VIR-001",
+            "proof": SimpleUploadedFile("avis.pdf", b"%PDF-1.4\n%x\n", content_type="application/pdf")})
+
+    def test_partial_then_full_payment(self):
+        from payments import services
+        from payments.models import Payment
+        self.declare(20000)
+        services.confirm_payment(Payment.objects.get(status="DECLARED"))
+        self.invoice.refresh_from_db()
+        self.assertEqual((self.invoice.status, self.invoice.remaining_xaf), ("PARTIAL", 25000))
+        self.assertEqual(credit.open_balance(self.company), 25000)
+        self.declare(25000)
+        confirmed = services.confirm_payment(Payment.objects.get(status="DECLARED"))
+        self.invoice.refresh_from_db()
+        self.assertEqual((self.invoice.status, self.invoice.remaining_xaf), ("PAID", 0))
+        self.assertTrue(confirmed.receipt_number.startswith("RC-"))
+        self.assertEqual(credit.open_balance(self.company), 0)
+
+    def test_cannot_pay_more_than_remaining_or_declare_twice(self):
+        from payments.models import Payment
+        self.assertContains(self.declare(50000), "dépasse")
+        self.assertEqual(Payment.objects.count(), 0)
+        self.declare(10000)
+        self.declare(10000)
+        self.assertEqual(Payment.objects.count(), 1)
+
+    def test_booker_cannot_pay_invoices(self):
+        from payments.models import Payment
+        self.assertEqual(self.declare(10000, user=self.booker).status_code, 403)
+        self.assertEqual(Payment.objects.count(), 0)
+
+    def test_staff_records_a_cheque_in_the_console(self):
+        from django.contrib.auth.models import Group
+
+        from payments.models import Payment, PaymentMethod
+        accountant = get_user_model().objects.create_user("compta@iba.test", password="pw-not-used-123")
+        accountant.groups.add(Group.objects.get(name="Comptabilité"))
+        self.client.force_login(accountant)
+        cheque = PaymentMethod.objects.get(kind="CHEQUE")
+        url = reverse("console:invoice_detail", args=[self.invoice.number])
+        self.client.post(url, {"method": cheque.pk, "amount_xaf": 45000, "reference": "CHQ 123", "note": ""})
+        self.invoice.refresh_from_db()
+        self.assertEqual(self.invoice.status, "PAID")
+        self.assertEqual(Payment.objects.get().method, cheque)
+        self.assertContains(self.client.get(reverse("console:payments") + "?statut=tous"), self.invoice.number)

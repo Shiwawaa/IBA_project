@@ -24,6 +24,8 @@ def _language(booking):
 
 def send_payment_decision(payment, request=None):
     """Called after the decision is committed. A mail failure never undoes the decision; it is logged."""
+    if payment.invoice_id:
+        return _send_invoice_payment_decision(payment, request)
     booking = payment.booking
     site = _site_url(request)
     context = {
@@ -40,3 +42,22 @@ def send_payment_decision(payment, request=None):
         send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [booking.contact_email])
     except Exception:  # noqa: BLE001  (SMTP down: staff decision stands, customer sees it on the site)
         log.exception("Payment e-mail not sent (payment %s)", payment.pk)
+
+
+def _send_invoice_payment_decision(payment, request):
+    invoice = payment.invoice
+    site = _site_url(request)
+    context = {"p": payment, "i": invoice,
+               "invoice_url": site + reverse("billing:invoice", args=[invoice.number]),
+               "pay_url": site + reverse("payments:pay_invoice", args=[invoice.number])}
+    template = "invoice_confirmed" if payment.status == "CONFIRMED" else "invoice_rejected"
+    recipients = {invoice.company.billing_email}
+    if payment.declared_by_id:
+        recipients.add(payment.declared_by.email)
+    with translation.override(settings.LANGUAGE_CODE):
+        subject = render_to_string(f"payments/emails/{template}_subject.txt", context).strip()
+        body = render_to_string(f"payments/emails/{template}_body.txt", context)
+    try:
+        send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, sorted(recipients))
+    except Exception:  # noqa: BLE001
+        log.exception("Invoice payment e-mail not sent (payment %s)", payment.pk)
