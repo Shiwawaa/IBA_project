@@ -30,7 +30,7 @@ Le site Django est détecté automatiquement par Vercel (grâce à `manage.py`).
 | `requirements.txt` | Dépendances, dont `whitenoise`, `psycopg` et `django-storages` (mode B) |
 | `.vercelignore` | Exclut `venv/`, les secrets… d'un envoi depuis le PC |
 | `.env.example` | Liste des variables d'environnement |
-| `config/settings.py` | Passe automatiquement en mode production sur Vercel, choisit le mode A ou B |
+| `config/settings/` | `base.py` (commun), `prod.py` (par défaut, forcé sur Vercel, choisit le mode A ou B), `dev.py` (seulement avec `DJANGO_ENV=dev` dans le `.env` local) |
 
 Vercel lance lui-même `collectstatic` et sert le CSS, le JS, les images et la vidéo depuis son CDN.
 
@@ -155,7 +155,7 @@ les déploiements de prévisualisation (autres branches) ne touchent jamais à l
 
 - [ ] L'accueil s'affiche avec la vidéo, les icônes et les billets.
 - [ ] Recherche d'aéroport : des villes sont proposées ; « Chercher » ouvre WhatsApp avec la demande.
-- [ ] Formulaire de contact : le message arrive dans la boîte `IBA_EMAIL` (définie dans `config/settings.py`).
+- [ ] Formulaire de contact : le message arrive dans la boîte `IBA_EMAIL` (définie dans `config/settings/base.py`).
 - [ ] Mode B uniquement : connexion à `/admin/`, ajout d'une photo → elle s'affiche sur le site.
 
 ## En cas de problème
