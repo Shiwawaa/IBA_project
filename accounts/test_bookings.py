@@ -79,3 +79,74 @@ class ClaimBookingTests(TestCase):
         self.assertEqual(services.find_booking(self.booking.pnr.lower(), "mbârga"), self.booking)
         self.assertIsNone(services.find_booking("", "Mbarga"))
         self.assertIsNone(services.find_booking(self.booking.pnr, ""))
+
+
+class MySpaceVisibilityTests(TestCase):
+    """Customer A never sees customer B; a booker sees only their own; a manager sees the company's."""
+
+    def setUp(self):
+        self.out, _back = make_flights(seats=9)
+        User = get_user_model()
+        self.alice = User.objects.create_user("alice@example.cm", password="pw-not-used-123")
+        self.bob = User.objects.create_user("bob@example.cm", password="pw-not-used-123")
+        self.manager = User.objects.create_user("manager@client.test", password="pw-not-used-123")
+        self.company = Company.objects.create(name="Client SARL", billing_email="f@client.test")
+        CompanyMember.objects.create(user=self.alice, company=self.company, role="BOOKER")
+        CompanyMember.objects.create(user=self.bob, company=self.company, role="BOOKER")
+        CompanyMember.objects.create(user=self.manager, company=self.company, role="MANAGER")
+        self.a = self.book(self.alice)
+        self.b = self.book(self.bob)
+
+    def book(self, user):
+        return services.create_booking(outbound_id=self.out.pk, inbound_id=None, passengers=PAX, email=user.email,
+                                       phone="+237600000000", customer=user, company=self.company)
+
+    def pnrs_on(self, user, url_name):
+        self.client.force_login(user)
+        context = self.client.get(reverse(url_name)).context
+        rows = context["page"].object_list if "page" in context else context["recent"]
+        return {b.pnr for b in rows}
+
+    def test_booker_sees_only_own_bookings(self):
+        self.assertEqual(self.pnrs_on(self.alice, "accounts:bookings"), {self.a.pnr})
+        self.assertEqual(self.pnrs_on(self.alice, "accounts:dashboard"), {self.a.pnr})
+
+    def test_manager_sees_company_bookings(self):
+        self.assertEqual(self.pnrs_on(self.manager, "accounts:bookings"), {self.a.pnr, self.b.pnr})
+
+    def test_customer_cannot_open_or_cancel_someone_elses_booking(self):
+        self.client.force_login(self.alice)
+        self.assertEqual(self.client.get(reverse("booking:detail", args=[self.a.pnr])).status_code, 200)
+        self.assertEqual(self.client.get(reverse("booking:detail", args=[self.b.pnr])).status_code, 302)
+        self.client.post(reverse("booking:cancel", args=[self.b.pnr]))
+        self.b.refresh_from_db()
+        self.assertEqual(self.b.status, "PENDING")
+
+    def test_profile_update_and_language(self):
+        self.client.force_login(self.alice)
+        response = self.client.post(reverse("accounts:profile"), {
+            "first_name": "Alice", "last_name": "Ngo", "phone": "+237 699 00 00 00", "preferred_language": "en"})
+        self.assertRedirects(response, reverse("accounts:profile"))
+        self.alice.refresh_from_db()
+        self.assertEqual((self.alice.first_name, self.alice.profile.preferred_language), ("Alice", "en"))
+        self.assertEqual(response.cookies["django_language"].value, "en")
+
+    def test_password_change_requires_old_password(self):
+        self.client.force_login(self.alice)
+        bad = self.client.post(reverse("accounts:password_change"), {
+            "old_password": "wrong", "new_password1": "brand-new-password-1", "new_password2": "brand-new-password-1"})
+        self.assertEqual(bad.status_code, 200)
+        ok = self.client.post(reverse("accounts:password_change"), {
+            "old_password": "pw-not-used-123", "new_password1": "brand-new-password-1",
+            "new_password2": "brand-new-password-1"})
+        self.assertRedirects(ok, reverse("accounts:profile"))
+
+    def test_customer_pages_redirect_visitors_to_customer_login(self):
+        from core.tests import _all_url_patterns
+        routes = [r for r, cb, _ns in _all_url_patterns()
+                  if getattr(cb, "iba_access", None) == "customer" and "<" not in r]
+        self.assertGreaterEqual(len(routes), 4)
+        for route in routes:
+            response = self.client.get("/" + route)
+            self.assertEqual(response.status_code, 302, route)
+            self.assertTrue(response["Location"].startswith(reverse("accounts:login")), route)

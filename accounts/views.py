@@ -1,5 +1,7 @@
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import views as auth_views
+from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
@@ -9,8 +11,8 @@ from django.utils.translation import gettext as _
 from core import audit, ratelimit
 from core.permissions import customer_required, public
 
-from . import emails
-from .forms import ClaimBookingForm, CustomerAuthenticationForm, EmailOnlyForm, SignUpForm
+from . import emails, services
+from .forms import ClaimBookingForm, CustomerAuthenticationForm, EmailOnlyForm, ProfileForm, SignUpForm
 from .models import CustomerProfile, User
 from .tokens import read_confirmation_token
 
@@ -27,6 +29,15 @@ class LoginView(auth_views.LoginView):
 
     def get_default_redirect_url(self):
         return str(reverse_lazy("accounts:dashboard"))
+
+    def form_valid(self, form):
+        """Show the site in the customer's language from now on."""
+        response = super().form_valid(form)
+        profile = getattr(form.get_user(), "profile", None)
+        if profile:
+            translation.activate(profile.preferred_language)
+            _set_language(response, profile.preferred_language)
+        return response
 
 
 login_view = public(LoginView.as_view())
@@ -140,9 +151,68 @@ password_reset_complete = public(
 
 
 # -------------------------------------------------------------- my space --
+def _bookings(user):
+    return (services.visible_bookings(user)
+            .select_related("outbound__origin", "outbound__destination", "inbound", "customer")
+            .order_by("-created_at"))
+
+
 @customer_required
 def dashboard(request):
-    return render(request, "accounts/dashboard.html")
+    return render(request, "accounts/dashboard.html", {
+        "recent": _bookings(request.user)[:5],
+        "membership": services.active_membership(request.user),
+    })
+
+
+@customer_required
+def my_bookings(request):
+    page = Paginator(_bookings(request.user), 20).get_page(request.GET.get("page"))
+    return render(request, "accounts/bookings.html", {
+        "page": page, "membership": services.active_membership(request.user)})
+
+
+def _set_language(response, language):
+    response.set_cookie(settings.LANGUAGE_COOKIE_NAME, language, max_age=365 * 24 * 3600,
+                        samesite="Lax", secure=settings.SESSION_COOKIE_SECURE)
+    return response
+
+
+@customer_required
+def profile(request):
+    user, prof = request.user, services.get_profile(request.user)
+    initial = {"first_name": user.first_name, "last_name": user.last_name, "phone": prof.phone,
+               "preferred_language": prof.preferred_language}
+    form = ProfileForm(request.POST or None, initial=initial)
+    if request.method == "POST" and form.is_valid():
+        data = form.cleaned_data
+        with transaction.atomic():
+            user.first_name, user.last_name = data["first_name"], data["last_name"]
+            user.save(update_fields=["first_name", "last_name"])
+            prof.phone, prof.preferred_language = data["phone"], data["preferred_language"]
+            prof.save(update_fields=["phone", "preferred_language"])
+            changed = {k: v for k, v in data.items() if initial.get(k) != v}
+            if changed:
+                audit.record("user.profile_updated", user, request=request,
+                             before={k: initial[k] for k in changed}, after=changed)
+        translation.activate(data["preferred_language"])
+        messages.success(request, _("Votre profil est enregistré."))
+        return _set_language(redirect("accounts:profile"), data["preferred_language"])
+    return render(request, "accounts/profile.html", {"form": form})
+
+
+class PasswordChangeView(auth_views.PasswordChangeView):
+    template_name = "accounts/password_change.html"
+    success_url = reverse_lazy("accounts:profile")
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        audit.record("user.password_changed", self.request.user, request=self.request)
+        messages.success(self.request, _("Votre mot de passe est modifié."))
+        return response
+
+
+password_change = customer_required(PasswordChangeView.as_view())
 
 
 @customer_required

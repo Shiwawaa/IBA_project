@@ -11,7 +11,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
-from accounts.services import active_membership, get_profile
+from accounts.services import active_membership, get_profile, visible_bookings
 from core import audit
 from core.permissions import public
 
@@ -126,6 +126,11 @@ def _strip(request, p, param, origin, dest, day, min_day, span=3):
 
 def _verified(request):
     return request.session.get(SESSION_KEY, [])
+
+
+def _can_open(request, booking):
+    """Verified in this browser (PNR + surname, or just booked here), or visible from the customer account."""
+    return booking.pnr in _verified(request) or visible_bookings(request.user).filter(pk=booking.pk).exists()
 
 
 def _remember(request, pnr):
@@ -258,7 +263,7 @@ def detail(request, pnr):
     booking = get_object_or_404(
         Booking.objects.select_related("outbound__origin", "outbound__destination",
                                        "inbound__origin", "inbound__destination"), pnr=pnr.upper())
-    if booking.pnr not in _verified(request):
+    if not _can_open(request, booking):
         return redirect(reverse("website:home") + "#reservation")
     return render(request, "booking/detail.html", {
         "b": booking, "is_new": request.GET.get("new") == "1",
@@ -270,12 +275,12 @@ def detail(request, pnr):
 @require_POST
 def cancel(request, pnr):
     booking = get_object_or_404(Booking, pnr=pnr.upper())
-    if booking.pnr not in _verified(request):
+    if not _can_open(request, booking):
         return redirect(reverse("website:home") + "#reservation")
     try:
         # Customers may only cancel an unpaid booking.
         services.cancel_booking(booking, allowed=(Booking.Status.PENDING,), request=request,
-                                actor_label=audit.CUSTOMER)
+                                actor_label=None if request.user.is_authenticated else audit.CUSTOMER)
     except services.BookingError:
         pass  # no longer pending: the detail page shows the current status
     return redirect("booking:detail", pnr=booking.pnr)

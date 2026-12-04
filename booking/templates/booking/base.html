@@ -23,6 +23,7 @@
           <button type="submit" name="language" value="fr"{% if LANGUAGE_CODE == 'fr' %} aria-current="true"{% endif %}>FR</button>
           <button type="submit" name="language" value="en"{% if LANGUAGE_CODE == 'en' %} aria-current="true"{% endif %}>EN</button>
         </form>
+        <span class="bkp-account">{% include "website/_account_link.html" %}</span>
         <a class="bkp-back" href="{% url 'website:home' %}#reservation" aria-label="{% trans 'Nouvelle recherche' %}"><span class="material-symbols-rounded" aria-hidden="true">search</span><span class="bkp-back-label">{% trans "Nouvelle recherche" %}</span></a>
       </div>
     </div>

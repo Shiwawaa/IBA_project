@@ -1,0 +1,20 @@
+{% extends "accounts/_layout.html" %}{% load i18n %}
+{% block title %}{% trans "Mes réservations" %} — IBA{% endblock %}
+{% block heading %}{% trans "Mes réservations" %}{% endblock %}
+{% block intro %}{% if membership and membership.role == "MANAGER" %}<p>{% blocktrans with company=membership.company.name %}Vous voyez aussi les réservations des membres de {{ company }}.{% endblocktrans %}</p>{% endif %}{% endblock %}
+{% block wrap_class %} acc-wrap--wide{% endblock %}
+{% block body %}
+{% if page.object_list %}
+  {% include "accounts/_booking_rows.html" with bookings=page.object_list show_customer=membership %}
+  {% if page.has_other_pages %}
+  <nav class="acc-links" aria-label="{% trans 'Pages' %}">
+    {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">← {% trans "Précédentes" %}</a>{% endif %}
+    <span>{% blocktrans with n=page.number total=page.paginator.num_pages %}Page {{ n }} sur {{ total }}{% endblocktrans %}</span>
+    {% if page.has_next %}<a href="?page={{ page.next_page_number }}">{% trans "Suivantes" %} →</a>{% endif %}
+  </nav>
+  {% endif %}
+{% else %}
+  <p class="acc-text">{% trans "Aucune réservation pour le moment." %}</p>
+{% endif %}
+<p class="acc-links"><a href="{% url 'accounts:claim_booking' %}">{% trans "Ajouter une réservation" %}</a><a href="{% url 'accounts:dashboard' %}">{% trans "Retour à mon espace" %}</a></p>
+{% endblock %}

@@ -42,6 +42,7 @@
         <li><a href="{% url 'website:services' %}">{% trans "Services" %}</a></li>
         <li><a href="{% url 'website:team' %}">{% trans "Équipe" %}</a></li>
         <li><a href="{% url 'website:contact' %}">{% trans "Contact" %}</a></li>
+        <li>{% include "website/_account_link.html" %}</li>
       </ul>
       <form class="lang-switch" method="post" action="{% url 'set_language' %}" aria-label="{% trans 'Langue' %}">
         {% csrf_token %}
@@ -55,6 +56,7 @@
           <a href="{% url 'website:services' %}">{% trans "Services" %}</a>
           <a href="{% url 'website:team' %}">{% trans "Équipe" %}</a>
           <a href="{% url 'website:contact' %}">{% trans "Contact" %}</a>
+          {% include "website/_account_link.html" %}
         </div>
       </div>
       <button class="nav-burger material-symbols-rounded" type="button" aria-label="{% trans 'Menu' %}" aria-expanded="false">menu</button>

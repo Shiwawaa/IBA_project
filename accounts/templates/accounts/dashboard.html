@@ -1,8 +1,23 @@
 {% extends "accounts/_layout.html" %}{% load i18n %}
 {% block title %}{% trans "Mon espace" %} — IBA{% endblock %}
 {% block heading %}{% trans "Mon espace" %}{% endblock %}
+{% block intro %}<p>{% blocktrans with email=request.user.email %}Connecté avec {{ email }}.{% endblocktrans %}{% if membership %} {% blocktrans with company=membership.company.name %}Compte entreprise : {{ company }}.{% endblocktrans %}{% endif %}</p>{% endblock %}
 {% block wrap_class %} acc-wrap--wide{% endblock %}
 {% block body %}
-<p class="acc-text">{% blocktrans with email=request.user.email %}Connecté avec {{ email }}.{% endblocktrans %}</p>
-<form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="acc-logout" type="submit">{% trans "Se déconnecter" %}</button></form>
+<div class="acc-grid">
+  <a class="acc-tile" href="{% url 'website:home' %}#reservation"><span class="material-symbols-rounded" aria-hidden="true">flight_takeoff</span><strong>{% trans "Réserver un vol" %}</strong>{% trans "Rechercher et réserver un billet." %}</a>
+  <a class="acc-tile" href="{% url 'accounts:bookings' %}"><span class="material-symbols-rounded" aria-hidden="true">confirmation_number</span><strong>{% trans "Mes réservations" %}</strong>{% trans "Suivre ou annuler." %}</a>
+  <a class="acc-tile" href="{% url 'accounts:claim_booking' %}"><span class="material-symbols-rounded" aria-hidden="true">add_circle</span><strong>{% trans "Ajouter une réservation" %}</strong>{% trans "Faite sans être connecté." %}</a>
+  <a class="acc-tile" href="{% url 'accounts:profile' %}"><span class="material-symbols-rounded" aria-hidden="true">person</span><strong>{% trans "Mon profil" %}</strong>{% trans "Coordonnées, langue, mot de passe." %}</a>
+</div>
+
+<h2 class="section-title" style="margin:36px 0 16px">{% trans "Dernières réservations" %}</h2>
+{% if recent %}
+  {% include "accounts/_booking_rows.html" with bookings=recent show_customer=membership %}
+  <p class="acc-links"><a href="{% url 'accounts:bookings' %}">{% trans "Voir toutes mes réservations" %}</a></p>
+{% else %}
+  <p class="acc-text">{% trans "Aucune réservation pour le moment." %}</p>
+{% endif %}
+
+<form method="post" action="{% url 'accounts:logout' %}" style="margin-top:28px">{% csrf_token %}<button class="acc-logout" type="submit">{% trans "Se déconnecter" %}</button></form>
 {% endblock %}

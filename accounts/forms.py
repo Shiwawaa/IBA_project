@@ -78,3 +78,16 @@ class EmailOnlyForm(forms.Form):
 class ClaimBookingForm(forms.Form):
     pnr = forms.CharField(label=_("Numéro de réservation"), max_length=10)
     last_name = forms.CharField(label=_("Nom d'un passager"), max_length=60)
+
+
+class ProfileForm(forms.Form):
+    first_name = forms.CharField(label=_("Prénom"), max_length=60)
+    last_name = forms.CharField(label=_("Nom"), max_length=60)
+    phone = forms.CharField(label=_("Téléphone"), max_length=30)
+    preferred_language = forms.ChoiceField(label=_("Langue"), choices=[("fr", "Français"), ("en", "English")])
+
+    def clean_phone(self):
+        phone = self.cleaned_data["phone"].strip()
+        if not PHONE_RE.match(phone):
+            raise ValidationError(_("Numéro de téléphone invalide (8 à 20 chiffres, « + » autorisé)."))
+        return phone

@@ -6,7 +6,10 @@ app_name = "accounts"
 
 urlpatterns = [
     path("", views.dashboard, name="dashboard"),
+    path("reservations/", views.my_bookings, name="bookings"),
     path("reservations/ajouter/", views.claim_booking, name="claim_booking"),
+    path("profil/", views.profile, name="profile"),
+    path("profil/mot-de-passe/", views.password_change, name="password_change"),
     path("connexion/", views.login_view, name="login"),
     path("deconnexion/", views.logout_view, name="logout"),
     path("inscription/", views.signup, name="signup"),

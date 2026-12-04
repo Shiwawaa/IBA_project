@@ -57,3 +57,19 @@ class SiteContentFixtureTests(TestCase):
         call_command("loaddata", "site_content", verbosity=0)
         self.assertEqual(Service.objects.count(), 9)
         self.assertEqual(ContactMessage.objects.count(), 0)   # no customer data in the fixture
+
+
+class IconFontTests(TestCase):
+    def test_every_icon_used_in_templates_is_in_the_font_subset(self):
+        """The icon font only contains TEMPLATE_ICONS: a missing name shows as plain text (e.g. "ADD_CIRCLE")."""
+        import re
+        from pathlib import Path
+
+        from django.conf import settings
+
+        from .context_processors import TEMPLATE_ICONS
+        used = set()
+        for app in ("website", "booking", "accounts", "console", "core"):
+            for path in (Path(settings.BASE_DIR) / app).rglob("*.html"):
+                used |= set(re.findall(r'material-symbols-rounded"[^>]*>([a-z_]+)<', path.read_text(encoding="utf-8")))
+        self.assertEqual(used - TEMPLATE_ICONS, set())

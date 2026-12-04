@@ -62,7 +62,7 @@ def iba(request):
 # Material Symbols icons used in templates, scripts (menu/close) and CSS
 # (content: "flight_takeoff"). Add to this list if a template uses a new icon.
 TEMPLATE_ICONS = {
-    "arrow_drop_down", "arrow_forward", "arrow_right_alt", "calendar_month", "call", "close",
+    "add_circle", "arrow_drop_down", "arrow_forward", "arrow_right_alt", "calendar_month", "call", "close",
     "confirmation_number", "error", "event_repeat", "expand_more", "flight", "flight_takeoff",
     "info", "location_on", "lock", "loyalty", "mail", "menu", "open_in_new", "person",
     "schedule", "search", "shield", "shop", "smartphone", "support_agent", "sync_alt", "verified",

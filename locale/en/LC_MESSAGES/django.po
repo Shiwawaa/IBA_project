@@ -40,6 +40,9 @@ msgstr "Address"
 msgid "Adresse e-mail"
 msgstr "Email address"
 
+msgid "Adresse e-mail (identifiant) : %(email)s"
+msgstr "Email address (sign-in name): %(email)s"
+
 msgid "Adresse e-mail invalide."
 msgstr "Invalid email address."
 
@@ -106,6 +109,9 @@ msgstr "No airport found"
 msgid "Aucune réservation ne correspond à ces informations."
 msgstr "No booking matches this information."
 
+msgid "Aucune réservation pour le moment."
+msgstr "No bookings yet."
+
 msgid "Autre demande"
 msgstr "Other request"
 
@@ -151,6 +157,9 @@ msgstr "This flight no longer exists."
 msgid "Cette réservation ne peut plus être annulée."
 msgstr "This booking can no longer be cancelled."
 
+msgid "Changer mon mot de passe"
+msgstr "Change my password"
+
 msgid "Changez d'avis sans frais dans les 24 heures suivant l'achat."
 msgstr "Change your mind free of charge within 24 hours of purchase."
 
@@ -183,6 +192,9 @@ msgstr "Alphanumeric code, 5 to 50 characters"
 
 msgid "Comparez et réservez au meilleur tarif sur les compagnies desservant l'Afrique."
 msgstr "Compare and book the best fares on airlines serving Africa."
+
+msgid "Compte entreprise : %(company)s."
+msgstr "Company account: %(company)s."
 
 msgid "Conditions d'utilisation"
 msgstr "Terms of use"
@@ -220,6 +232,9 @@ msgstr "Continue"
 msgid "Contrat d'utilisation"
 msgstr "User agreement"
 
+msgid "Coordonnées, langue, mot de passe."
+msgstr "Contact details, language, password."
+
 msgid "Croisières"
 msgstr "Cruises"
 
@@ -255,6 +270,9 @@ msgstr "Request this service"
 
 msgid "Demander un nouveau lien"
 msgstr "Request a new link"
+
+msgid "Dernières réservations"
+msgstr "Latest bookings"
 
 msgid "Des adresses sélectionnées, du budget au premium, partout sur le continent."
 msgstr "Selected addresses, from budget to premium, across the continent."
@@ -298,6 +316,9 @@ msgstr "Email"
 msgid "En attente de paiement"
 msgstr "Awaiting payment"
 
+msgid "Enregistrer"
+msgstr "Save"
+
 msgid "Enregistrer le mot de passe"
 msgstr "Save the password"
 
@@ -315,6 +336,9 @@ msgstr "Expired"
 
 msgid "Explorez les côtes africaines autrement, en toute sérénité."
 msgstr "Explore the African coast differently, with complete peace of mind."
+
+msgid "Faite sans être connecté."
+msgstr "Made without being signed in."
 
 msgid "Fermer"
 msgstr "Close"
@@ -520,6 +544,9 @@ msgstr "Please contact me again."
 msgid "Merci,"
 msgstr "Thank you,"
 
+msgid "Mes réservations"
+msgstr "My bookings"
+
 msgid "Miles de fidélité"
 msgstr "Loyalty miles"
 
@@ -537,6 +564,12 @@ msgstr "My account"
 
 msgid "Mon espace"
 msgstr "My space"
+
+msgid "Mon profil"
+msgstr "My profile"
+
+msgid "Montant"
+msgstr "Amount"
 
 msgid "Mot de passe"
 msgstr "Password"
@@ -640,6 +673,9 @@ msgstr "Open in Google Maps"
 msgid "Où nous trouver"
 msgstr "Where to find us"
 
+msgid "Page %(n)s sur %(total)s"
+msgstr "Page %(n)s of %(total)s"
+
 msgid "Pages"
 msgstr "Pages"
 
@@ -718,6 +754,9 @@ msgstr "Could you tell me more?"
 msgid "Pouvez-vous m'indiquer les disponibilités et les tarifs ? Merci."
 msgstr "Could you tell me the availability and prices? Thank you."
 
+msgid "Précédentes"
+msgstr "Previous"
+
 msgid "Prénom"
 msgstr "First name"
 
@@ -726,6 +765,9 @@ msgstr "Someone (perhaps you) tried to create an IBA account with this email add
 
 msgid "Recevoir un nouveau lien"
 msgstr "Get a new link"
+
+msgid "Rechercher et réserver un billet."
+msgstr "Search and book a ticket."
 
 msgid "Rechercher un vol"
 msgstr "Search a flight"
@@ -744,6 +786,9 @@ msgstr "Back to search"
 
 msgid "Retour à mon espace"
 msgstr "Back to my space"
+
+msgid "Retour à mon profil"
+msgstr "Back to my profile"
 
 msgid "Retrouvez toutes vos réservations au même endroit. Les comptes entreprise sont ouverts par IBA : contactez-nous."
 msgstr "Find all your bookings in one place. Company accounts are opened by IBA: contact us."
@@ -771,6 +816,9 @@ msgstr "Book and hold my seats"
 
 msgid "Réserver un vol"
 msgstr "Book a flight"
+
+msgid "Réservé par"
+msgstr "Booked by"
 
 msgid "Résultats"
 msgstr "Results"
@@ -810,6 +858,15 @@ msgstr "If you did not make this request, simply ignore this message."
 
 msgid "Star Miles"
 msgstr ""
+
+msgid "Statut"
+msgstr "Status"
+
+msgid "Suivantes"
+msgstr "Next"
+
+msgid "Suivre ou annuler."
+msgstr "Follow or cancel."
 
 msgid "Sujet"
 msgstr "Subject"
@@ -892,6 +949,9 @@ msgstr "A team that listens, before, during and after your trip."
 msgid "Visa & pèlerinage"
 msgstr "Visa & pilgrimage"
 
+msgid "Voir toutes mes réservations"
+msgstr "See all my bookings"
+
 msgid "Vol"
 msgstr "Flight"
 
@@ -943,6 +1003,12 @@ msgstr "Your message*"
 msgid "Votre mot de passe est enregistré. Vous pouvez maintenant vous connecter."
 msgstr "Your password is saved. You can now sign in."
 
+msgid "Votre mot de passe est modifié."
+msgstr "Your password has been changed."
+
+msgid "Votre profil est enregistré."
+msgstr "Your profile is saved."
+
 msgid "Votre réservation est enregistrée. Conservez ce numéro : il vous permettra de la retrouver."
 msgstr "Your booking is confirmed. Keep this number: it will let you find it again."
 
@@ -951,6 +1017,9 @@ msgstr "You asked to choose a new password for your IBA account. Open this link 
 
 msgid "Vous avez réservé sans être connecté ? Ajoutez la réservation à votre compte avec son numéro et le nom d'un passager."
 msgstr "Booked without being signed in? Add the booking to your account with its number and a passenger's last name."
+
+msgid "Vous voyez aussi les réservations des membres de %(company)s."
+msgstr "You also see the bookings of the members of %(company)s."
 
 msgid "Voyageurs satisfaits"
 msgstr "Happy travellers"

@@ -1,0 +1,1 @@
+{% load i18n %}{% if user.is_authenticated %}<a href="{% url 'accounts:dashboard' %}"{% if active == "account" %} aria-current="page"{% endif %}>{% trans "Mon compte" %}</a>{% else %}<a href="{% url 'accounts:login' %}">{% trans "Connexion" %}</a>{% endif %}
