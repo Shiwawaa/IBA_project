@@ -154,6 +154,24 @@ Les erreurs du site sont visibles dans Vercel → projet → **Logs**.
 - Le personnel IBA se connecte à `/console/` ; ajoutez chaque employé à un groupe *Agent*,
   *Comptabilité* ou *Administrateur*.
 
+## Paiements des réservations
+
+1. **Activer les moyens de paiement** : administration → *Paiements → Moyens de paiement*. Pour chacun
+   (Orange Money, MTN MoMo, virement, chèque), renseignez les **coordonnées de paiement** (numéro marchand,
+   RIB…), relisez les instructions FR/EN, puis cochez **« Proposé aux clients »**. Tant qu'aucun moyen n'est
+   actif, la page de paiement invite le client à contacter IBA.
+2. **Vérifier les paiements** : `/console/` → *Paiements à vérifier*. Ouvrez la preuve, vérifiez sur le
+   relevé OM/MoMo ou bancaire que le **montant exact** est arrivé, puis *Confirmer* (le reçu `RC-2026-000001`
+   est émis et envoyé au client) ou *Refuser* avec un motif (le client le voit et peut payer à nouveau).
+   Seuls les rôles **Comptabilité** et **Administrateur** peuvent décider.
+3. **Paiement à l'agence** (espèces, chèque remis) : `/console/` → *Réservations* → numéro de réservation
+   → *Encaisser à l'agence*.
+4. **Billet** : une fois la réservation payée, émettez le billet chez la compagnie puis déposez-le dans
+   la réservation (console) : le client le reçoit par e-mail et peut le télécharger.
+
+Pendant la vérification d'un paiement, la réservation n'expire pas : traitez les paiements au plus vite.
+Les preuves et les billets vont dans le **bucket privé** (`MEDIA_PRIVATE_S3_BUCKET`), obligatoire.
+
 ## Bon à savoir
 
 - **Offre Vercel** : l'offre gratuite *Hobby* est réservée à un usage personnel et non commercial. Pour le site d'une agence, prévoyez l'offre **Pro**.
