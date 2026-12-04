@@ -216,6 +216,14 @@ Pour lancer la facturation à la main : `python manage.py billing_daily` (sans r
 4. Le personnel traite : documents demandés au client, déposée auprès du pays, visa accordé (déposer le visa :
    le client le télécharge) ou refusé (motif). Chaque étape envoie un e-mail au client.
 
+## Aide WhatsApp
+
+Une bulle « Besoin d'aide ? » propose de discuter avec un conseiller sur WhatsApp (numéro `IBA_WHATSAPP`
+dans `config/settings/base.py`) quand le client semble bloqué : recherche sans vol, formulaire refusé deux fois,
+ou 90 secondes sans action sur les pages de réservation, paiement, visa, carnet de voyage et inscription.
+Le message WhatsApp ne contient que le nom de la page. Rien n'est enregistré sur le serveur. Sans numéro
+WhatsApp, la bulle n'apparaît pas.
+
 ## Bon à savoir
 
 - **Offre Vercel** : l'offre gratuite *Hobby* est réservée à un usage personnel et non commercial. Pour le site d'une agence, prévoyez l'offre **Pro** (qui permet aussi les tâches planifiées quotidiennes).

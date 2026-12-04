@@ -692,6 +692,10 @@ TRANSLATIONS = {
     "sejour de %(days)s jours maximum": "stay of %(days)s days maximum",
     "ecrivez un message au client (documents attendus ou motif).": "Write a message to the customer (documents expected or reason).",
     "visas": "Visas",
+    "besoin d'aide ?": "Need help?",
+    "bonjour iba, j'ai besoin d'aide sur cette page :": "Hello IBA, I need help on this page:",
+    "discuter avec un conseiller": "Chat with an agent",
+    "un conseiller iba peut vous guider sur whatsapp.": "An IBA agent can guide you on WhatsApp.",
 }
 
 

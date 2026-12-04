@@ -145,6 +145,9 @@ msgstr "Traveller reviews"
 msgid "Aéroport de départ ou d'arrivée invalide."
 msgstr "Invalid departure or arrival airport."
 
+msgid "Besoin d'aide ?"
+msgstr "Need help?"
+
 msgid "Billet émis et garanti"
 msgstr "Ticket issued and guaranteed"
 
@@ -153,6 +156,9 @@ msgstr "Have a good trip!"
 
 msgid "Bonjour %(name)s,"
 msgstr "Hello %(name)s,"
+
+msgid "Bonjour IBA, j'ai besoin d'aide sur cette page :"
+msgstr "Hello IBA, I need help on this page:"
 
 msgid "Bonjour IBA, je souhaite gérer ma réservation."
 msgstr "Hello IBA, I would like to manage my booking."
@@ -390,6 +396,9 @@ msgstr "Popular destinations"
 
 msgid "Direct · 2h50"
 msgstr "Direct · 2h50"
+
+msgid "Discuter avec un conseiller"
+msgstr "Chat with an agent"
 
 msgid "Dites-nous où vous voulez aller, nous nous occupons du reste."
 msgstr "Tell us where you want to go, we'll handle the rest."
@@ -1479,6 +1488,9 @@ msgstr "Step-by-step support with your paperwork, including Hajj & Umrah."
 
 msgid "Un chauffeur vous attend à l'aéroport, où que vous atterrissiez."
 msgstr "A driver waits for you at the airport, wherever you land."
+
+msgid "Un conseiller IBA peut vous guider sur WhatsApp."
+msgstr "An IBA agent can guide you on WhatsApp."
 
 msgid "Un fichier par document : PDF, JPG ou PNG, 4 Mo maximum."
 msgstr "One file per document: PDF, JPG or PNG, 4 MB maximum."

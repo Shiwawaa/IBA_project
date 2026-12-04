@@ -73,3 +73,41 @@ class IconFontTests(TestCase):
             for path in (Path(settings.BASE_DIR) / app).rglob("*.html"):
                 used |= set(re.findall(r'material-symbols-rounded"[^>]*>([a-z_]+)<', path.read_text(encoding="utf-8")))
         self.assertEqual(used - TEMPLATE_ICONS, set())
+
+
+class HelpBubbleTests(TestCase):
+    def setUp(self):
+        from booking.tests import make_flights
+        self.out, self.back = make_flights(seats=3)
+
+    def test_idle_help_on_forms_only(self):
+        from django.urls import reverse
+        checkout = self.client.get(reverse("booking:checkout"), {"out": self.out.pk, "adults": 1})
+        self.assertContains(checkout, 'id="iba-help"')
+        self.assertContains(checkout, 'data-idle="90"')
+        self.assertContains(self.client.get("/"), 'data-idle="0"')
+
+    def test_no_flight_found_shows_help_at_once(self):
+        from datetime import timedelta
+
+        from django.urls import reverse
+        from django.utils import timezone
+        day = timezone.localtime(self.out.departure).date()
+        params = {"trip": "oneway", "origin": "DLA", "destination": "NSI", "adults": 1, "currency": "XAF"}
+        found = self.client.get(reverse("booking:results"), {**params, "depart": day.isoformat()})
+        self.assertContains(found, 'data-now=""')
+        empty = self.client.get(reverse("booking:results"), {**params, "depart": (day + timedelta(days=1)).isoformat()})
+        self.assertContains(empty, 'data-now="1"')
+
+    def test_no_bubble_without_whatsapp_number(self):
+        from django.test import override_settings
+        with override_settings(IBA_WHATSAPP=""):
+            self.assertNotContains(self.client.get("/"), 'id="iba-help"')
+
+    def test_bubble_carries_no_personal_data(self):
+        """The WhatsApp text is built in the browser from the greeting + page title only."""
+        from django.urls import reverse
+        page = self.client.get(reverse("booking:checkout"), {"out": self.out.pk, "adults": 1}).content.decode()
+        start = page.index('id="iba-help"')
+        bubble = page[start:page.index("</aside>", start)]
+        self.assertNotIn("@", bubble)

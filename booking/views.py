@@ -143,6 +143,8 @@ def results(request):
     if p["trip"] == "round":
         ctx["inbound"] = services.search_flights(p["destination"], p["origin"], p["return"], p["adults"])
         ctx["in_strip"] = _strip(request, p, "return", p["destination"], p["origin"], p["return"], p["depart"])
+    # No flight found: offer to talk to an IBA agent on WhatsApp (website/_help.html).
+    ctx["help_now"] = not out.exists() or (p["trip"] == "round" and not ctx["inbound"].exists())
     return render(request, "booking/results.html", ctx)
 
 

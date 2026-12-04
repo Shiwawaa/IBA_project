@@ -91,3 +91,19 @@ def icon_font(request):
     plusieurs secondes sur une connexion lente. Calculée seulement si le gabarit l'utilise.
     """
     return {"icon_font_url": lazy(_icon_font_url, str)()}
+
+
+# Pages where customers fill something in and may get stuck: the WhatsApp help bubble appears after
+# HELP_IDLE_SECONDS without any action there (see website/static/website/js/help.js).
+HELP_IDLE_VIEWS = {
+    "booking:checkout", "payments:pay", "payments:pay_invoice", "travel:notebook",
+    "visas:new", "visas:application", "accounts:signup",
+}
+HELP_IDLE_SECONDS = 90
+
+
+def help_widget(request):
+    """{{ help_widget.idle }}: seconds of inactivity before offering help on this page (0 = never)."""
+    match = getattr(request, "resolver_match", None)
+    view = match.view_name if match else ""
+    return {"help_widget": {"idle": HELP_IDLE_SECONDS if view in HELP_IDLE_VIEWS else 0}}

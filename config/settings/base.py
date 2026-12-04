@@ -87,6 +87,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'website.context_processors.iba',
                 'website.context_processors.icon_font',
+                'website.context_processors.help_widget',
             ],
         },
     },
