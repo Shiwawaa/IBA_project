@@ -11,6 +11,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
+from accounts.services import active_membership, get_profile
 from core import audit
 from core.permissions import public
 
@@ -20,7 +21,6 @@ from .models import Airport, Booking, Flight
 CURRENCIES = ("XAF", "EUR")
 NAME_RE = re.compile(r"^[^\W\d_]+(?:[ '’\-][^\W\d_]+)*$", re.UNICODE)
 PHONE_RE = re.compile(r"^\+?[0-9 ]{8,20}$")
-PNR_RE = re.compile(r"^[A-Za-z0-9]{5,50}$")
 SESSION_KEY = "bk_pnrs"
 
 
@@ -154,6 +154,13 @@ def results(request):
     return render(request, "booking/results.html", ctx)
 
 
+def _account_contact(user):
+    """Checkout pre-filled with the logged-in customer's e-mail and phone."""
+    if not user.is_authenticated:
+        return {}
+    return {"email": user.email, "phone": get_profile(user).phone}
+
+
 def _checkout_context(data):
     """Charge et valide les vols choisis. Lève ValueError si invalide."""
     currency = data.get("currency") if data.get("currency") in CURRENCIES else "XAF"
@@ -190,7 +197,7 @@ def checkout(request):
         ctx = _checkout_context(data)
     except ValueError as exc:
         return render(request, "booking/checkout.html", {"fatal": str(exc)}, status=400)
-    ctx.update(errors=[], values=data if request.method == "POST" else {})
+    ctx.update(errors=[], values=data if request.method == "POST" else _account_contact(request.user))
     if request.method == "POST":
         passengers, errors = [], []
         for row in ctx["rows"]:
@@ -210,9 +217,12 @@ def checkout(request):
             errors.append(_("Numéro de téléphone invalide (8 à 20 chiffres, « + » autorisé)."))
         if not errors:
             try:
+                customer = request.user if request.user.is_authenticated else None
+                membership = active_membership(request.user)
                 booking = services.create_booking(
                     outbound_id=ctx["out"].pk, inbound_id=ctx["inn"].pk if ctx["inn"] else None,
-                    passengers=passengers, email=email, phone=phone)
+                    passengers=passengers, email=email, phone=phone,
+                    customer=customer, company=membership.company if membership else None)
             except services.BookingError as exc:
                 errors.append(str(exc))
             else:
@@ -231,13 +241,7 @@ def manage_lookup(request):
         msg = _("Trop de tentatives. Réessayez dans quelques minutes.")
         return JsonResponse({"ok": False, "error": msg}, status=429) if _is_xhr(request) else render(
             request, "booking/results.html", {"error": msg}, status=429)
-    pnr = request.POST.get("pnr", "").strip().upper()
-    surname = services.norm(request.POST.get("last_name", ""))
-    booking = None
-    if PNR_RE.match(pnr) and surname:
-        candidate = Booking.objects.filter(pnr=pnr).first()
-        if candidate and any(services.norm(p.last_name) == surname for p in candidate.passengers.all()):
-            booking = candidate
+    booking = services.find_booking(request.POST.get("pnr", ""), request.POST.get("last_name", ""))
     if not booking:
         request.session["bk_attempts"] = attempts + [now]
         msg = _("Aucune réservation ne correspond à ces informations.")

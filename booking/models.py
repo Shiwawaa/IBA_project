@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils.translation import gettext
@@ -92,6 +93,18 @@ class Booking(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateTimeField("Paiement avant le")
     paid_at = models.DateTimeField("Payée le", null=True, blank=True)
+
+    class PaymentMode(models.TextChoices):
+        PREPAID = "PREPAID", "Paiement immédiat"
+        CREDIT = "CREDIT", "À crédit (facture entreprise)"
+
+    # Who booked: empty for a booking made without an account (still allowed).
+    customer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                 related_name="bookings", verbose_name="Compte client")
+    company = models.ForeignKey("accounts.Company", on_delete=models.PROTECT, null=True, blank=True,
+                                related_name="bookings", verbose_name="Entreprise")
+    payment_mode = models.CharField("Mode de paiement", max_length=10, choices=PaymentMode.choices,
+                                    default=PaymentMode.PREPAID)
 
     class Meta:
         ordering = ["-created_at"]

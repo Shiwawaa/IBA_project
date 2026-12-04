@@ -4,6 +4,7 @@ Les places sont décrémentées par un UPDATE conditionnel atomique
 (seats_available >= n) : impossible de survendre, même avec des
 réservations simultanées, quel que soit le moteur de base de données.
 """
+import re
 import secrets
 from datetime import timedelta
 from decimal import Decimal
@@ -17,12 +18,13 @@ from django.utils.translation import gettext as _
 from core import audit
 
 from .models import Booking, Flight, Passenger
-from .text import norm  # noqa: F401  (re-exported for the views)
+from .text import norm
 
 XAF_PER_EUR = Decimal("655.957")  # official fixed FCFA / euro parity
 HOLD_HOURS = 24                   # hold duration before payment
 MIN_LEAD = timedelta(hours=1)     # we no longer sell less than 1 h before departure
 PNR_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # without I, O, 0, 1
+PNR_RE = re.compile(r"^[A-Z0-9]{5,50}$")
 
 
 class BookingError(Exception):
@@ -123,9 +125,24 @@ def _new_pnr():
     raise BookingError(_("Impossible de générer un numéro de réservation. Réessayez."))
 
 
+def find_booking(pnr, surname):
+    """The booking with this PNR having a passenger with this surname (accents and case ignored), or None."""
+    pnr = (pnr or "").strip().upper()
+    surname = norm(surname or "")
+    if not (PNR_RE.match(pnr) and surname):
+        return None
+    candidate = Booking.objects.filter(pnr=pnr).prefetch_related("passengers").first()
+    if candidate and any(norm(p.last_name) == surname for p in candidate.passengers.all()):
+        return candidate
+    return None
+
+
 @transaction.atomic
-def create_booking(*, outbound_id, inbound_id, passengers, email, phone):
-    """Crée la réservation et bloque les places. Tout ou rien."""
+def create_booking(*, outbound_id, inbound_id, passengers, email, phone, customer=None, company=None):
+    """Crée la réservation et bloque les places. Tout ou rien.
+
+    `customer` / `company`: the logged-in account and its company, if any (both optional).
+    """
     expire_holds()
     seats = len(passengers)
     ids = [outbound_id] + ([inbound_id] if inbound_id else [])
@@ -152,6 +169,7 @@ def create_booking(*, outbound_id, inbound_id, passengers, email, phone):
     booking = Booking.objects.create(
         pnr=_new_pnr(), outbound=out, inbound=inn, passengers_count=seats,
         total_xaf=total, contact_email=email, contact_phone=phone, expires_at=expires,
+        customer=customer, company=company,
     )
     Passenger.objects.bulk_create(
         Passenger(booking=booking, first_name=p["first_name"], last_name=p["last_name"])

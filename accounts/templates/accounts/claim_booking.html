@@ -1,0 +1,14 @@
+{% extends "accounts/_layout.html" %}{% load i18n %}
+{% block title %}{% trans "Ajouter une réservation" %} — IBA{% endblock %}
+{% block heading %}{% trans "Ajouter une réservation" %}{% endblock %}
+{% block intro %}<p>{% trans "Vous avez réservé sans être connecté ? Ajoutez la réservation à votre compte avec son numéro et le nom d'un passager." %}</p>{% endblock %}
+{% block body %}
+<form class="ct-form" method="post" novalidate>
+  {% csrf_token %}
+  {% include "accounts/_form_errors.html" %}
+  {% include "accounts/_field.html" with field=form.pnr %}
+  {% include "accounts/_field.html" with field=form.last_name %}
+  <button class="ct-submit" type="submit">{% trans "Ajouter à mon compte" %}</button>
+  <p class="acc-links"><a href="{% url 'accounts:dashboard' %}">{% trans "Retour à mon espace" %}</a></p>
+</form>
+{% endblock %}

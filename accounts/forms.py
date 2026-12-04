@@ -73,3 +73,8 @@ class EmailOnlyForm(forms.Form):
 
     def clean_email(self):
         return normalize_email(self.cleaned_data["email"])
+
+
+class ClaimBookingForm(forms.Form):
+    pnr = forms.CharField(label=_("Numéro de réservation"), max_length=10)
+    last_name = forms.CharField(label=_("Nom d'un passager"), max_length=60)

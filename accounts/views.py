@@ -10,7 +10,7 @@ from core import audit, ratelimit
 from core.permissions import customer_required, public
 
 from . import emails
-from .forms import CustomerAuthenticationForm, EmailOnlyForm, SignUpForm
+from .forms import ClaimBookingForm, CustomerAuthenticationForm, EmailOnlyForm, SignUpForm
 from .models import CustomerProfile, User
 from .tokens import read_confirmation_token
 
@@ -143,3 +143,26 @@ password_reset_complete = public(
 @customer_required
 def dashboard(request):
     return render(request, "accounts/dashboard.html")
+
+
+@customer_required
+def claim_booking(request):
+    """Attach a booking made without an account: PNR + a passenger's surname, like "manage my booking"."""
+    from booking.services import find_booking
+    form = ClaimBookingForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        if not ratelimit.allow(request, "claim_booking", limit=10):
+            form.add_error(None, too_many())
+            return render(request, "accounts/claim_booking.html", {"form": form}, status=429)
+        booking = find_booking(form.cleaned_data["pnr"], form.cleaned_data["last_name"])
+        # A booking already in someone else's account is answered like an unknown one.
+        if booking is None or (booking.customer_id and booking.customer_id != request.user.pk):
+            form.add_error(None, _("Aucune réservation ne correspond à ces informations."))
+        else:
+            if booking.customer_id is None:
+                booking.customer = request.user
+                booking.save(update_fields=["customer"])
+                audit.record("booking.claimed", booking, request=request)
+            messages.success(request, _("La réservation %(pnr)s est dans votre compte.") % {"pnr": booking.pnr})
+            return redirect("accounts:dashboard")
+    return render(request, "accounts/claim_booking.html", {"form": form})

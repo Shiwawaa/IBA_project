@@ -430,6 +430,12 @@ TRANSLATIONS = {
     "votre mot de passe est enregistre. vous pouvez maintenant vous connecter.": "Your password is saved. You can now sign in.",
     "vous avez demande a choisir un nouveau mot de passe pour votre compte iba. ouvrez ce lien (valable 3 jours, utilisable une seule fois) :": "You asked to choose a new password for your IBA account. Open this link (valid for 3 days, single use):",
     "verifiez votre boite e-mail": "Check your inbox",
+    "ajouter une reservation": "Add a booking",
+    "ajouter a mon compte": "Add to my account",
+    "la reservation %(pnr)s est dans votre compte.": "Booking %(pnr)s is now in your account.",
+    "nom d'un passager": "A passenger's last name",
+    "retour a mon espace": "Back to my space",
+    "vous avez reserve sans etre connecte ? ajoutez la reservation a votre compte avec son numero et le nom d'un passager.": "Booked without being signed in? Add the booking to your account with its number and a passenger's last name.",
 }
 
 

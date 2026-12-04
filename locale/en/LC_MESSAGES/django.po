@@ -49,6 +49,12 @@ msgstr "Email address*"
 msgid "Agences partenaires"
 msgstr "Partner agencies"
 
+msgid "Ajouter une réservation"
+msgstr "Add a booking"
+
+msgid "Ajouter à mon compte"
+msgstr "Add to my account"
+
 msgid "Aller"
 msgstr "Outbound"
 
@@ -415,6 +421,9 @@ msgstr "The travel marketplace connecting Africa to the world — flights, hotel
 msgid "La marketplace de voyage qui connecte l'Afrique au monde."
 msgstr "The travel marketplace connecting Africa to the world."
 
+msgid "La réservation %(pnr)s est dans votre compte."
+msgstr "Booking %(pnr)s is now in your account."
+
 msgid "Langue"
 msgstr "Language"
 
@@ -558,6 +567,9 @@ msgstr "Full name"
 
 msgid "Nom complet*"
 msgstr "Full name*"
+
+msgid "Nom d'un passager"
+msgstr "A passenger's last name"
 
 msgid "Nom d'utilisateur"
 msgstr "Username"
@@ -729,6 +741,9 @@ msgstr "Back to sign in"
 
 msgid "Retour à la recherche"
 msgstr "Back to search"
+
+msgid "Retour à mon espace"
+msgstr "Back to my space"
 
 msgid "Retrouvez toutes vos réservations au même endroit. Les comptes entreprise sont ouverts par IBA : contactez-nous."
 msgstr "Find all your bookings in one place. Company accounts are opened by IBA: contact us."
@@ -933,6 +948,9 @@ msgstr "Your booking is confirmed. Keep this number: it will let you find it aga
 
 msgid "Vous avez demandé à choisir un nouveau mot de passe pour votre compte IBA. Ouvrez ce lien (valable 3 jours, utilisable une seule fois) :"
 msgstr "You asked to choose a new password for your IBA account. Open this link (valid for 3 days, single use):"
+
+msgid "Vous avez réservé sans être connecté ? Ajoutez la réservation à votre compte avec son numéro et le nom d'un passager."
+msgstr "Booked without being signed in? Add the booking to your account with its number and a passenger's last name."
 
 msgid "Voyageurs satisfaits"
 msgstr "Happy travellers"

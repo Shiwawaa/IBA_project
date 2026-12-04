@@ -38,11 +38,12 @@ class PassengerInline(admin.TabularInline):
 class BookingAdmin(admin.ModelAdmin):
     list_display = ("pnr", "status", "outbound", "inbound", "passengers_count", "total_xaf",
                     "contact_phone", "expires_at")
-    list_filter = ("status",)
+    list_filter = ("status", "payment_mode", "company")
+    list_select_related = ("outbound", "inbound", "customer", "company")
     search_fields = ("pnr", "contact_email", "contact_phone", "passengers__last_name")
     # Status, flights, count and price change only through services.py (seat inventory).
     readonly_fields = ("pnr", "status", "outbound", "inbound", "passengers_count", "total_xaf",
-                       "created_at", "paid_at")
+                       "customer", "company", "payment_mode", "created_at", "paid_at")
     inlines = [PassengerInline]
     actions = ["mark_paid", "cancel"]
 
