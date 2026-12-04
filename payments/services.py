@@ -1,0 +1,119 @@
+"""The only code that creates or changes a payment. Every function is atomic and audited.
+
+declare_payment  customer says "I paid" (reference + proof)  -> DECLARED; the booking's hold is paused
+confirm_payment  staff checked the money arrived              -> CONFIRMED, receipt number, booking paid
+reject_payment   staff did not find the money (reason)        -> REJECTED; the hold resumes with extra time
+"""
+from datetime import timedelta
+
+from django.db import transaction
+from django.utils import timezone
+from django.utils.translation import gettext as _
+
+from booking import services as booking_services
+from booking.models import Booking
+from core import audit
+
+from .models import Payment, ReceiptCounter
+
+EXTRA_TIME_AFTER_REJECTION = timedelta(hours=2)
+
+
+class PaymentError(Exception):
+    """Message safe to show to the user."""
+
+
+def _user(request):
+    user = getattr(request, "user", None)
+    return user if user is not None and user.is_authenticated else None
+
+
+def declare_payment(booking, method, *, reference="", proof=None, request=None):
+    """Record the customer's declaration. The amount is always the booking total (no partial payment)."""
+    with transaction.atomic():
+        booking = Booking.objects.select_for_update().get(pk=booking.pk)
+        if booking.status != Booking.Status.PENDING or booking.expires_at <= timezone.now():
+            raise PaymentError(_("Cette réservation ne peut plus être payée."))
+        if not method.is_active:
+            raise PaymentError(_("Ce moyen de paiement n'est pas disponible."))
+        if booking.payments.filter(status=Payment.Status.DECLARED).exists():
+            raise PaymentError(_("Un paiement est déjà en cours de vérification pour cette réservation."))
+        reference = (reference or "").strip()
+        if method.requires_proof and not proof:
+            raise PaymentError(_("Joignez la preuve du paiement (capture, reçu ou avis de virement)."))
+        if method.requires_proof and not reference:
+            raise PaymentError(_("Indiquez la référence de la transaction."))
+        payment = Payment(booking=booking, method=method, amount_xaf=booking.total_xaf,
+                          payer_reference=reference[:80], declared_by=_user(request))
+        if proof:
+            payment.proof = proof
+        payment.save()
+        audit.record("payment.declared", payment, request=request,
+                     actor_label=None if _user(request) else audit.CUSTOMER,
+                     after={"booking": booking.pnr, "method": method.kind, "amount_xaf": payment.amount_xaf})
+    return payment
+
+
+def _next_receipt_number(now):
+    """Gap-free per year: the counter row stays locked until the confirming transaction ends."""
+    year = timezone.localtime(now).year
+    ReceiptCounter.objects.get_or_create(year=year)
+    counter = ReceiptCounter.objects.select_for_update().get(year=year)
+    counter.last += 1
+    counter.save(update_fields=["last"])
+    return f"RC-{year}-{counter.last:06d}"
+
+
+def confirm_payment(payment, *, request=None, note=""):
+    """Staff confirm the money arrived. Calling it twice changes nothing the second time."""
+    with transaction.atomic():
+        payment = Payment.objects.select_for_update().select_related("booking").get(pk=payment.pk)
+        if payment.status == Payment.Status.CONFIRMED:
+            return payment                                   # idempotent
+        if payment.status != Payment.Status.DECLARED:
+            raise PaymentError(_("Ce paiement a déjà été refusé."))
+        booking = Booking.objects.select_for_update().get(pk=payment.booking_id)
+        if booking.status != Booking.Status.PENDING:
+            raise PaymentError(_("La réservation n'est plus en attente de paiement (%(status)s) : contactez le client avant toute décision.")  # noqa: E501 (msgid on one line)
+                               % {"status": booking.status_label})
+        now = timezone.now()
+        payment.status = Payment.Status.CONFIRMED
+        payment.decided_by = _user(request)
+        payment.decided_at = now
+        payment.decision_note = (note or "").strip()
+        payment.receipt_number = _next_receipt_number(now)
+        payment.save(update_fields=["status", "decided_by", "decided_at", "decision_note", "receipt_number"])
+        booking_services.mark_paid(booking, request=request)
+        audit.record("payment.confirmed", payment, request=request,
+                     before={"status": "DECLARED"},
+                     after={"status": "CONFIRMED", "receipt": payment.receipt_number,
+                            "amount_xaf": payment.amount_xaf, "booking": booking.pnr})
+    return payment
+
+
+def reject_payment(payment, *, reason, request=None):
+    """Staff did not find the money. The reason is shown to the customer; the hold resumes."""
+    reason = (reason or "").strip()
+    if not reason:
+        raise PaymentError(_("Indiquez le motif du refus : il sera communiqué au client."))
+    with transaction.atomic():
+        payment = Payment.objects.select_for_update().get(pk=payment.pk)
+        if payment.status != Payment.Status.DECLARED:
+            raise PaymentError(_("Ce paiement a déjà été traité."))
+        booking = Booking.objects.select_for_update().get(pk=payment.booking_id)
+        payment.status = Payment.Status.REJECTED
+        payment.decided_by = _user(request)
+        payment.decided_at = timezone.now()
+        payment.decision_note = reason
+        payment.save(update_fields=["status", "decided_by", "decided_at", "decision_note"])
+        if booking.status == Booking.Status.PENDING:
+            # The hold was paused during the check: give the customer a little time to pay correctly,
+            # without going past the sales cutoff before departure.
+            latest = booking.outbound.departure - booking_services.MIN_LEAD
+            new_expiry = min(max(booking.expires_at, payment.decided_at + EXTRA_TIME_AFTER_REJECTION), latest)
+            if new_expiry != booking.expires_at:
+                booking.expires_at = new_expiry
+                booking.save(update_fields=["expires_at"])
+        audit.record("payment.rejected", payment, request=request, before={"status": "DECLARED"},
+                     after={"status": "REJECTED", "reason": reason, "booking": booking.pnr})
+    return payment

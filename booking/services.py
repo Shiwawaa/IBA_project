@@ -77,8 +77,9 @@ def expire_holds(now=None):
     """Annule les réservations non payées à échéance et libère leurs places."""
     now = now or timezone.now()
     with transaction.atomic():
+        # A booking whose payment is being checked by IBA is not expired: the hold is paused.
         for booking in Booking.objects.select_for_update().filter(
-                status=Booking.Status.PENDING, expires_at__lte=now):
+                status=Booking.Status.PENDING, expires_at__lte=now).exclude(payments__status="DECLARED"):
             _release(booking)
             booking.status = Booking.Status.EXPIRED
             booking.save(update_fields=["status"])
@@ -95,6 +96,8 @@ def cancel_booking(booking, allowed=(Booking.Status.PENDING, Booking.Status.CONF
         booking = Booking.objects.select_for_update().get(pk=booking.pk)
         if booking.status not in allowed:
             raise BookingError(_("Cette réservation ne peut plus être annulée."))
+        if booking.payments.filter(status="DECLARED").exists():
+            raise BookingError(_("Un paiement est en cours de vérification : il doit d'abord être confirmé ou refusé."))  # noqa: E501
         before = booking.status
         _release(booking)
         booking.status = Booking.Status.CANCELLED
