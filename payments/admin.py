@@ -20,7 +20,8 @@ class PaymentMethodAdmin(AuditedAdminMixin, admin.ModelAdmin):
 class PaymentAdmin(admin.ModelAdmin):
     """Read-only: payments are confirmed or refused in the console (/console/paiements/), never edited."""
 
-    list_display = ("declared_at", "booking", "invoice", "method", "amount_xaf", "status", "receipt_number",
+    list_display = ("declared_at", "booking", "invoice", "visa_application", "method", "amount_xaf", "status",
+                    "receipt_number",
                     "decided_by")
     list_filter = ("status", "method")
     search_fields = ("booking__pnr", "invoice__number", "payer_reference", "receipt_number")

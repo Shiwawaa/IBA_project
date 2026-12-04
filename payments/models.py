@@ -60,11 +60,13 @@ class Payment(models.Model):
         CONFIRMED = "CONFIRMED", "Confirmé"
         REJECTED = "REJECTED", "Refusé"
 
-    # What is paid: a booking (paid immediately) OR a company invoice (credit). Exactly one of the two.
+    # What is paid: a booking, a company invoice (credit) or a visa application fee. Exactly one.
     booking = models.ForeignKey("booking.Booking", on_delete=models.PROTECT, related_name="payments",
                                 null=True, blank=True, verbose_name="Réservation")
     invoice = models.ForeignKey("billing.Invoice", on_delete=models.PROTECT, related_name="payments",
                                 null=True, blank=True, verbose_name="Facture")
+    visa_application = models.ForeignKey("visas.VisaApplication", on_delete=models.PROTECT, related_name="payments",
+                                         null=True, blank=True, verbose_name="Demande de visa")
     method = models.ForeignKey(PaymentMethod, on_delete=models.PROTECT, related_name="payments",
                                verbose_name="Moyen de paiement")
     amount_xaf = models.PositiveBigIntegerField("Montant (XAF)")
@@ -94,10 +96,13 @@ class Payment(models.Model):
                                     name="one_declared_payment_per_booking"),
             models.UniqueConstraint(fields=["invoice"], condition=models.Q(status="DECLARED"),
                                     name="one_declared_payment_per_invoice"),
+            models.UniqueConstraint(fields=["visa_application"], condition=models.Q(status="DECLARED"),
+                                    name="one_declared_payment_per_visa"),
             models.CheckConstraint(
-                condition=(models.Q(booking__isnull=False, invoice__isnull=True)
-                           | models.Q(booking__isnull=True, invoice__isnull=False)),
-                name="payment_for_booking_xor_invoice"),
+                condition=(models.Q(booking__isnull=False, invoice__isnull=True, visa_application__isnull=True)
+                           | models.Q(booking__isnull=True, invoice__isnull=False, visa_application__isnull=True)
+                           | models.Q(booking__isnull=True, invoice__isnull=True, visa_application__isnull=False)),
+                name="payment_for_exactly_one_subject"),
         ]
 
     def __str__(self):
@@ -105,8 +110,10 @@ class Payment(models.Model):
 
     @property
     def subject(self):
-        """What was paid, for display: the booking PNR or the invoice number."""
-        return self.booking.pnr if self.booking_id else self.invoice.number
+        """What was paid, for display: booking PNR, invoice number or visa application reference."""
+        if self.booking_id:
+            return self.booking.pnr
+        return self.invoice.number if self.invoice_id else self.visa_application.reference
 
 
 class ReceiptCounter(models.Model):
