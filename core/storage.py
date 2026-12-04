@@ -11,10 +11,9 @@ import uuid
 
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured, ValidationError
-from django.core.files.storage import InvalidStorageError, storages
+from django.core.files.storage import InvalidStorageError, Storage, storages
 from django.http import FileResponse, HttpResponseRedirect
 from django.utils.deconstruct import deconstructible
-from django.utils.functional import LazyObject
 from django.utils.translation import gettext as _
 
 # extension -> (content type, accepted first bytes)
@@ -36,14 +35,42 @@ def private_storage():
             "Les documents privés ne sont jamais enregistrés sur le disque du serveur en ligne.") from None
 
 
-class _LazyPrivateStorage(LazyObject):
-    """Resolved on first real use, so a site without a private bucket still starts (uploads then refuse)."""
+class _DeferredPrivateStorage(Storage):
+    """A Storage that looks up the "private" storage only when a file is really read or written.
 
-    def _setup(self):
-        self._wrapped = private_storage()
+    FileField checks isinstance(storage, Storage) when models load; a real subclass keeps that check from
+    touching the configuration, so a site without a private bucket still starts (uploads then refuse).
+    """
+
+    def _target(self):
+        return private_storage()
+
+    def _open(self, name, mode="rb"):
+        return self._target().open(name, mode)
+
+    def _save(self, name, content):
+        return self._target().save(name, content)
+
+    def get_available_name(self, name, max_length=None):
+        return self._target().get_available_name(name, max_length=max_length)
+
+    def delete(self, name):
+        return self._target().delete(name)
+
+    def exists(self, name):
+        return self._target().exists(name)
+
+    def size(self, name):
+        return self._target().size(name)
+
+    def url(self, name):
+        return self._target().url(name)
+
+    def path(self, name):
+        return self._target().path(name)
 
 
-_LAZY_PRIVATE = _LazyPrivateStorage()
+_LAZY_PRIVATE = _DeferredPrivateStorage()
 
 
 def private_storage_for_fields():

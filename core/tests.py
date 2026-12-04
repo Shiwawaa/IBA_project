@@ -200,3 +200,17 @@ class DefaultDenyTests(TestCase):
         from .permissions import STAFF_GROUPS
         self.assertEqual(set(Group.objects.filter(name__in=STAFF_GROUPS).values_list("name", flat=True)),
                          set(STAFF_GROUPS))
+
+
+class DeferredPrivateStorageTests(TestCase):
+    def test_fields_load_without_bucket_but_saving_refuses(self):
+        from django.core.exceptions import ImproperlyConfigured
+
+        from .storage import private_storage_for_fields
+        storages = {
+            "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+            "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+        }
+        storage = private_storage_for_fields()          # what FileField receives when models load
+        with override_settings(STORAGES=storages), self.assertRaises(ImproperlyConfigured):
+            storage.save("payment-proofs/x.pdf", ContentFile(PDF))
