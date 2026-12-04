@@ -56,7 +56,6 @@ class ConsolePaymentTests(PrivateFilesTestCase):
         self.assertContains(self.client.get(reverse("console:payments")), self.booking.pnr)
         response = self.client.get(self.urls()["proof"])
         self.assertEqual(b"".join(response.streaming_content), PDF)
-        response.close()
         self.assertEqual(self.client.post(self.urls()["confirm"]).status_code, 403)
         self.payment.refresh_from_db()
         self.assertEqual(self.payment.status, "DECLARED")
@@ -136,7 +135,6 @@ class TicketTests(PrivateFilesTestCase):
         session.save()
         response = self.client.get(download)
         self.assertEqual(b"".join(response.streaming_content), PDF)
-        response.close()
 
     def test_fake_ticket_file_is_refused(self):
         booking_services.mark_paid(self.booking)

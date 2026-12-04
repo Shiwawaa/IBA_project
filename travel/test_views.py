@@ -135,5 +135,4 @@ class ConsoleNotebookTests(NotebookPageTests):
         self.assertContains(self.client.get(reverse("console:booking_detail", args=[self.booking.pnr])), "à compléter")
         response = self.client.get(url)
         self.assertEqual(b"".join(response.streaming_content), PDF)
-        response.close()
         self.assertTrue(AuditLog.objects.filter(action="travel.scan_viewed").exists())

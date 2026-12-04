@@ -56,7 +56,8 @@ class PrivateStorageTests(TestCase):
             self.assertEqual(response.status_code, 200)
             self.assertEqual(b"".join(response.streaming_content), PDF)
             self.assertIn("no-store", response["Cache-Control"])
-            response.close()
+            # Close the file only: response.close() would end the "request" and close the DB connection.
+            response.file_to_stream.close()
 
     def test_without_private_storage_nothing_is_saved(self):
         from django.core.exceptions import ImproperlyConfigured

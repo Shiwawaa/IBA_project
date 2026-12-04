@@ -169,7 +169,6 @@ class PageTests(VisaTestCase):
         self.assertContains(page, reverse("visas:granted_visa", args=[app.reference]))
         download = self.client.get(reverse("visas:granted_visa", args=[app.reference]))
         self.assertEqual(b"".join(download.streaming_content), PDF)
-        download.close()
 
     def test_other_customer_cannot_see_or_change_an_application(self):
         from django.urls import reverse
@@ -202,7 +201,6 @@ class ConsoleTests(VisaTestCase):
         doc = self.app.documents.first()
         response = self.client.get(reverse("console:visa_document", args=[self.app.reference, doc.pk]))
         self.assertEqual(b"".join(response.streaming_content), PDF)
-        response.close()
         self.client.post(url, {"action": "docs", "message": ""})
         self.app.refresh_from_db()
         self.assertEqual(self.app.status, S.SUBMITTED)                       # message required
