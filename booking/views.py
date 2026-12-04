@@ -12,6 +12,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
 from accounts.services import active_membership, get_profile
+from billing import credit
 from core import audit
 from core.permissions import public
 from core.storage import private_file_response
@@ -189,6 +190,11 @@ def checkout(request):
     except ValueError as exc:
         return render(request, "booking/checkout.html", {"fatal": str(exc)}, status=400)
     ctx.update(errors=[], values=data if request.method == "POST" else _account_contact(request.user))
+    membership = active_membership(request.user)
+    if membership and membership.company.credit_limit_xaf > 0:
+        available = credit.available_credit(membership.company)
+        ctx.update(credit_company=membership.company, credit_available=available,
+                   credit_fits=ctx["total"] <= available)
     if request.method == "POST":
         passengers, errors = [], []
         for row in ctx["rows"]:
@@ -209,11 +215,11 @@ def checkout(request):
         if not errors:
             try:
                 customer = request.user if request.user.is_authenticated else None
-                membership = active_membership(request.user)
                 booking = services.create_booking(
                     outbound_id=ctx["out"].pk, inbound_id=ctx["inn"].pk if ctx["inn"] else None,
                     passengers=passengers, email=email, phone=phone,
-                    customer=customer, company=membership.company if membership else None)
+                    customer=customer, company=membership.company if membership else None,
+                    on_credit=bool(membership) and data.get("payment_mode") == "CREDIT")
             except services.BookingError as exc:
                 errors.append(str(exc))
             else:

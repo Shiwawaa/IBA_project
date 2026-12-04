@@ -96,6 +96,8 @@ def cancel_booking(booking, allowed=(Booking.Status.PENDING, Booking.Status.CONF
         booking = Booking.objects.select_for_update().get(pk=booking.pk)
         if booking.status not in allowed:
             raise BookingError(_("Cette réservation ne peut plus être annulée."))
+        if hasattr(booking, "invoice_line"):
+            raise BookingError(_("Cette réservation est déjà facturée : contactez la comptabilité."))
         if booking.payments.filter(status="DECLARED").exists():
             raise BookingError(_("Un paiement est en cours de vérification : il doit d'abord être confirmé ou refusé."))  # noqa: E501
         before = booking.status
@@ -141,10 +143,14 @@ def find_booking(pnr, surname):
 
 
 @transaction.atomic
-def create_booking(*, outbound_id, inbound_id, passengers, email, phone, customer=None, company=None):
+def create_booking(*, outbound_id, inbound_id, passengers, email, phone, customer=None, company=None,
+                   on_credit=False):
     """Crée la réservation et bloque les places. Tout ou rien.
 
     `customer` / `company`: the logged-in account and its company, if any (both optional).
+    `on_credit`: billed to `company` on its next invoice. Checked against the credit limit with the
+    company row locked, so two simultaneous bookings cannot both use the last of the credit.
+    The booking is then confirmed at once (no payment hold).
     """
     expire_holds()
     seats = len(passengers)
@@ -169,11 +175,24 @@ def create_booking(*, outbound_id, inbound_id, passengers, email, phone, custome
 
     total = seats * (out.price_xaf + (inn.price_xaf if inn else 0))
     expires = min(now + timedelta(hours=HOLD_HOURS), out.departure - timedelta(hours=2))
+    status, mode = Booking.Status.PENDING, Booking.PaymentMode.PREPAID
+    if on_credit:
+        from accounts.models import Company
+        from billing import credit
+        if company is None:
+            raise BookingError(_("Le paiement à crédit est réservé aux comptes entreprise."))
+        company = Company.objects.select_for_update().get(pk=company.pk)
+        if not credit.fits(company, total):
+            raise BookingError(_("Cette réservation dépasse le crédit disponible de votre entreprise. Payez-la maintenant ou contactez IBA."))  # noqa: E501
+        status, mode = Booking.Status.CONFIRMED, Booking.PaymentMode.CREDIT
     booking = Booking.objects.create(
         pnr=_new_pnr(), outbound=out, inbound=inn, passengers_count=seats,
         total_xaf=total, contact_email=email, contact_phone=phone, expires_at=expires,
-        customer=customer, company=company,
+        customer=customer, company=company, status=status, payment_mode=mode,
     )
+    if on_credit:
+        audit.record("booking.on_credit", booking, actor=customer,
+                     after={"company": company.name, "total_xaf": total})
     Passenger.objects.bulk_create(
         Passenger(booking=booking, first_name=p["first_name"], last_name=p["last_name"])
         for p in passengers

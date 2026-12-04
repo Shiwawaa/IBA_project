@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "locale" / "en" / "LC_MESSAGES"
-SOURCE_DIRS = [ROOT / "website", ROOT / "booking", ROOT / "console", ROOT / "core", ROOT / "accounts",
+SOURCE_DIRS = [ROOT / "website", ROOT / "booking", ROOT / "console", ROOT / "core", ROOT / "accounts", ROOT / "billing",
                ROOT / "payments"]
 
 
@@ -514,6 +514,14 @@ TRANSLATIONS = {
     "le billet ne peut etre emis que pour une reservation payee.": "A ticket can only be issued for a paid booking.",
     "telecharger mon billet": "Download my ticket",
     "votre billet electronique pour la reservation %(pnr)s est disponible. telechargez-le depuis votre reservation :": "Your e-ticket for booking %(pnr)s is available. Download it from your booking:",
+    "cette reservation depasse le credit disponible de votre entreprise. payez-la maintenant ou contactez iba.": "This booking exceeds your company's available credit. Pay for it now or contact IBA.",
+    "cette reservation est deja facturee : contactez la comptabilite.": "This booking has already been invoiced: contact accounting.",
+    "credit disponible : %(amount)s.": "Available credit: %(amount)s.",
+    "facturation a %(company)s impossible : credit disponible %(amount)s, insuffisant pour cette reservation.": "Cannot bill %(company)s: available credit %(amount)s is not enough for this booking.",
+    "facturer a %(company)s (facture de fin de periode)": "Bill %(company)s (end-of-period invoice)",
+    "le paiement a credit est reserve aux comptes entreprise.": "Payment on credit is for company accounts only.",
+    "payer maintenant (orange money, momo, virement...)": "Pay now (Orange Money, MoMo, transfer…)",
+    "reservation confirmee, facturee a %(company)s : elle figurera sur la facture de la periode.": "Booking confirmed, billed to %(company)s: it will appear on the invoice for the period.",
 }
 
 

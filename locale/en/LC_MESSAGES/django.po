@@ -172,6 +172,12 @@ msgstr "This payment has already been processed."
 msgid "Ce vol n'existe plus."
 msgstr "This flight no longer exists."
 
+msgid "Cette réservation dépasse le crédit disponible de votre entreprise. Payez-la maintenant ou contactez IBA."
+msgstr "This booking exceeds your company's available credit. Pay for it now or contact IBA."
+
+msgid "Cette réservation est déjà facturée : contactez la comptabilité."
+msgstr "This booking has already been invoiced: contact accounting."
+
 msgid "Cette réservation ne peut plus être annulée."
 msgstr "This booking can no longer be cancelled."
 
@@ -255,6 +261,9 @@ msgstr "Contact details, language, password."
 
 msgid "Croisières"
 msgstr "Cruises"
+
+msgid "Crédit disponible : %(amount)s."
+msgstr "Available credit: %(amount)s."
 
 msgid "Créer mon compte"
 msgstr "Create my account"
@@ -360,6 +369,12 @@ msgstr "Expired"
 
 msgid "Explorez les côtes africaines autrement, en toute sérénité."
 msgstr "Explore the African coast differently, with complete peace of mind."
+
+msgid "Facturation à %(company)s impossible : crédit disponible %(amount)s, insuffisant pour cette réservation."
+msgstr "Cannot bill %(company)s: available credit %(amount)s is not enough for this booking."
+
+msgid "Facturer à %(company)s (facture de fin de période)"
+msgstr "Bill %(company)s (end-of-period invoice)"
 
 msgid "Faite sans être connecté."
 msgstr "Made without being signed in."
@@ -558,6 +573,9 @@ msgstr "The agency's WhatsApp number is not configured yet. Contact us from the 
 
 msgid "Le paiement en ligne n'est pas encore disponible. Contactez IBA pour payer votre réservation."
 msgstr "Online payment is not available yet. Contact IBA to pay for your booking."
+
+msgid "Le paiement à crédit est réservé aux comptes entreprise."
+msgstr "Payment on credit is for company accounts only."
 
 msgid "Le retour doit être après le départ"
 msgstr "The return must be after departure"
@@ -799,6 +817,9 @@ msgstr "Pay for the booking"
 msgid "Payer maintenant"
 msgstr "Pay now"
 
+msgid "Payer maintenant (Orange Money, MoMo, virement…)"
+msgstr "Pay now (Orange Money, MoMo, transfer…)"
+
 msgid "Payez comme vous voulez"
 msgstr "Pay however you like"
 
@@ -921,6 +942,9 @@ msgstr "Quick reply · opens WhatsApp"
 
 msgid "Réservation"
 msgstr "Booking"
+
+msgid "Réservation confirmée, facturée à %(company)s : elle figurera sur la facture de la période."
+msgstr "Booking confirmed, billed to %(company)s: it will appear on the invoice for the period."
 
 msgid "Réservation d'hôtels"
 msgstr "Hotel booking"

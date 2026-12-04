@@ -31,7 +31,10 @@
       </div>
       {% endif %}
     {% elif b.status == "CONFIRMED" %}
-      <p class="bkp-ok">{% trans "Paiement reçu le" %} {{ b.paid_at|date:"j F Y" }}. {% trans "Pour toute modification ou annulation, contactez l'agence à" %} <a href="mailto:{{ iba.email }}">{{ iba.email }}</a> {% trans "en indiquant votre numéro de réservation." %}</p>
+      {% if b.payment_mode == "CREDIT" %}
+      <p class="bkp-ok">{% blocktrans with company=b.company.name %}Réservation confirmée, facturée à {{ company }} : elle figurera sur la facture de la période.{% endblocktrans %}
+      {% else %}
+      <p class="bkp-ok">{% trans "Paiement reçu le" %} {{ b.paid_at|date:"j F Y" }}.{% endif %} {% trans "Pour toute modification ou annulation, contactez l'agence à" %} <a href="mailto:{{ iba.email }}">{{ iba.email }}</a> {% trans "en indiquant votre numéro de réservation." %}</p>
       <div class="pay-actions">
         {% if b.ticket_file %}<a class="bkp-btn" href="{% url 'booking:ticket' b.pnr %}">{% trans "Télécharger mon billet" %}</a>{% else %}<p class="pay-status">{% trans "IBA prépare votre billet : vous le recevrez par e-mail et pourrez le télécharger ici." %}</p>{% endif %}
         {% if has_receipt %}<a class="bkp-link" href="{% url 'payments:receipt' b.pnr %}">{% trans "Voir mon reçu" %}</a>{% endif %}

@@ -38,6 +38,18 @@
         <label>{% trans "E-mail" %}<input type="email" name="email" value="{{ values.email }}" autocomplete="email" required /></label>
         <label>{% trans "Téléphone" %}<input type="tel" name="phone" value="{{ values.phone }}" autocomplete="tel" placeholder="+237 6XX XX XX XX" required /></label>
       </fieldset>
+      {% if credit_company %}
+      <fieldset class="bkp-fieldset">
+        <legend>{% trans "Paiement" %}</legend>
+        <label class="bkp-radio"><input type="radio" name="payment_mode" value="PREPAID"{% if values.payment_mode != "CREDIT" %} checked{% endif %} /> {% trans "Payer maintenant (Orange Money, MoMo, virement…)" %}</label>
+        {% if credit_fits %}
+        <label class="bkp-radio"><input type="radio" name="payment_mode" value="CREDIT"{% if values.payment_mode == "CREDIT" %} checked{% endif %} /> {% blocktrans with company=credit_company.name %}Facturer à {{ company }} (facture de fin de période){% endblocktrans %}</label>
+        <small>{% blocktrans with amount=credit_available|price:"XAF" %}Crédit disponible : {{ amount }}.{% endblocktrans %}</small>
+        {% else %}
+        <small>{% blocktrans with company=credit_company.name amount=credit_available|price:"XAF" %}Facturation à {{ company }} impossible : crédit disponible {{ amount }}, insuffisant pour cette réservation.{% endblocktrans %}</small>
+        {% endif %}
+      </fieldset>
+      {% endif %}
       <button class="bkp-btn" type="submit">{% trans "Réserver et bloquer mes places" %}</button>
     </form>
 

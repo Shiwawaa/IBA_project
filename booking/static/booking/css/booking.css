@@ -149,3 +149,5 @@
 .pay-status { margin: 18px 0 0; padding: 14px 16px; border-radius: 12px; background: #e8f1fb; color: #0b4a87; line-height: 1.6; }
 .pay-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 16px; }
 @media (max-width: 560px) { .pay .bkp-head { flex-direction: column; align-items: flex-start; } .pay-amount { text-align: left; } }
+.bkp-radio { display: flex !important; align-items: center; gap: 10px; flex-direction: row !important; font-weight: 600; }
+.bkp-radio input { width: 18px !important; height: 18px; accent-color: var(--navy); }
