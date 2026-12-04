@@ -71,7 +71,9 @@ class PrivateStorageTests(TestCase):
 class AuditLogTests(TestCase):
     def setUp(self):
         from django.contrib.auth import get_user_model
+        from django.contrib.auth.models import Group
         self.user = get_user_model().objects.create_user("agent@iba.test", password="correct-horse-battery")
+        self.user.groups.add(Group.objects.get(name="Agent"))
 
     def test_entries_cannot_be_edited_or_deleted(self):
         from .audit import record
@@ -134,3 +136,67 @@ class LoginProtectionTests(TestCase):
         self.assertNotEqual(settings.ADMIN_URL, "admin/")
         self.assertEqual(self.client.get("/admin/").status_code, 404)
         self.assertEqual(self.client.get("/" + settings.ADMIN_URL).status_code, 302)  # to the admin login
+
+
+def _all_url_patterns(patterns=None, prefix="", namespace=""):
+    """(route, callback, namespace) for every URL of the project, includes expanded."""
+    from django.urls import URLPattern, URLResolver, get_resolver
+    for p in (patterns if patterns is not None else get_resolver().url_patterns):
+        if isinstance(p, URLPattern):
+            yield prefix + str(p.pattern), p.callback, namespace
+        elif isinstance(p, URLResolver):
+            yield from _all_url_patterns(p.url_patterns, prefix + str(p.pattern), p.namespace or namespace)
+
+
+class DefaultDenyTests(TestCase):
+    """Every page must declare who may open it (core.permissions)."""
+
+    # Django's own pages, protected by Django itself.
+    EXEMPT_NAMESPACES = {"admin"}
+    EXEMPT_ROUTES = {"i18n/setlang/"}
+
+    def test_every_view_declares_its_access(self):
+        missing = []
+        for route, callback, namespace in _all_url_patterns():
+            if namespace in self.EXEMPT_NAMESPACES or route in self.EXEMPT_ROUTES or route.startswith("^media"):
+                continue
+            if getattr(callback, "iba_access", None) not in ("public", "customer", "staff"):
+                missing.append(route)
+        self.assertEqual(missing, [], "Views without @public / @customer_required / @staff_required")
+
+    def test_staff_pages_matrix(self):
+        """Every staff page without URL arguments: visitor -> login, customer -> 403, staff -> 200."""
+        from django.contrib.auth import get_user_model
+        from django.contrib.auth.models import Group
+
+        from .permissions import AGENT
+        User = get_user_model()
+        customer = User.objects.create_user("client@iba.test", password="correct-horse-battery")
+        agent = User.objects.create_user("agent@iba.test", password="correct-horse-battery")
+        agent.groups.add(Group.objects.get(name=AGENT))
+        boss = User.objects.create_superuser("boss@iba.test", "pw-not-used-12")
+        staff_routes = [route for route, cb, _ns in _all_url_patterns()
+                        if getattr(cb, "iba_access", None) == "staff" and "<" not in route]
+        self.assertIn("console/", staff_routes)
+        for route in staff_routes:
+            url = "/" + route
+            self.client.logout()
+            self.assertEqual(self.client.get(url).status_code, 302, url)
+            for user, expected in ((customer, 403), (agent, 200), (boss, 200)):
+                self.client.force_login(user)
+                self.assertEqual(self.client.get(url).status_code, expected, (url, user.email))
+
+    def test_customer_cannot_log_into_the_console(self):
+        from django.contrib.auth import get_user_model
+        get_user_model().objects.create_user("client@iba.test", password="correct-horse-battery")
+        response = self.client.post("/console/login/", {"username": "client@iba.test",
+                                                        "password": "correct-horse-battery"})
+        self.assertEqual(response.status_code, 200)        # form shown again with the usual error
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_staff_groups_exist(self):
+        from django.contrib.auth.models import Group
+
+        from .permissions import STAFF_GROUPS
+        self.assertEqual(set(Group.objects.filter(name__in=STAFF_GROUPS).values_list("name", flat=True)),
+                         set(STAFF_GROUPS))

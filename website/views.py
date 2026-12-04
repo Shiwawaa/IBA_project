@@ -7,21 +7,26 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
+from core.permissions import public
+
 from .forms import OTHER, ContactForm
 from .models import ContactMessage, Service, StaffMember
 
 log = logging.getLogger(__name__)
 
 
+@public
 def home(request):
     return render(request, "website/home.html")
 
 
+@public
 def services(request):
     return render(request, "website/services.html", {
         "active": "services", "services": Service.objects.filter(is_active=True)})
 
 
+@public
 def team(request):
     return render(request, "website/team.html", {
         "active": "team", "members": StaffMember.objects.filter(is_active=True)})
@@ -53,6 +58,7 @@ def _send_to_iba(msg):
     return bool(sent)
 
 
+@public
 def contact(request):
     services_qs = list(Service.objects.filter(is_active=True))
     subjects = [(s.title, s.display_title) for s in services_qs]

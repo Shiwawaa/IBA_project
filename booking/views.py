@@ -12,6 +12,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
 from core import audit
+from core.permissions import public
 
 from . import services
 from .models import Airport, Booking, Flight
@@ -32,6 +33,7 @@ def _airport_dict(a, served=False):
 
 
 # ------------------------------------------------------------------ API --
+@public
 @require_GET
 def airports_api(request):
     """Suggestions d'aéroports (tous les aéroports IATA du monde, recherche sans accents).
@@ -62,6 +64,7 @@ def airports_api(request):
     return JsonResponse({"results": [_airport_dict(a, a.code in served) for a in rows]})
 
 
+@public
 @require_GET
 def dates_api(request):
     origin = request.GET.get("origin", "").upper()
@@ -132,6 +135,7 @@ def _remember(request, pnr):
 
 
 # ---------------------------------------------------------------- pages --
+@public
 def results(request):
     try:
         p = _search_params(request.GET)
@@ -179,6 +183,7 @@ def _checkout_context(data):
             "rows": [{"i": i, "first": "", "last": ""} for i in range(adults)]}
 
 
+@public
 def checkout(request):
     data = request.POST if request.method == "POST" else request.GET
     try:
@@ -217,6 +222,7 @@ def checkout(request):
     return render(request, "booking/checkout.html", ctx)
 
 
+@public
 @require_POST
 def manage_lookup(request):
     now = time.time()
@@ -242,6 +248,7 @@ def manage_lookup(request):
     return JsonResponse({"ok": True, "url": url}) if _is_xhr(request) else redirect(url)
 
 
+@public
 def detail(request, pnr):
     services.expire_holds()
     booking = get_object_or_404(
@@ -255,6 +262,7 @@ def detail(request, pnr):
     })
 
 
+@public
 @require_POST
 def cancel(request, pnr):
     booking = get_object_or_404(Booking, pnr=pnr.upper())

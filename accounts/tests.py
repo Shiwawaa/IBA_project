@@ -18,7 +18,9 @@ class UserModelTests(TestCase):
         self.assertIsNone(boss.email_verified_at)
 
     def test_login_form_accepts_any_case(self):
-        get_user_model().objects.create_user("agent@iba.test", password="correct-horse-battery")
+        from django.contrib.auth.models import Group
+        agent = get_user_model().objects.create_user("agent@iba.test", password="correct-horse-battery")
+        agent.groups.add(Group.objects.get(name="Agent"))
         response = self.client.post("/console/login/", {"username": "AGENT@iba.test",
                                                         "password": "correct-horse-battery"})
         self.assertEqual(response.status_code, 302)
