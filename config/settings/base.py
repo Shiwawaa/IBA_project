@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     'console',
     'booking',
     'payments',
+    'billing',
 ]
 
 MIDDLEWARE = [

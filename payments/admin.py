@@ -20,10 +20,11 @@ class PaymentMethodAdmin(AuditedAdminMixin, admin.ModelAdmin):
 class PaymentAdmin(admin.ModelAdmin):
     """Read-only: payments are confirmed or refused in the console (/console/paiements/), never edited."""
 
-    list_display = ("declared_at", "booking", "method", "amount_xaf", "status", "receipt_number", "decided_by")
+    list_display = ("declared_at", "booking", "invoice", "method", "amount_xaf", "status", "receipt_number",
+                    "decided_by")
     list_filter = ("status", "method")
-    search_fields = ("booking__pnr", "payer_reference", "receipt_number")
-    list_select_related = ("booking", "method", "decided_by")
+    search_fields = ("booking__pnr", "invoice__number", "payer_reference", "receipt_number")
+    list_select_related = ("booking", "invoice", "method", "decided_by")
     date_hierarchy = "declared_at"
 
     def has_add_permission(self, request):

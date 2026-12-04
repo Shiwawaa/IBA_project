@@ -60,8 +60,11 @@ class Payment(models.Model):
         CONFIRMED = "CONFIRMED", "Confirmé"
         REJECTED = "REJECTED", "Refusé"
 
+    # What is paid: a booking (paid immediately) OR a company invoice (credit). Exactly one of the two.
     booking = models.ForeignKey("booking.Booking", on_delete=models.PROTECT, related_name="payments",
-                                verbose_name="Réservation")
+                                null=True, blank=True, verbose_name="Réservation")
+    invoice = models.ForeignKey("billing.Invoice", on_delete=models.PROTECT, related_name="payments",
+                                null=True, blank=True, verbose_name="Facture")
     method = models.ForeignKey(PaymentMethod, on_delete=models.PROTECT, related_name="payments",
                                verbose_name="Moyen de paiement")
     amount_xaf = models.PositiveBigIntegerField("Montant (XAF)")
@@ -89,10 +92,21 @@ class Payment(models.Model):
             # A booking has at most one payment waiting for verification.
             models.UniqueConstraint(fields=["booking"], condition=models.Q(status="DECLARED"),
                                     name="one_declared_payment_per_booking"),
+            models.UniqueConstraint(fields=["invoice"], condition=models.Q(status="DECLARED"),
+                                    name="one_declared_payment_per_invoice"),
+            models.CheckConstraint(
+                condition=(models.Q(booking__isnull=False, invoice__isnull=True)
+                           | models.Q(booking__isnull=True, invoice__isnull=False)),
+                name="payment_for_booking_xor_invoice"),
         ]
 
     def __str__(self):
         return self.receipt_number or f"Paiement {self.pk}"
+
+    @property
+    def subject(self):
+        """What was paid, for display: the booking PNR or the invoice number."""
+        return self.booking.pnr if self.booking_id else self.invoice.number
 
 
 class ReceiptCounter(models.Model):
