@@ -794,15 +794,18 @@ ul {
   position: relative;
 }
 
-.pay-icon {
-  width: 58px;
-  height: 58px;
-  border-radius: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 26px;
+/* Real brand logos on each side of the text (MTN left, Orange right). */
+.pay-brand {
   flex: 0 0 auto;
+  width: 72px;
+  height: 48px;
+  padding: 4px;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 36, 88, 0.08);
+  box-shadow: 0 1px 4px rgba(0, 36, 88, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .pay-body {
@@ -821,28 +824,7 @@ ul {
   color: var(--text-muted);
 }
 
-.pay-logos {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-left: auto;
-  flex-shrink: 0;
-}
-
-.pay-logo {
-  height: 28px;
-  width: auto;
-  max-width: 75px;
-  object-fit: contain;
-  border-radius: 6px;
-  border: 1px solid rgba(0, 36, 88, 0.08);
-  box-shadow: 0 1px 4px rgba(0, 36, 88, 0.06);
-  background: #fff;
-  display: block;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.pay-card:hover .pay-logo {
+.pay-card:hover .pay-brand {
   transform: translateY(-1px);
   box-shadow: 0 3px 8px rgba(0, 36, 88, 0.12);
 }
@@ -911,14 +893,14 @@ ul {
 .footer {
   background: var(--navy);
   color: var(--text-on-navy);
-  padding: 70px 0 30px;
+  padding: 56px 0 26px;
 }
 
 .footer-grid {
   display: grid;
-  grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr));
-  gap: 40px;
-  padding-bottom: 40px;
+  grid-template-columns: 1.3fr repeat(4, minmax(0, 1fr));
+  gap: 32px;
+  padding-bottom: 32px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
@@ -962,15 +944,17 @@ ul {
   font: 700 12px var(--font-body);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
 .footer ul {
   display: grid;
-  gap: 10px;
+  gap: 8px;
 }
 
-.footer ul a {
+.footer ul a,
+.footer ul span {
+  overflow-wrap: anywhere;
   font: 500 13px var(--font-body);
   color: var(--text-on-navy);
   transition: color 0.2s ease;
@@ -984,7 +968,7 @@ ul {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-top: 26px;
+  padding-top: 22px;
   flex-wrap: wrap;
   gap: 12px;
   font: 500 11.5px var(--font-body);
@@ -1084,9 +1068,16 @@ ul {
 /* -------------------------------------------------------- Responsive -- */
 @media (max-width: 1024px) {
   .services-grid,
-  .destinations-grid,
-  .footer-grid {
+  .destinations-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .footer-grid > :first-child {
+    grid-column: 1 / -1;
   }
 
   .guarantees-grid,
@@ -1136,23 +1127,15 @@ ul {
   }
 
   .pay-card {
-    flex-wrap: wrap;
+    padding: 20px 16px;
+    gap: 12px;
   }
 
-  .pay-body {
-    flex: 1 1 calc(100% - 78px);
-  }
-
-  .pay-logos {
-    width: 100%;
-    margin-left: 0;
-    justify-content: flex-end;
-    padding-top: 6px;
-  }
-
-  .pay-logo {
-    height: 24px;
-    border-radius: 5px;
+  .pay-brand {
+    width: 54px;
+    height: 38px;
+    padding: 3px;
+    border-radius: 9px;
   }
 
   .guarantees-visual {
@@ -1162,18 +1145,21 @@ ul {
 
 /* ------------------------------------------------------- Mobile footer -- */
 /*
-  On small screens the footer keeps its columns on the same row:
-  full-width logo, "Pages" + "IBA" (or "Contact us") side by side,
-  then "Legal" with the social icons aligned to its right.
-  Both HTML blocks are "unfolded" (display: contents) so that their
-  children become direct items of the .container grid.
+  On small screens: full-width logo, then "Pages" + "My account" side by side,
+  then "Contact us" on the left with "Legal" and the social icons stacked on the right,
+  and the copyright last. Both HTML blocks are "unfolded" (display: contents) so that
+  their children become direct items of the .container grid.
 */
 @media (max-width: 760px) {
+  .footer {
+    padding-top: 44px;
+  }
+
   .footer .container {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 20px;
-    row-gap: 28px;
+    row-gap: 22px;
   }
 
   .footer-grid,
@@ -1184,6 +1170,26 @@ ul {
   .footer-grid > :first-child {
     grid-column: 1 / -1;
     grid-row: 1;
+  }
+
+  /* Logo and tagline side by side to save height. */
+  .footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .footer-brand .footer-logo {
+    flex: 0 0 auto;
+    margin-bottom: 0;
+  }
+
+  .footer-brand p.tag {
+    margin: 0;
+  }
+
+  .footer ul {
+    gap: 7px;
   }
 
   .footer-grid > :nth-child(2) {
@@ -1198,15 +1204,19 @@ ul {
 
   .footer-grid > :nth-child(4) {
     grid-column: 1;
+    grid-row: 3 / span 2;
+  }
+
+  .footer-grid > :nth-child(5) {
+    grid-column: 2;
     grid-row: 3;
   }
 
-  /* Social links: to the right of "Legal", in 2 rows to stay touch-friendly. */
+  /* Social links: under "Legal", in 2 rows to stay touch-friendly. */
   .footer-socials {
     grid-column: 2;
-    grid-row: 3;
+    grid-row: 4;
     align-self: start;
-    justify-self: end;
     display: grid;
     grid-template-columns: repeat(2, 44px);
     gap: 10px;
@@ -1214,8 +1224,8 @@ ul {
 
   .footer-bottom > span {
     grid-column: 1 / -1;
-    grid-row: 4;
-    padding-top: 22px;
+    grid-row: 5;
+    padding-top: 18px;
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     font: 500 11.5px var(--font-body);
     text-align: left;

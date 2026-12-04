@@ -139,9 +139,6 @@ msgstr "No bookings yet."
 msgid "Autre demande"
 msgstr "Other request"
 
-msgid "Avis voyageurs"
-msgstr "Traveller reviews"
-
 msgid "Aéroport de départ ou d'arrivée invalide."
 msgstr "Invalid departure or arrival airport."
 
@@ -526,9 +523,6 @@ msgstr "File (PDF, JPG or PNG, 4 MB maximum)"
 msgid "Fichier trop volumineux (maximum %(mb)s Mo)."
 msgstr "File too large (maximum %(mb)s MB)."
 
-msgid "Formulaire de contact"
-msgstr "Contact form"
-
 msgid "Frais de service IBA : %(fee)s"
 msgstr "IBA service fee: %(fee)s"
 
@@ -537,9 +531,6 @@ msgstr "IBA service fee: %(fee)s. You will then send the documents requested, th
 
 msgid "Garantie IBA"
 msgstr "IBA Guarantee"
-
-msgid "Garanties"
-msgstr "Guarantees"
 
 msgid "Gérer ma réservation"
 msgstr "Manage my booking"
@@ -606,9 +597,6 @@ msgstr "IBA — Invoice %(number)s (%(company)s)"
 
 msgid "IBA — Facture %(number)s en retard de paiement"
 msgstr "IBA — Invoice %(number)s is overdue"
-
-msgid "IBA — International Business Aviation. Flights, hotels, tours and more: we organise your whole trip."
-msgstr "IBA — International Business Aviation. Flights, hotels, tours and more: we organise your whole trip."
 
 msgid "IBA — Le Nec plus ultra pour votre satisfaction"
 msgstr "IBA — The ultimate in satisfaction"
@@ -1084,9 +1072,6 @@ msgstr "Invalid number: letters and digits only, 5 to 50 characters"
 msgid "N° de reçu"
 msgstr "Receipt no."
 
-msgid "Orange Money"
-msgstr ""
-
 msgid "Ouvrir dans Google Maps"
 msgstr "Open in Google Maps"
 
@@ -1422,9 +1407,6 @@ msgstr "If you did not make this request, simply ignore this message."
 
 msgid "Site officiel :"
 msgstr "Official site:"
-
-msgid "Star Miles"
-msgstr ""
 
 msgid "Statut"
 msgstr "Status"
