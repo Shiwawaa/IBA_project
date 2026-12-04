@@ -802,7 +802,8 @@ ul {
   padding: 4px;
   object-fit: contain;
   background: #fff;
-  border-radius: 12px;
+  border-radius: 14px;
+  overflow: hidden;
   border: 1px solid rgba(0, 36, 88, 0.08);
   box-shadow: 0 1px 4px rgba(0, 36, 88, 0.06);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -905,7 +906,8 @@ ul {
 
 .footer-grid {
   display: grid;
-  grid-template-columns: 1.3fr repeat(4, minmax(0, 1fr));
+  /* Brand · Pages · My account · Contact (wider: hours on one line) · Legal */
+  grid-template-columns: 1.2fr 0.8fr 1fr 1.4fr 1fr;
   gap: 32px;
   padding-bottom: 32px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
@@ -944,6 +946,18 @@ ul {
   font: 500 12.5px/1.7 var(--font-body);
   max-width: 260px;
   color: var(--text-on-navy);
+}
+
+/* Small laptops: narrower columns, so slightly tighter spacing keeps the footer height. */
+@media (min-width: 1025px) and (max-width: 1180px) {
+  .footer-grid {
+    gap: 24px;
+  }
+
+  .footer p.tag {
+    font-size: 12px;
+    line-height: 1.6;
+  }
 }
 
 .footer h4 {
@@ -1142,7 +1156,7 @@ ul {
     width: 54px;
     height: 38px;
     padding: 3px;
-    border-radius: 9px;
+    border-radius: 11px;
   }
 
   .pay-brand--fill {
@@ -1163,14 +1177,15 @@ ul {
 */
 @media (max-width: 760px) {
   .footer {
-    padding-top: 44px;
+    padding-top: 40px;
+    padding-bottom: 22px;
   }
 
   .footer .container {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 20px;
-    row-gap: 22px;
+    row-gap: 16px;
   }
 
   .footer-grid,
@@ -1230,13 +1245,13 @@ ul {
     align-self: start;
     display: grid;
     grid-template-columns: repeat(2, 44px);
-    gap: 10px;
+    gap: 8px;
   }
 
   .footer-bottom > span {
     grid-column: 1 / -1;
     grid-row: 5;
-    padding-top: 18px;
+    padding-top: 14px;
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     font: 500 11.5px var(--font-body);
     text-align: left;
