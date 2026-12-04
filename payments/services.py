@@ -78,6 +78,8 @@ def confirm_payment(payment, *, request=None, note=""):
             raise PaymentError(_("Ce paiement a déjà été refusé."))
         if payment.invoice_id:
             return _confirm_invoice_payment(payment, request=request, note=note)
+        if payment.visa_application_id:
+            return _confirm_visa_payment(payment, request=request, note=note)
         booking = Booking.objects.select_for_update().get(pk=payment.booking_id)
         if booking.status != Booking.Status.PENDING:
             raise PaymentError(_("La réservation n'est plus en attente de paiement (%(status)s) : contactez le client avant toute décision.")  # noqa: E501 (msgid on one line)
@@ -109,6 +111,8 @@ def reject_payment(payment, *, reason, request=None):
             raise PaymentError(_("Ce paiement a déjà été traité."))
         if payment.invoice_id:
             return _reject_invoice_payment(payment, reason=reason, request=request)
+        if payment.visa_application_id:
+            return _reject_visa_payment(payment, reason=reason, request=request)
         booking = Booking.objects.select_for_update().get(pk=payment.booking_id)
         payment.status = Payment.Status.REJECTED
         payment.decided_by = _user(request)
@@ -232,3 +236,71 @@ def record_counter_invoice_payment(invoice, method, amount_xaf, *, reference="",
                      after={"invoice": invoice.number, "method": method.kind, "amount_xaf": amount_xaf,
                             "at_counter": True})
         return confirm_payment(payment, request=request, note=note)
+
+
+# --------------------------------------------------------------------- visas --
+def declare_visa_payment(app, method, *, reference="", proof=None, request=None):
+    """The customer paid the IBA fee of a complete visa application (non-refundable, accepted beforehand)."""
+    from visas import services as visa_services
+    from visas.models import VisaApplication
+    with transaction.atomic():
+        app = VisaApplication.objects.select_for_update().get(pk=app.pk)
+        try:
+            visa_services.check_ready_to_pay(app)
+        except visa_services.VisaError as exc:
+            raise PaymentError(str(exc)) from None
+        if not method.is_active or method.kind == method.Kind.CASH:
+            raise PaymentError(_("Ce moyen de paiement n'est pas disponible."))
+        reference = (reference or "").strip()
+        if method.requires_proof and not proof:
+            raise PaymentError(_("Joignez la preuve du paiement (capture, reçu ou avis de virement)."))
+        if method.requires_proof and not reference:
+            raise PaymentError(_("Indiquez la référence de la transaction."))
+        payment = Payment(visa_application=app, method=method, amount_xaf=app.fee_xaf, payer_reference=reference[:80],
+                          declared_by=_user(request))
+        if proof:
+            payment.proof = proof
+        payment.save()
+        visa_services.on_payment_declared(app)
+        audit.record("payment.declared", payment, request=request,
+                     after={"visa": app.reference, "method": method.kind, "amount_xaf": app.fee_xaf})
+    return payment
+
+
+def _confirm_visa_payment(payment, *, request, note):
+    """Runs inside confirm_payment's transaction, the payment row already locked."""
+    from visas import services as visa_services
+    from visas.models import VisaApplication
+    app = VisaApplication.objects.select_for_update().get(pk=payment.visa_application_id)
+    if app.status != VisaApplication.Status.PAYMENT:
+        raise PaymentError(_("Cette demande de visa n'attend pas de paiement."))
+    now = timezone.now()
+    payment.status = Payment.Status.CONFIRMED
+    payment.decided_by = _user(request)
+    payment.decided_at = now
+    payment.decision_note = (note or "").strip()
+    payment.receipt_number = _next_receipt_number(now)
+    payment.save(update_fields=["status", "decided_by", "decided_at", "decision_note", "receipt_number"])
+    audit.record("payment.confirmed", payment, request=request, before={"status": "DECLARED"},
+                 after={"status": "CONFIRMED", "receipt": payment.receipt_number, "amount_xaf": payment.amount_xaf,
+                        "visa": app.reference})
+    visa_services.on_payment_confirmed(app, request=request)
+    return payment
+
+
+def _reject_visa_payment(payment, *, reason, request):
+    """Runs inside reject_payment's transaction, the payment row already locked."""
+    from visas import services as visa_services
+    from visas.models import VisaApplication
+    app = VisaApplication.objects.select_for_update().get(pk=payment.visa_application_id)
+    payment.status = Payment.Status.REJECTED
+    payment.decided_by = _user(request)
+    payment.decided_at = timezone.now()
+    payment.decision_note = reason
+    payment.save(update_fields=["status", "decided_by", "decided_at", "decision_note"])
+    audit.record("payment.rejected", payment, request=request, before={"status": "DECLARED"},
+                 after={"status": "REJECTED", "reason": reason, "visa": app.reference})
+    if app.status == VisaApplication.Status.PAYMENT:
+        visa_services.on_payment_rejected(app, reason, request=request)
+    transaction.on_commit(lambda: send_payment_decision(payment, request))
+    return payment

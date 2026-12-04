@@ -1,0 +1,11 @@
+{% load i18n %}{% autoescape off %}{% trans "Bonjour," %}
+
+{% blocktrans with ref=a.reference country=a.rule.country.name_fr st=status %}Votre demande de visa {{ ref }} ({{ country }}) : {{ st }}.{% endblocktrans %}
+{% if a.customer_message %}{{ a.customer_message }}{% endif %}
+
+{% trans "Suivre la demande :" %} {{ url }}
+
+{% trans "Rappel : l'octroi du visa appartient exclusivement aux autorités du pays d'accueil. Les frais versés à IBA ne sont pas remboursables." %}
+
+{% trans "L'équipe IBA" %}
+{% endautoescape %}

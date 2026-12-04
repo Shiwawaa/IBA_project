@@ -1,0 +1,10 @@
+{% load i18n %}{% autoescape off %}{% trans "Bonjour," %}
+
+{% blocktrans with ref=a.reference %}IBA n'a pas pu confirmer le paiement des frais de votre demande de visa {{ ref }}.{% endblocktrans %}
+{% trans "Motif :" %} {{ p.decision_note }}
+
+{% trans "Vous pouvez déclarer le paiement à nouveau ici :" %}
+{{ url }}
+
+{% trans "L'équipe IBA" %}
+{% endautoescape %}

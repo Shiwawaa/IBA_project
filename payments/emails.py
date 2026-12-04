@@ -26,6 +26,8 @@ def send_payment_decision(payment, request=None):
     """Called after the decision is committed. A mail failure never undoes the decision; it is logged."""
     if payment.invoice_id:
         return _send_invoice_payment_decision(payment, request)
+    if payment.visa_application_id:
+        return _send_visa_payment_decision(payment, request)
     booking = payment.booking
     site = _site_url(request)
     context = {
@@ -61,3 +63,21 @@ def _send_invoice_payment_decision(payment, request):
         send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, sorted(recipients))
     except Exception:  # noqa: BLE001
         log.exception("Invoice payment e-mail not sent (payment %s)", payment.pk)
+
+
+def _send_visa_payment_decision(payment, request):
+    """Only a refusal needs this e-mail: a confirmation is announced by the visa status e-mail."""
+    if payment.status != "REJECTED":
+        return
+    app = payment.visa_application
+    site = _site_url(request)
+    context = {"p": payment, "a": app, "url": site + reverse("visas:application", args=[app.reference])}
+    profile = getattr(app.customer, "profile", None)
+    language = getattr(profile, "preferred_language", None) or settings.LANGUAGE_CODE
+    with translation.override(language):
+        subject = render_to_string("payments/emails/visa_rejected_subject.txt", context).strip()
+        body = render_to_string("payments/emails/visa_rejected_body.txt", context)
+    try:
+        send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [app.customer.email])
+    except Exception:  # noqa: BLE001
+        log.exception("Visa payment e-mail not sent (payment %s)", payment.pk)
