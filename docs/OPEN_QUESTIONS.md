@@ -1,0 +1,42 @@
+# Questions ouvertes (à valider par la direction d'IBA)
+
+En attendant une réponse, le site applique la **valeur par défaut** indiquée.
+Chaque valeur est modifiable sans réécrire le site, sauf mention contraire.
+
+## Réservations et paiement
+
+| Question | Valeur par défaut actuelle |
+|---|---|
+| Jusqu'à quand vend-on un vol ? Le blocage des places affiché au client dit « 24 h, ou jusqu'à 2 h avant le départ », mais la vente reste ouverte jusqu'à 1 h avant : une réservation faite entre 2 h et 1 h avant le départ est expirée dès sa création. | **Non tranché** — à corriger dès la décision (arrêter la vente 2 h avant est recommandé). |
+| Quand un client déclare un paiement (preuve OM, virement…), le délai de 24 h est-il suspendu jusqu'à la vérification par IBA ? | Oui (phase 2). |
+| « Intégrer l'API » : vols saisis par IBA (comme aujourd'hui) ou connexion en direct à une compagnie / un système de réservation (Amadeus…) ? | Vols saisis par IBA. Une connexion en direct serait un projet séparé (contrats, certification). |
+| Après paiement, qui émet le billet, et comment le client le reçoit-il ? | Un agent IBA émet le billet et le dépose dans la réservation (phase 2). |
+
+## Comptes entreprise, crédit et factures
+
+| Question | Valeur par défaut actuelle |
+|---|---|
+| Que se passe-t-il quand une entreprise dépasse son plafond de crédit ? | Réservation bloquée, sauf accord d'IBA (phase 3). |
+| Délai de paiement des factures ? | 15 jours (réglable par entreprise). |
+| Facturation tous les 15 jours ou tous les mois ? | Mensuelle (réglable par entreprise). |
+| TVA ou frais de service sur les factures ? Format du numéro de facture ? | Aucun : le montant est le prix du billet. Numéro `FA-2026-00001`. |
+| Un responsable d'entreprise voit les réservations de tous les membres ; un simple membre voit seulement les siennes. Est-ce la bonne règle ? | Oui (déjà en place). |
+
+## Visas et carnet de voyage
+
+| Question | Valeur par défaut actuelle |
+|---|---|
+| Frais de service IBA par visa ? | Fixés pays par pays par le personnel. |
+| Passeports non camerounais ? | Passeport camerounais seulement, au début. |
+| Validité minimale du passeport quand le pays ne précise rien ? | 6 mois après la date de retour. |
+| Qui, chez IBA, vérifie régulièrement les conditions d'entrée de chaque pays ? | **Personne n'est désigné.** Un pays non vérifié n'est pas proposé aux clients. |
+| Texte de consentement et durée de conservation des passeports et documents de visa (loi camerounaise sur les données personnelles) ? | **À valider** (avis juridique recommandé) avant la phase 4. |
+| Hébergement : Vercel limite chaque envoi à environ 4,5 Mo. Les scans de passeport doivent rester sous 4 Mo, ou être envoyés directement au stockage, ou le site doit passer sur un serveur (VPS). | Limite de 4 Mo par fichier. Décision à prendre avant la phase 5. |
+
+## Comptes clients (phase 1, en place)
+
+| Question | Valeur par défaut actuelle |
+|---|---|
+| Inscription libre des particuliers ? | Oui, avec confirmation de l'adresse e-mail. Les comptes entreprise sont créés par IBA. |
+| Longueur minimale des mots de passe ? | 10 caractères. |
+| Blocage après échecs de connexion ? | 5 échecs pour un même e-mail depuis une même adresse IP → 15 minutes. |

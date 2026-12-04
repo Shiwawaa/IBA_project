@@ -43,6 +43,10 @@ Vercel → projet → **Settings → Environment Variables**. Cochez **Productio
 | `IBA_ALLOWED_HOSTS` | *(seulement avec un domaine personnalisé)* ex. `iba.cm,www.iba.cm` |
 | `IBA_ADMIN_URL` | *(facultatif)* adresse de l'administration, par défaut `gestion-iba` |
 
+> **Les e-mails sont indispensables** : sans `IBA_SMTP_USER` / `IBA_SMTP_PASSWORD`, les clients ne
+> reçoivent ni le lien de confirmation de leur inscription, ni les invitations, ni les liens « mot de passe
+> oublié » : ils ne peuvent donc pas se connecter.
+
 Ne mettez **jamais** `DJANGO_ENV` sur Vercel (de toute façon, Vercel force la production).
 Les variables de la base et du stockage sont décrites aux étapes 2 et 3.
 
@@ -93,7 +97,7 @@ export DATABASE_URL="postgresql://postgres.xxxx:MOT_DE_PASSE@aws-0-....pooler.su
 python manage.py migrate
 python manage.py loaddata site_content
 pip install airportsdata babel && python manage.py seed_airports
-python manage.py createsuperuser
+python manage.py createsuperuser        # identifiant = votre adresse e-mail
 
 # 3. revenir à la base locale (sinon runserver utiliserait la base en ligne)
 unset DATABASE_URL
@@ -126,7 +130,7 @@ les déploiements de prévisualisation (autres branches) ne touchent jamais à l
 | Build en échec : « DATABASE_URL / POSTGRES_URL manquante » | Base Supabase non reliée au projet (étape 2) |
 | Page « Bad Request (400) » | Domaine personnalisé absent de `IBA_ALLOWED_HOSTS` |
 | Administration introuvable (404) | Elle est à `/gestion-iba/` (ou à l'adresse de `IBA_ADMIN_URL`), pas à `/admin/` |
-| Le formulaire de contact n'envoie rien | `IBA_SMTP_USER` / `IBA_SMTP_PASSWORD` absents ou mot de passe d'application invalide |
+| Le formulaire de contact n'envoie rien, ou les clients ne reçoivent pas l'e-mail de confirmation | `IBA_SMTP_USER` / `IBA_SMTP_PASSWORD` absents ou mot de passe d'application invalide |
 | Erreur 403 « CSRF » à la connexion admin | Domaine absent de `IBA_ALLOWED_HOSTS` |
 | Erreur en envoyant une photo | Variables `MEDIA_S3_*` manquantes ou bucket non public |
 
@@ -140,6 +144,15 @@ Les erreurs du site sont visibles dans Vercel → projet → **Logs**.
   bloquée **15 minutes**. Débloquer plus tôt : `python manage.py axes_reset_username <identifiant>`.
 - Connexions, échecs et actions sur les réservations sont inscrits dans le **journal d'audit**
   (administration → *Sécurité et audit*), qui ne peut être ni modifié ni effacé.
+
+## Comptes clients et entreprises
+
+- Les particuliers créent leur compte sur `/compte/inscription/` et confirment leur adresse e-mail.
+- Les **comptes entreprise** se créent dans l'administration : *Comptes → Entreprises clientes*, puis
+  ajoutez les membres (rôle *Responsable* ou *Réservations*). Créez l'utilisateur **sans mot de passe**,
+  puis action **« Envoyer une invitation »** : le client choisit lui-même son mot de passe.
+- Le personnel IBA se connecte à `/console/` ; ajoutez chaque employé à un groupe *Agent*,
+  *Comptabilité* ou *Administrateur*.
 
 ## Bon à savoir
 

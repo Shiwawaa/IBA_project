@@ -59,11 +59,16 @@ pip install airportsdata babel
 python manage.py seed_airports                  # every IATA airport, for the flight search
 ```
 
-## 7. (Optional) Create an admin / console user
+## 7. Create your admin account
+
+Accounts log in with their **e-mail address** (there is no username).
 
 ```powershell
 python manage.py createsuperuser
 ```
+
+Staff roles are the groups *Agent*, *Comptabilité* and *Administrateur* (created automatically): add a
+staff member to one of them in the admin to give access to the console. A superuser has every role.
 
 ## 8. Start the server
 
@@ -74,8 +79,15 @@ python manage.py runserver
 ## 9. Open in your browser
 
 - Site: http://127.0.0.1:8000/
-- Login: http://127.0.0.1:8000/console/login/
+- Customer area ("Mon espace"): http://127.0.0.1:8000/compte/ (sign up, log in, my bookings, profile)
+- Staff console: http://127.0.0.1:8000/console/login/
 - Django admin: http://127.0.0.1:8000/gestion-iba/ (set `IBA_ADMIN_URL` to change it)
+
+In development, e-mails (sign-up confirmation, password reset, invitations) are **printed in the
+terminal** where `runserver` runs: copy the link from there.
+
+If another local project once ran on port 8000 and installed an offline page in your browser,
+use another port: `python manage.py runserver 8001`.
 
 ## Replace the placeholder assets
 
