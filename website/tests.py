@@ -23,7 +23,10 @@ class SettingsSelectionTests(TestCase):
         import sys
         clean = {k: v for k, v in os.environ.items()
                  if k not in ("DJANGO_ENV", "IBA_SECRET_KEY", "VERCEL", "IBA_PRODUCTION")}
-        clean.update(env, IBA_SQLITE_IN_PLACE="1", DJANGO_SETTINGS_MODULE="config.settings")
+        clean.pop("DATABASE_URL", None)
+        clean.pop("POSTGRES_URL", None)
+        clean.update({"DATABASE_URL": "postgresql://user:pw@localhost:5432/iba"}, **env)
+        clean["DJANGO_SETTINGS_MODULE"] = "config.settings"
         code = "import django; django.setup(); from django.conf import settings; print(settings.DEBUG)"
         return subprocess.run([sys.executable, "-c", code], env=clean, capture_output=True, text=True,
                               cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -33,9 +36,23 @@ class SettingsSelectionTests(TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("IBA_SECRET_KEY", result.stderr)
 
+    def test_production_without_postgres_refuses_to_start(self):
+        result = self._load(DJANGO_ENV="", IBA_SECRET_KEY="test-key-not-secret", DATABASE_URL="")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("DATABASE_URL", result.stderr)
+
     def test_dev_is_opt_in(self):
         self.assertEqual(self._load(DJANGO_ENV="dev").stdout.strip(), "True")
 
     def test_vercel_forces_production_even_with_dev_flag(self):
         result = self._load(DJANGO_ENV="dev", VERCEL="1", IBA_SECRET_KEY="test-key-not-secret")
         self.assertEqual(result.stdout.strip(), "False")
+
+
+class SiteContentFixtureTests(TestCase):
+    def test_fixture_loads_into_an_empty_database(self):
+        from django.core.management import call_command
+        from .models import ContactMessage, Service
+        call_command("loaddata", "site_content", verbosity=0)
+        self.assertEqual(Service.objects.count(), 9)
+        self.assertEqual(ContactMessage.objects.count(), 0)   # no customer data in the fixture

@@ -3,12 +3,11 @@
 List of variables to set: see .env.example and DEPLOIEMENT.md.
 """
 import os
-from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
 
 from .base import *  # noqa: F403
-from .base import BASE_DIR, DATABASE_URL, DATABASES, MIDDLEWARE, STORAGES
+from .base import DATABASE_URL, MIDDLEWARE, STORAGES
 
 SECRET_KEY = os.environ.get("IBA_SECRET_KEY", "")
 if not SECRET_KEY:
@@ -16,29 +15,11 @@ if not SECRET_KEY:
         "Variable d'environnement IBA_SECRET_KEY manquante (voir DEPLOIEMENT.md). "
         "Sur votre PC, ajoutez DJANGO_ENV=dev dans le fichier .env pour le mode développement.")
 if not DATABASE_URL:
-    # --- "Embedded SQLite" mode: the repository's db.sqlite3 file ships with the site. ---
-    # On Vercel the disk is read-only; only /tmp is writable, and each instance
-    # of the site starts from its own copy. So:
-    #   - everything that is READ (services, airports, team…) comes from the committed db.sqlite3;
-    #   - whatever is WRITTEN online is not preserved → the admin is disabled online
-    #     (see config/urls.py): edit content locally, then commit db.sqlite3.
-    SQLITE_SNAPSHOT = True
-    _snapshot = BASE_DIR / "db.sqlite3"
-    if not _snapshot.exists():
-        raise ImproperlyConfigured(
-            "db.sqlite3 introuvable : commitez-le (git add -f db.sqlite3) ou définissez DATABASE_URL (voir DEPLOIEMENT.md).")
-    if os.environ.get("IBA_SQLITE_IN_PLACE") == "1":      # build.py: migrations on the shipped file
-        DATABASES["default"]["NAME"] = _snapshot
-    else:
-        _runtime = Path("/tmp/iba-db.sqlite3")
-        if not _runtime.exists():                        # one copy per instance, made at startup
-            import shutil
-            _partial = _runtime.with_suffix(f".{os.getpid()}.part")
-            shutil.copyfile(_snapshot, _partial)
-            os.replace(_partial, _runtime)               # atomic copy
-        DATABASES["default"]["NAME"] = _runtime
-    # Sessions in a signed cookie: they do not depend on the instance's database copy.
-    SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
+    # The old "embedded SQLite" mode (db.sqlite3 committed and copied to /tmp) is gone:
+    # customer accounts, payments and documents must be stored permanently.
+    raise ImproperlyConfigured(
+        "Variable d'environnement DATABASE_URL (ou POSTGRES_URL) manquante : la production utilise "
+        "PostgreSQL (voir DEPLOIEMENT.md).")
 
 # Allowed domains: those Vercel provides (production, branch, deployment addresses)
 # + your custom domains in IBA_ALLOWED_HOSTS (comma-separated).

@@ -43,25 +43,35 @@ Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
 pip install -r requirements.txt
 ```
 
-## 5. Create the database tables
+## 5. Turn on development mode
+
+The site starts in **production mode by default**. On your PC, copy `.env.example` to `.env`
+and uncomment the line `DJANGO_ENV=dev` (the `.env` file is never committed).
+
+## 6. Create the database and load the content
+
+The local database (`db.sqlite3`) is not in git: it may contain customer data.
 
 ```powershell
 python manage.py migrate
+python manage.py loaddata site_content          # services shown on the site
+pip install airportsdata babel
+python manage.py seed_airports                  # every IATA airport, for the flight search
 ```
 
-## 6. (Optional) Create an admin / console user
+## 7. (Optional) Create an admin / console user
 
 ```powershell
 python manage.py createsuperuser
 ```
 
-## 7. Start the server
+## 8. Start the server
 
 ```powershell
 python manage.py runserver
 ```
 
-## 8. Open in your browser
+## 9. Open in your browser
 
 - Site: http://127.0.0.1:8000/
 - Login: http://127.0.0.1:8000/console/login/

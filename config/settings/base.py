@@ -98,8 +98,6 @@ DATABASES = {
     }
 }
 
-SQLITE_SNAPSHOT = False   # set to True in production without DATABASE_URL (see below)
-
 # PostgreSQL as soon as a database address is provided (Vercel, or on your PC to
 # run migrate / loaddata / createsuperuser against the production database).
 # POSTGRES_URL is the name provided by the Vercel integrations (Supabase, Neon).

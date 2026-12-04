@@ -3,7 +3,10 @@ venv/
 __pycache__/
 *.pyc
 staticfiles/
-# db.sqlite3 et media/ sont versionnés : le site en ligne est livré avec (voir DEPLOIEMENT.md)
+# Base locale : jamais versionnée (elle contient des données de clients).
+# Contenu du site : website/fixtures/site_content.json ; aéroports : manage.py seed_airports
+db.sqlite3
+db.sqlite3-journal
 
 # Secrets et exports de données : ne jamais les versionner
 .env
