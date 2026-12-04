@@ -95,3 +95,52 @@ class ConsolePaymentTests(PrivateFilesTestCase):
         cash.save()
         from payments.forms import DeclarePaymentForm
         self.assertNotIn(cash, DeclarePaymentForm().fields["method"].queryset)
+
+
+class TicketTests(PrivateFilesTestCase):
+    def setUp(self):
+        super().setUp()
+        self.out, _back = make_flights(seats=5)
+        self.booking = booking_services.create_booking(
+            outbound_id=self.out.pk, inbound_id=None, passengers=PAX, email="a@b.cm", phone="+237600000000")
+        self.agent = staff("agent@iba.test", AGENT)
+        self.url = reverse("console:booking_ticket", args=[self.booking.pnr])
+
+    def upload(self, content=PDF):
+        return self.client.post(self.url, {"ticket": SimpleUploadedFile("billet.pdf", content,
+                                                                        content_type="application/pdf")})
+
+    def test_no_ticket_before_payment(self):
+        self.client.force_login(self.agent)
+        self.upload()
+        self.booking.refresh_from_db()
+        self.assertFalse(self.booking.ticket_file)
+
+    def test_agent_issues_ticket_customer_is_told_and_downloads_it(self):
+        from django.core import mail
+
+        from booking.access import SESSION_KEY
+        booking_services.mark_paid(self.booking)
+        self.client.force_login(self.agent)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.upload()
+        self.booking.refresh_from_db()
+        self.assertTrue(self.booking.ticket_file.name.startswith("tickets/"))
+        self.assertIn("billet", mail.outbox[0].subject.lower())
+
+        download = reverse("booking:ticket", args=[self.booking.pnr])
+        self.client.logout()
+        self.assertEqual(self.client.get(download).status_code, 302)               # stranger
+        session = self.client.session
+        session[SESSION_KEY] = [self.booking.pnr]
+        session.save()
+        response = self.client.get(download)
+        self.assertEqual(b"".join(response.streaming_content), PDF)
+        response.close()
+
+    def test_fake_ticket_file_is_refused(self):
+        booking_services.mark_paid(self.booking)
+        self.client.force_login(self.agent)
+        self.upload(content=b"<html>not a pdf</html>")
+        self.booking.refresh_from_db()
+        self.assertFalse(self.booking.ticket_file)

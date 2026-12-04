@@ -133,6 +133,9 @@ msgstr "Invalid departure or arrival airport."
 msgid "Billet émis et garanti"
 msgstr "Ticket issued and guaranteed"
 
+msgid "Bon voyage !"
+msgstr "Have a good trip!"
+
 msgid "Bonjour %(name)s,"
 msgstr "Hello %(name)s,"
 
@@ -391,6 +394,9 @@ msgstr "IBA has received your payment: your booking %(pnr)s is confirmed."
 msgid "IBA n'a pas pu confirmer le paiement déclaré pour votre réservation %(pnr)s."
 msgstr "IBA could not confirm the payment declared for your booking %(pnr)s."
 
+msgid "IBA prépare votre billet : vous le recevrez par e-mail et pourrez le télécharger ici."
+msgstr "IBA is preparing your ticket: you will receive it by email and can download it here."
+
 msgid "IBA vous a ouvert un accès à l'espace client : vous pourrez y réserver vos billets et suivre vos réservations."
 msgstr "IBA has opened access to the customer area for you: you can book your tickets and follow your bookings there."
 
@@ -426,6 +432,9 @@ msgstr "IBA — Payment not confirmed, booking %(pnr)s"
 
 msgid "IBA — Votre accès à l'espace client"
 msgstr "IBA — Your access to the customer area"
+
+msgid "IBA — Votre billet est prêt, réservation %(pnr)s"
+msgstr "IBA — Your ticket is ready, booking %(pnr)s"
 
 msgid "IBA — Vous avez déjà un compte"
 msgstr "IBA — You already have an account"
@@ -510,6 +519,9 @@ msgstr "Language"
 
 msgid "Le Nec plus ultra pour votre satisfaction."
 msgstr "The ultimate in satisfaction."
+
+msgid "Le billet ne peut être émis que pour une réservation payée."
+msgstr "A ticket can only be issued for a paid booking."
 
 msgid "Le bouton WhatsApp ouvre la conversation, mais le message ci-dessus n'est pas pré-rempli avec ce type de lien."
 msgstr "The WhatsApp button opens the chat, but the message above is not pre-filled with this type of link."
@@ -1027,6 +1039,9 @@ msgstr "File type not accepted. Accepted formats: %(types)s."
 msgid "Type de recherche"
 msgstr "Search type"
 
+msgid "Télécharger mon billet"
+msgstr "Download my ticket"
+
 msgid "Téléphone"
 msgstr "Phone"
 
@@ -1095,6 +1110,9 @@ msgstr "Your email address is confirmed. You can now sign in."
 
 msgid "Votre billet vous sera envoyé par IBA."
 msgstr "IBA will send you your ticket."
+
+msgid "Votre billet électronique pour la réservation %(pnr)s est disponible. Téléchargez-le depuis votre réservation :"
+msgstr "Your e-ticket for booking %(pnr)s is available. Download it from your booking:"
 
 msgid "Votre carte d'embarquement pour tout le voyage"
 msgstr "Your boarding pass for the whole journey"

@@ -13,3 +13,13 @@ class StaffAuthenticationForm(AuthenticationForm):
         super().confirm_login_allowed(user)
         if not is_staff_member(user):
             raise self.get_invalid_login_error()
+
+
+class TicketForm(forms.Form):
+    ticket = forms.FileField(label="Billet électronique (PDF, JPG ou PNG, 4 Mo maximum)")
+
+    def clean_ticket(self):
+        from core.storage import validate_upload
+        uploaded = self.cleaned_data["ticket"]
+        validate_upload(uploaded)
+        return uploaded

@@ -4,11 +4,15 @@ from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 
 from booking.models import Booking
+from booking.services import BookingError
+from booking.tickets import attach_ticket
 from core.permissions import ACCOUNTING, ADMINISTRATOR, staff_required, staff_roles
 from core.storage import private_file_response
 from payments import services as payment_services
 from payments.forms import ConfirmForm, CounterPaymentForm, RejectForm
 from payments.models import Payment
+
+from .forms import TicketForm
 
 MONEY_ROLES = (ACCOUNTING, ADMINISTRATOR)   # who may confirm, refuse or take a payment
 
@@ -126,5 +130,32 @@ def booking_detail(request, pnr):
     return render(request, "console/booking_detail.html", {
         "section": "bookings",
         "b": booking, "payments": booking.payments.select_related("method", "decided_by"),
-        "can_take": can_take, "form": form,
+        "can_take": can_take, "form": form, "ticket_form": TicketForm(),
     })
+
+
+@staff_required()
+def booking_ticket(request, pnr):
+    """Any staff member (agents issue tickets) attaches the e-ticket of a paid booking."""
+    booking = get_object_or_404(Booking, pnr=pnr.upper())
+    form = TicketForm(request.POST, request.FILES)
+    if form.is_valid():
+        try:
+            attach_ticket(booking, form.cleaned_data["ticket"], request=request)
+        except BookingError as exc:
+            messages.error(request, str(exc))
+        else:
+            messages.success(request, "Billet enregistré. Le client est prévenu par e-mail.")
+    else:
+        for errors in form.errors.values():
+            for error in errors:
+                messages.error(request, error)
+    return redirect("console:booking_detail", pnr=booking.pnr)
+
+
+@staff_required()
+def booking_ticket_file(request, pnr):
+    booking = get_object_or_404(Booking, pnr=pnr.upper())
+    if not booking.ticket_file:
+        return redirect("console:booking_detail", pnr=booking.pnr)
+    return private_file_response(booking.ticket_file)

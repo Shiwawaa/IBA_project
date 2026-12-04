@@ -14,6 +14,7 @@ from django.views.decorators.http import require_GET, require_POST
 from accounts.services import active_membership, get_profile
 from core import audit
 from core.permissions import public
+from core.storage import private_file_response
 
 from . import services
 from .access import can_open, remember
@@ -276,3 +277,15 @@ def cancel(request, pnr):
     except services.BookingError:
         pass  # no longer pending: the detail page shows the current status
     return redirect("booking:detail", pnr=booking.pnr)
+
+
+@public
+def ticket(request, pnr):
+    """The e-ticket file, for whoever may open the booking."""
+    booking = get_object_or_404(Booking, pnr=pnr.upper())
+    if not can_open(request, booking):
+        return redirect(reverse("website:home") + "#reservation")
+    if not booking.ticket_file:
+        return redirect("booking:detail", pnr=booking.pnr)
+    ext = booking.ticket_file.name.rsplit(".", 1)[-1].lower()
+    return private_file_response(booking.ticket_file, download_name=f"billet-IBA-{booking.pnr}.{ext}")

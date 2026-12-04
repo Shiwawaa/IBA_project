@@ -31,6 +31,17 @@
 </table>
 {% else %}<p class="cs-card">Aucun paiement.</p>{% endif %}
 
+{% if b.status == "CONFIRMED" %}
+<form class="cs-card cs-form" method="post" enctype="multipart/form-data" action="{% url 'console:booking_ticket' b.pnr %}">
+  {% csrf_token %}
+  <h2>Billet électronique</h2>
+  {% if b.ticket_file %}<p>Émis le {{ b.ticket_issued_at|date:"d/m/Y H:i" }} — <a href="{% url 'console:booking_ticket_file' b.pnr %}" target="_blank" rel="noopener">voir</a>. Un nouvel envoi remplace le billet (le client est prévenu).</p>{% else %}<p class="cs-muted">Émettez le billet dans le système de la compagnie, puis déposez-le ici : le client le reçoit par e-mail.</p>{% endif %}
+  <label for="id_ticket">{{ ticket_form.ticket.label }}</label>
+  <input id="id_ticket" name="ticket" type="file" accept=".pdf,.jpg,.jpeg,.png" required />
+  <button class="cs-btn" type="submit">{% if b.ticket_file %}Remplacer le billet{% else %}Envoyer le billet au client{% endif %}</button>
+</form>
+{% endif %}
+
 {% if can_take %}
 <form class="cs-card cs-form" method="post">
   {% csrf_token %}

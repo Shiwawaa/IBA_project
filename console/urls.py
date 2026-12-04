@@ -25,4 +25,6 @@ urlpatterns = [
     path("paiements/<int:pk>/refuser/", require_POST(views.payment_reject), name="payment_reject"),
     path("reservations/", views.booking_search, name="booking_search"),
     path("reservations/<str:pnr>/", views.booking_detail, name="booking_detail"),
+    path("reservations/<str:pnr>/billet/", require_POST(views.booking_ticket), name="booking_ticket"),
+    path("reservations/<str:pnr>/billet/voir/", views.booking_ticket_file, name="booking_ticket_file"),
 ]

@@ -3,6 +3,8 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils.translation import gettext
 
+from core.storage import private_storage_for_fields, private_upload_to
+
 from .text import norm
 
 
@@ -105,6 +107,11 @@ class Booking(models.Model):
                                 related_name="bookings", verbose_name="Entreprise")
     payment_mode = models.CharField("Mode de paiement", max_length=10, choices=PaymentMode.choices,
                                     default=PaymentMode.PREPAID)
+
+    # E-ticket issued by an IBA agent after payment (private file, served only to who may open the booking).
+    ticket_file = models.FileField("Billet électronique", storage=private_storage_for_fields,
+                                   upload_to=private_upload_to("tickets"), blank=True)
+    ticket_issued_at = models.DateTimeField("Billet émis le", null=True, blank=True)
 
     class Meta:
         ordering = ["-created_at"]

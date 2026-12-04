@@ -508,6 +508,12 @@ TRANSLATIONS = {
     "votre recu :": "Your receipt:",
     "votre reservation :": "Your booking:",
     "ref.": "ref.",
+    "bon voyage !": "Have a good trip!",
+    "iba prepare votre billet : vous le recevrez par e-mail et pourrez le telecharger ici.": "IBA is preparing your ticket: you will receive it by email and can download it here.",
+    "iba - votre billet est pret, reservation %(pnr)s": "IBA — Your ticket is ready, booking %(pnr)s",
+    "le billet ne peut etre emis que pour une reservation payee.": "A ticket can only be issued for a paid booking.",
+    "telecharger mon billet": "Download my ticket",
+    "votre billet electronique pour la reservation %(pnr)s est disponible. telechargez-le depuis votre reservation :": "Your e-ticket for booking %(pnr)s is available. Download it from your booking:",
 }
 
 
