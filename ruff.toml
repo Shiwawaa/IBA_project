@@ -15,3 +15,5 @@ ignore = [
 "website/management/commands/seed_services.py" = ["E501"]
 "travel/checks.py" = ["E501"]   # translatable messages kept on one line
 "travel/forms.py" = ["E501"]   # translatable label kept on one line
+"visas/forms.py" = ["E501"]   # translatable label kept on one line
+"visas/views.py" = ["E501"]

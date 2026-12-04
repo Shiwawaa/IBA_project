@@ -9,6 +9,7 @@
   <a class="acc-tile" href="{% url 'accounts:bookings' %}"><span class="material-symbols-rounded" aria-hidden="true">confirmation_number</span><strong>{% trans "Mes réservations" %}</strong>{% trans "Suivre ou annuler." %}</a>
   <a class="acc-tile" href="{% url 'accounts:claim_booking' %}"><span class="material-symbols-rounded" aria-hidden="true">add_circle</span><strong>{% trans "Ajouter une réservation" %}</strong>{% trans "Faite sans être connecté." %}</a>
   {% if membership and membership.role == "MANAGER" %}<a class="acc-tile" href="{% url 'billing:invoices' %}"><span class="material-symbols-rounded" aria-hidden="true">receipt_long</span><strong>{% trans "Mes factures" %}</strong>{% trans "Factures de l'entreprise, crédit disponible." %}</a>{% endif %}
+  <a class="acc-tile" href="{% url 'visas:mine' %}"><span class="material-symbols-rounded" aria-hidden="true">verified</span><strong>{% trans "Mes demandes de visa" %}</strong>{% trans "Faire une demande, suivre son traitement." %}</a>
   <a class="acc-tile" href="{% url 'accounts:profile' %}"><span class="material-symbols-rounded" aria-hidden="true">person</span><strong>{% trans "Mon profil" %}</strong>{% trans "Coordonnées, langue, mot de passe." %}</a>
 </div>
 

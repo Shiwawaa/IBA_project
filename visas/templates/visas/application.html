@@ -1,0 +1,77 @@
+{% extends "visas/_layout.html" %}{% load i18n booking_extras %}
+{% block title %}{% trans "Demande de visa" %} {{ a.reference }} — IBA{% endblock %}
+{% block heading %}{{ country_name }} · {{ a.reference }}{% endblock %}
+{% block intro %}<p>{{ a.first_name }} {{ a.last_name }} · {{ a.travel_from|date:"d/m/Y" }} – {{ a.travel_to|date:"d/m/Y" }}</p>{% endblock %}
+{% block body %}
+<div class="ct-form">
+  <p class="acc-text"><span class="acc-badge {% if a.status == 'GRANTED' %}acc-badge--ok{% elif a.status == 'REFUSED' or a.status == 'DOCS_REQUESTED' %}acc-badge--off{% else %}acc-badge--wait{% endif %}">{{ a.status_label }}</span></p>
+  {% if a.customer_message %}<div class="pg-flash {% if a.status == 'GRANTED' %}pg-flash--ok{% else %}pg-flash--err{% endif %}" role="status"><strong>{% trans "Message d'IBA :" %}</strong> {{ a.customer_message|linebreaksbr }}</div>{% endif %}
+
+  {% if a.status == "GRANTED" %}
+    <a class="ct-submit" style="display:inline-flex;align-items:center;justify-content:center;max-width:320px" href="{% url 'visas:granted_visa' a.reference %}">{% trans "Télécharger mon visa" %}</a>
+    {% if a.booking %}<p class="acc-text" style="margin-top:14px">{% trans "Pensez à reporter les dates du visa dans votre carnet de voyage :" %} <a href="{% url 'travel:notebook' a.booking.pnr %}">{{ a.booking.pnr }}</a></p>{% endif %}
+  {% endif %}
+
+  <h2>{% trans "Documents" %}</h2>
+  <ul class="nb-checks">
+    {% for d in documents %}
+    <li class="nb-check nb-check--{% if d.sent %}ok{% elif d.req.mandatory %}error{% else %}info{% endif %}" style="flex-wrap:wrap">
+      <span style="flex:1 1 200px">{{ d.label }}{% if not d.req.mandatory %} ({% trans "facultatif" %}){% endif %}{% if d.sent %} — {% blocktrans with date=d.sent.uploaded_at|date:"d/m/Y H:i" %}reçu le {{ date }}{% endblocktrans %}{% endif %}</span>
+      {% if a.editable_by_customer %}
+      <form method="post" enctype="multipart/form-data" action="{% url 'visas:upload' a.reference d.req.pk %}" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        {% csrf_token %}
+        <label class="sr-only" for="file-{{ d.req.pk }}">{{ doc_form.file.label }} — {{ d.label }}</label>
+        <input id="file-{{ d.req.pk }}" name="file" type="file" accept=".pdf,.jpg,.jpeg,.png" required />
+        <button class="bkp-btn" type="submit" style="padding:8px 14px;font-size:13px">{% if d.sent %}{% trans "Remplacer" %}{% else %}{% trans "Envoyer" %}{% endif %}</button>
+      </form>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="acc-help">{% trans "Un fichier par document : PDF, JPG ou PNG, 4 Mo maximum." %}</p>
+
+  {% if a.status == "DOCS_REQUESTED" %}
+    <form method="post" action="{% url 'visas:resubmit' a.reference %}">{% csrf_token %}<button class="ct-submit" type="submit">{% trans "J'ai envoyé les documents demandés" %}</button></form>
+  {% endif %}
+
+  {% if a.status == "DRAFT" %}
+    {% if missing %}
+      <p class="pg-flash pg-flash--err">{% trans "Envoyez d'abord tous les documents obligatoires." %}</p>
+    {% elif pay_form %}
+      <h2>{% blocktrans with fee=a.fee_xaf|price:"XAF" %}Payer les frais IBA : {{ fee }}{% endblocktrans %}</h2>
+      {% if not methods %}
+        <p class="pg-flash pg-flash--err">{% trans "Le paiement en ligne n'est pas encore disponible. Contactez IBA pour payer votre réservation." %}</p>
+      {% else %}
+      <form class="pay" method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% for e in pay_form.non_field_errors %}<div class="pay-error" role="alert">{{ e }}</div>{% endfor %}
+        <fieldset class="pay-methods">
+          <legend>{% trans "1. Choisissez comment payer" %}</legend>
+          {% for m in methods %}
+          <label class="pay-method">
+            <input type="radio" name="method" value="{{ m.obj.pk }}"{% if pay_form.method.value|stringformat:"s" == m.obj.pk|stringformat:"s" %} checked{% endif %} required />
+            <span class="pay-method-body"><strong>{{ m.label }}</strong>{% if m.obj.account_details %}<span class="pay-details">{{ m.obj.account_details|linebreaksbr }}</span>{% endif %}{% if m.instructions %}<span class="pay-help">{{ m.instructions }}</span>{% endif %}</span>
+          </label>
+          {% endfor %}
+          {% for e in pay_form.method.errors %}<p class="pay-error" role="alert">{{ e }}</p>{% endfor %}
+        </fieldset>
+        <fieldset class="pay-proof">
+          <legend>{% trans "2. Une fois le paiement fait, dites-le-nous" %}</legend>
+          <label for="id_reference">{{ pay_form.reference.label }}</label>
+          <input id="id_reference" name="reference" type="text" maxlength="80" value="{{ pay_form.reference.value|default_if_none:'' }}" />
+          <label for="id_proof">{{ pay_form.proof.label }}</label>
+          <input id="id_proof" name="proof" type="file" accept=".pdf,.jpg,.jpeg,.png" />
+          {% for e in pay_form.proof.errors %}<p class="pay-error" role="alert">{{ e }}</p>{% endfor %}
+        </fieldset>
+        <label class="nb-inline" style="display:flex;gap:10px;align-items:flex-start;font-weight:600;margin:12px 0">
+          <input type="checkbox" name="accept" required style="width:20px;height:20px;margin-top:2px" /> <span>{{ pay_form.accept.label }}</span>
+        </label>
+        {% for e in pay_form.accept.errors %}<p class="pay-error" role="alert">{% trans "Cochez la case pour confirmer que vous avez compris ces conditions." %}</p>{% endfor %}
+        <button class="ct-submit" type="submit">{% trans "J'ai payé : envoyer ma demande à IBA" %}</button>
+      </form>
+      {% endif %}
+    {% endif %}
+  {% endif %}
+</div>
+<p class="acc-links"><a href="{% url 'visas:mine' %}">{% trans "Mes demandes de visa" %}</a></p>
+{% endblock %}

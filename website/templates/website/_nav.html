@@ -9,6 +9,7 @@
       <li><a href="{% url 'website:home' %}">{% trans "Accueil" %}</a></li>
       <li><a href="{% url 'website:services' %}"{% if active == "services" %} aria-current="page"{% endif %}>{% trans "Services" %}</a></li>
       <li><a href="{% url 'website:team' %}"{% if active == "team" %} aria-current="page"{% endif %}>{% trans "Équipe" %}</a></li>
+      <li><a href="{% url 'visas:list' %}">{% trans "Visas" %}</a></li>
       <li><a href="{% url 'website:contact' %}"{% if active == "contact" %} aria-current="page"{% endif %}>{% trans "Contact" %}</a></li>
       <li>{% include "website/_account_link.html" %}</li>
     </ul>
@@ -25,6 +26,7 @@
       <a href="{% url 'website:home' %}">{% trans "Accueil" %}</a>
       <a href="{% url 'website:services' %}">{% trans "Services" %}</a>
       <a href="{% url 'website:team' %}">{% trans "Équipe" %}</a>
+      <a href="{% url 'visas:list' %}">{% trans "Visas" %}</a>
       <a href="{% url 'website:contact' %}">{% trans "Contact" %}</a>
       {% include "website/_account_link.html" %}
     </div>

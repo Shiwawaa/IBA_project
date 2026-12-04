@@ -1,0 +1,22 @@
+{% extends "visas/_layout.html" %}{% load i18n booking_extras %}
+{% block title %}{% trans "Visa" %} {{ name }} — IBA{% endblock %}
+{% block heading %}{{ name }}{% endblock %}
+{% block intro %}<p>{{ rule.get_regime_display }}{% if rule.max_stay_days %} · {% blocktrans with days=rule.max_stay_days %}séjour de {{ days }} jours maximum{% endblocktrans %}{% endif %}</p>{% endblock %}
+{% block body %}
+<div class="ct-form">
+  {% if notes %}<h2>{% trans "Procédure" %}</h2><p class="acc-text">{{ notes|linebreaksbr }}</p>{% endif %}
+  {% if documents %}<h2>{% trans "Documents à fournir" %}</h2><ul class="acc-text">{% for d in documents %}<li>{{ d }}</li>{% endfor %}</ul>{% endif %}
+  {% if rule.processing_days %}<p class="acc-text">{% blocktrans with days=rule.processing_days %}Délai habituel : environ {{ days }} jours.{% endblocktrans %}</p>{% endif %}
+  {% if country.currency %}<p class="acc-text">{% trans "Monnaie :" %} {{ country.currency }}</p>{% endif %}
+  {% if country.yellow_fever_required %}<p class="acc-text">{% trans "Vaccin contre la fièvre jaune exigé." %}</p>{% endif %}
+  {% if health %}<p class="acc-text">{{ health|linebreaksbr }}</p>{% endif %}
+  {% if advice %}<p class="acc-text">{{ advice|linebreaksbr }}</p>{% endif %}
+  {% if rule.official_url %}<p class="acc-text">{% trans "Site officiel :" %} <a href="{{ rule.official_url }}" target="_blank" rel="noopener noreferrer">{{ rule.official_url }}</a></p>{% endif %}
+  <p class="acc-help">{% if country.verified_on %}{% blocktrans with date=country.verified_on|date:"d/m/Y" %}Informations vérifiées par IBA le {{ date }}.{% endblocktrans %}{% endif %}</p>
+  {% if online %}
+    <p class="acc-text"><strong>{% blocktrans with fee=rule.iba_fee_xaf|price:"XAF" %}Frais de service IBA : {{ fee }}{% endblocktrans %}</strong></p>
+    <a class="ct-submit" style="display:inline-flex;align-items:center;justify-content:center;max-width:360px" href="{% url 'visas:new' rule.pk %}">{% trans "Faire ma demande avec IBA" %}</a>
+  {% endif %}
+</div>
+<p class="acc-links"><a href="{% url 'visas:list' %}">{% trans "Tous les pays" %}</a></p>
+{% endblock %}

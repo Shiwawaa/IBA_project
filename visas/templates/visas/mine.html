@@ -1,0 +1,23 @@
+{% extends "visas/_layout.html" %}{% load i18n %}
+{% block title %}{% trans "Mes demandes de visa" %} — IBA{% endblock %}
+{% block heading %}{% trans "Mes demandes de visa" %}{% endblock %}
+{% block body %}
+{% if apps %}
+<table class="acc-table">
+  <thead><tr><th scope="col">{% trans "Référence" %}</th><th scope="col">{% trans "Pays" %}</th><th scope="col">{% trans "Voyageur" %}</th><th scope="col">{% trans "Statut" %}</th></tr></thead>
+  <tbody>
+  {% for a in apps %}
+    <tr>
+      <td data-label="{% trans 'Référence' %}"><a href="{% url 'visas:application' a.reference %}">{{ a.reference }}</a></td>
+      <td data-label="{% trans 'Pays' %}">{{ a.country_name }}</td>
+      <td data-label="{% trans 'Voyageur' %}">{{ a.first_name }} {{ a.last_name }}</td>
+      <td data-label="{% trans 'Statut' %}"><span class="acc-badge {% if a.status == 'GRANTED' %}acc-badge--ok{% elif a.status == 'REFUSED' or a.status == 'DOCS_REQUESTED' %}acc-badge--off{% else %}acc-badge--wait{% endif %}">{{ a.status_label }}</span></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="acc-text">{% trans "Aucune demande pour le moment." %}</p>
+{% endif %}
+<p class="acc-links"><a href="{% url 'visas:list' %}">{% trans "Choisir un pays" %}</a><a href="{% url 'accounts:dashboard' %}">{% trans "Retour à mon espace" %}</a></p>
+{% endblock %}

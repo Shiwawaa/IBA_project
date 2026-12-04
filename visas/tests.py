@@ -123,3 +123,61 @@ class WorkflowTests(VisaTestCase):
         app.refresh_from_db()
         with self.assertRaises(services.VisaError):
             services.upload_document(app, self.passport, pdf())
+
+
+class PageTests(VisaTestCase):
+    def test_public_list_and_country_page_with_disclaimer(self):
+        from django.urls import reverse
+        Country.objects.create(code="ZZ", name_fr="Pays caché", name_en="Hidden", published=False)
+        page = self.client.get(reverse("visas:list"))
+        self.assertContains(page, "Turquie")
+        self.assertNotContains(page, "Pays caché")
+        self.assertContains(page, "ne garantit pas")
+        country = self.client.get(reverse("visas:country", args=["tr"]))
+        self.assertContains(country, "Faire ma demande avec IBA")
+        self.assertContains(country, "Passeport")
+        self.assertContains(country, "pas remboursables")
+        self.assertEqual(self.client.get(reverse("visas:country", args=["ZZ"])).status_code, 404)
+
+    def test_full_customer_journey(self):
+        from django.core import mail
+        from django.urls import reverse
+        self.client.force_login(self.customer)
+        response = self.client.post(reverse("visas:new", args=[self.rule.pk]), {
+            "first_name": "Awa", "last_name": "Ngono", "travel_from": self.dates["travel_from"].isoformat(),
+            "travel_to": self.dates["travel_to"].isoformat(), "booking": ""})
+        app = VisaApplication.objects.get()
+        url = reverse("visas:application", args=[app.reference])
+        self.assertRedirects(response, url)
+        self.assertNotContains(self.client.get(url), "J'ai payé")                    # documents missing
+        for doc in (self.passport, self.photo):
+            self.client.post(reverse("visas:upload", args=[app.reference, doc.pk]), {"file": pdf()})
+        pay = {"method": self.om.pk, "reference": "OM-1", "proof": pdf("recu.pdf")}
+        self.client.post(url, pay)                                                   # box not ticked
+        app.refresh_from_db()
+        self.assertEqual(app.status, S.DRAFT)
+        pay["proof"], pay["accept"] = pdf("recu.pdf"), "on"
+        self.client.post(url, pay)
+        app.refresh_from_db()
+        self.assertEqual((app.status, app.consent_version), (S.PAYMENT, services.CONSENT_VERSION))
+        with self.captureOnCommitCallbacks(execute=True):
+            payment_services.confirm_payment(app.payments.get())
+        self.assertIn(app.reference, mail.outbox[-1].subject)
+        with self.captureOnCommitCallbacks(execute=True):
+            services.change_status(app, S.GRANTED, visa_file=pdf("visa.pdf"))
+        page = self.client.get(url)
+        self.assertContains(page, reverse("visas:granted_visa", args=[app.reference]))
+        download = self.client.get(reverse("visas:granted_visa", args=[app.reference]))
+        self.assertEqual(b"".join(download.streaming_content), PDF)
+        download.close()
+
+    def test_other_customer_cannot_see_or_change_an_application(self):
+        from django.urls import reverse
+        app = self.create()
+        other = get_user_model().objects.create_user("other@example.cm", password="pw-not-used-123")
+        self.client.force_login(other)
+        self.assertEqual(self.client.get(reverse("visas:application", args=[app.reference])).status_code, 404)
+        self.client.post(reverse("visas:upload", args=[app.reference, self.passport.pk]), {"file": pdf()})
+        self.assertEqual(app.documents.count(), 0)
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse("visas:application", args=[app.reference])).status_code, 302)

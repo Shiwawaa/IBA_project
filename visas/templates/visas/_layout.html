@@ -1,0 +1,18 @@
+{% extends "website/base_page.html" %}{% load static i18n %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}" /><link rel="stylesheet" href="{% static 'booking/css/booking.css' %}" />{% endblock %}
+{% block content %}
+<header class="pg-hero">
+  <div class="container">
+    <div class="eyebrow on-navy">{% trans "Visas" %}</div>
+    <h1>{% block heading %}{% endblock %}</h1>
+    {% block intro %}{% endblock %}
+  </div>
+</header>
+<section class="container pg-section">
+  <div class="acc-wrap acc-wrap--wide">
+    {% for message in messages %}<div class="pg-flash pg-flash--{% if message.level_tag == 'error' %}err{% else %}ok{% endif %}" role="status">{{ message }}</div>{% endfor %}
+    {% block body %}{% endblock %}
+    <p class="visa-disclaimer" role="note"><strong>{% trans "Important :" %}</strong> {% trans "le paiement des frais ne garantit pas l'obtention du visa. L'octroi du visa est réservé exclusivement aux autorités du pays d'accueil. Les frais versés à IBA ne sont pas remboursables." %}</p>
+  </div>
+</section>
+{% endblock %}

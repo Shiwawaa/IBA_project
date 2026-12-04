@@ -24,3 +24,6 @@
 @media (max-width: 560px) { .acc-table thead { display: none; } .acc-table tr { display: block; border-bottom: 1px solid var(--divider); }
   .acc-table td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 8px 14px; }
   .acc-table td::before { content: attr(data-label); font-weight: 700; color: var(--navy); } }
+
+/* Visa pages: the notice that payment does not guarantee the visa (shown on every visa page) */
+.visa-disclaimer { margin: 28px 0 0; padding: 14px 16px; border-radius: 12px; background: #fff4de; color: #6b4200; font: 600 14px/1.6 var(--font-body); }

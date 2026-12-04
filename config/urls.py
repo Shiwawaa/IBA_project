@@ -12,6 +12,7 @@ urlpatterns = [
     path("vols/", include("booking.urls")),
     path("paiement/", include("payments.urls")),
     path("carnet/", include("travel.urls")),
+    path("visas/", include("visas.urls")),
     path("compte/factures/", include("billing.urls")),
     path("compte/", include("accounts.urls")),
     path("cron/facturation/", billing_views.cron_daily, name="cron_billing"),
