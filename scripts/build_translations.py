@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "locale" / "en" / "LC_MESSAGES"
 SOURCE_DIRS = [ROOT / "website", ROOT / "booking", ROOT / "console", ROOT / "core", ROOT / "accounts", ROOT / "billing",
-               ROOT / "payments"]
+               ROOT / "payments", ROOT / "travel"]
 
 
 VAR_RE = re.compile(r"{{\s*(\w+)\s*}}")
@@ -569,6 +569,54 @@ TRANSLATIONS = {
     "voir la facture": "See the invoice",
     "vous pouvez declarer le paiement a nouveau ici :": "You can declare the payment again here:",
     "vous pouvez payer la facture en plusieurs fois.": "You can pay the invoice in several instalments.",
+    "carnet de voyage": "Travel notebook",
+    "carnet verifie a partir des informations que vous avez fournies. emportez vos documents originaux. depart le %(date)s.": "Notebook checked from the information you provided. Take your original documents. Departure on %(date)s.",
+    "complet": "Complete",
+    "correct :": "Correct:",
+    "date d'expiration du passeport": "Passport expiry date",
+    "documents demandes :": "Documents required:",
+    "iba n'a pas encore verifie les conditions d'entree pour un passeport %(nationality)s dans ce pays : contactez-nous avant de voyager.": "IBA has not yet checked the entry requirements for a %(nationality)s passport in this country: contact us before travelling.",
+    "iba verifie les conditions d'entree de chaque pays, mais elles peuvent changer : la decision finale appartient toujours aux autorites du pays de destination.": "IBA checks each country's entry requirements, but they can change: the final decision always rests with the authorities of the destination country.",
+    "indiquez la date d'expiration de votre passeport.": "Enter your passport's expiry date.",
+    "informations enregistrees pour %(name)s.": "Information saved for %(name)s.",
+    "informations pratiques lues.": "Practical information read.",
+    "j'accepte qu'iba conserve ces documents pour preparer mon voyage. ils sont supprimes automatiquement 30 jours apres mon retour.": "I agree that IBA keeps these documents to prepare my trip. They are deleted automatically 30 days after my return.",
+    "j'ai lu ces informations": "I have read this information",
+    "je suis vaccine(e) contre la fievre jaune": "I am vaccinated against yellow fever",
+    "la fin du visa est avant son debut.": "The visa ends before it starts.",
+    "le vaccin contre la fievre jaune est exige : confirmez-le (carnet de vaccination international).": "The yellow fever vaccine is required: confirm it (international vaccination certificate).",
+    "les conditions d'entree de ce pays n'ont pas encore ete verifiees par iba : contactez-nous avant de voyager.": "IBA has not yet checked this country's entry requirements: contact us before travelling.",
+    "lisez les informations pratiques (monnaie, sante, conseils), puis cliquez sur \" j'ai lu ces informations \".": "Read the practical information (currency, health, advice), then click \"I have read this information\".",
+    "mon carnet de voyage": "My travel notebook",
+    "monnaie": "Currency",
+    "monnaie :": "Currency:",
+    "nationalite du passeport": "Passport nationality",
+    "pas de visa necessaire pour votre passeport.": "No visa needed for your passport.",
+    "passeport valable jusqu'au %(expiry)s.": "Passport valid until %(expiry)s.",
+    "pays de destination inconnu : contactez iba.": "Unknown destination country: contact IBA.",
+    "pour envoyer un scan, cochez la case de consentement.": "To send a scan, tick the consent box.",
+    "retour au carnet": "Back to the notebook",
+    "scan du passeport (facultatif)": "Passport scan (optional)",
+    "scan du visa (facultatif)": "Visa scan (optional)",
+    "scans recus par iba. ils seront supprimes 30 jours apres votre retour.": "Scans received by IBA. They will be deleted 30 days after your return.",
+    "site officiel :": "Official site:",
+    "telecharger mon carnet de voyage": "Download my travel notebook",
+    "un visa est obligatoire : indiquez ses dates de validite, ou demandez-le avec iba.": "A visa is required: enter its validity dates, or apply for it with IBA.",
+    "vaccin contre la fievre jaune : confirme (emportez votre carnet jaune).": "Yellow fever vaccine: confirmed (take your yellow card).",
+    "vaccin contre la fievre jaune exige.": "Yellow fever vaccine required.",
+    "visa delivre a l'arrivee : prevoyez les documents et les frais demandes.": "Visa issued on arrival: bring the documents and fees required.",
+    "visa valable du": "Visa valid from",
+    "visa valable du %(start)s au %(end)s : il couvre votre sejour.": "Visa valid from %(start)s to %(end)s: it covers your stay.",
+    "visa valable jusqu'au": "Visa valid until",
+    "votre carnet n'est pas encore complet : corrigez les points en rouge.": "Your notebook is not complete yet: fix the items in red.",
+    "votre passeport expire le %(expiry)s : il doit etre valable au moins %(months)s mois apres votre retour, soit jusqu'au %(needed)s. renouvelez-le avant de partir.": "Your passport expires on %(expiry)s: it must be valid at least %(months)s months after your return, i.e. until %(needed)s. Renew it before leaving.",
+    "votre sejour dure %(days)s jours : le maximum autorise est de %(max)s jours.": "Your stay lasts %(days)s days: the maximum allowed is %(max)s days.",
+    "votre visa commence le %(start)s mais vous arrivez le %(arrival)s : vous seriez refuse a l'embarquement.": "Your visa starts on %(start)s but you arrive on %(arrival)s: you would be refused boarding.",
+    "votre visa expire le %(end)s mais vous repartez le %(leave)s.": "Your visa expires on %(end)s but you leave on %(leave)s.",
+    "passeport, visa, vaccins : verifiez que tout est en regle avant de partir.": "passport, visa, vaccines: check everything is in order before you leave.",
+    "a completer": "To complete",
+    "a corriger :": "To fix:",
+    "a lire :": "To read:",
 }
 
 

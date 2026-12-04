@@ -1,0 +1,61 @@
+{% extends "booking/base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Carnet de voyage" %} {{ b.pnr }} — IBA{% endblock %}
+{% block content %}
+<div class="bkp-panel">
+  <div class="bkp-head">
+    <div><small>{% trans "Carnet de voyage" %} · {{ b.pnr }}</small><h1 class="bkp-pnr">{{ b.outbound.origin.city }} → {{ b.outbound.destination.city }}</h1></div>
+    {% if complete %}<span class="bkp-status bkp-status--confirmed">{% trans "Complet" %}</span>{% else %}<span class="bkp-status bkp-status--pending">{% trans "À compléter" %}</span>{% endif %}
+  </div>
+
+  {% if country %}
+  <div class="nb-card">
+    <strong>{{ country_name }}</strong>
+    {% if country.currency %}<span>{% trans "Monnaie :" %} {{ country.currency }}</span>{% endif %}
+    {% if country.yellow_fever_required %}<span>{% trans "Vaccin contre la fièvre jaune exigé." %}</span>{% endif %}
+    {% if health %}<span>{{ health|linebreaksbr }}</span>{% endif %}
+    {% if advice %}<span>{{ advice|linebreaksbr }}</span>{% endif %}
+    {% if not country.published %}<span>{% trans "Les conditions d'entrée de ce pays n'ont pas encore été vérifiées par IBA : contactez-nous avant de voyager." %}</span>{% endif %}
+    {% if country.published and not advice_read %}
+    <form method="post" action="{% url 'travel:acknowledge' b.pnr %}">{% csrf_token %}<button class="bkp-btn bkp-btn--ghost" type="submit" style="color:var(--navy);border-color:var(--navy)">{% trans "J'ai lu ces informations" %}</button></form>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% for row in passengers %}
+  <section class="nb-pax" aria-labelledby="pax-{{ row.passenger.pk }}">
+    <h2 id="pax-{{ row.passenger.pk }}">{{ row.passenger.first_name }} {{ row.passenger.last_name }}</h2>
+    <ul class="nb-checks">
+      {% for c in row.checks %}<li class="nb-check nb-check--{{ c.level }}"><span class="sr-only">{% if c.level == "ok" %}{% trans "Correct :" %}{% elif c.level == "error" %}{% trans "À corriger :" %}{% else %}{% trans "À lire :" %}{% endif %}</span>{{ c.message }}</li>{% endfor %}
+    </ul>
+    {% if row.rule %}
+      {% if row.rule.official_url %}<p class="pay-help">{% trans "Site officiel :" %} <a class="bkp-link" href="{{ row.rule.official_url }}" target="_blank" rel="noopener noreferrer">{{ row.rule.official_url }}</a></p>{% endif %}
+      {% if row.documents %}<p class="pay-help">{% trans "Documents demandés :" %} {{ row.documents|join:", " }}</p>{% endif %}
+    {% endif %}
+    {% if country and country.published %}
+    <form class="nb-form" method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="passenger" value="{{ row.passenger.pk }}" />
+      {% for e in row.form.non_field_errors %}<p class="pay-error nb-wide" role="alert">{{ e }}</p>{% endfor %}
+      {% for field in row.form %}
+        {% if field.name == "yellow_fever_vaccinated" or field.name == "consent" %}
+        <label class="nb-inline nb-wide">{{ field }} <span>{{ field.label }}</span></label>
+        {% else %}
+        <label>{{ field.label }} {{ field }}</label>
+        {% endif %}
+        {% for e in field.errors %}<p class="pay-error nb-wide" role="alert">{{ e }}</p>{% endfor %}
+      {% endfor %}
+      {% if row.docs.passport_scan or row.docs.visa_scan %}<p class="pay-help nb-wide">{% trans "Scans reçus par IBA. Ils seront supprimés 30 jours après votre retour." %}</p>{% endif %}
+      <p class="nb-wide"><button class="bkp-btn" type="submit">{% trans "Enregistrer" %}</button></p>
+    </form>
+    {% endif %}
+  </section>
+  {% endfor %}
+
+  <div class="pay-actions">
+    {% if complete %}<a class="bkp-btn" href="{% url 'travel:printable' b.pnr %}">{% trans "Télécharger mon carnet de voyage" %}</a>{% endif %}
+    <a class="bkp-link" href="{% url 'booking:detail' b.pnr %}">{% trans "Retour à la réservation" %}</a>
+  </div>
+  <p class="pay-help">{% trans "IBA vérifie les conditions d'entrée de chaque pays, mais elles peuvent changer : la décision finale appartient toujours aux autorités du pays de destination." %}</p>
+</div>
+{% endblock %}

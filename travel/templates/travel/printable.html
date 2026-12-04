@@ -1,0 +1,34 @@
+{% load static i18n %}{% get_current_language as LANGUAGE_CODE %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{% trans "Carnet de voyage" %} {{ b.pnr }} — IBA</title>
+  <link rel="icon" href="{% static 'website/img/IBA-logo.png' %}" />
+  <link rel="stylesheet" href="{% static 'payments/css/receipt.css' %}" />
+</head>
+<body>
+<article class="rc">
+  <header class="rc-head">
+    <img src="{% static 'website/img/IBA-logo.png' %}" alt="IBA" />
+    <div><strong>IBA — International Business Aviation</strong>{% if iba.phone %}<span>{{ iba.phone }}{% if iba.email %} · {{ iba.email }}{% endif %}</span>{% endif %}</div>
+  </header>
+  <h1>{% trans "Carnet de voyage" %} — {{ country_name }}</h1>
+  <dl class="rc-dl">
+    <dt>{% trans "Numéro de réservation" %}</dt><dd>{{ b.pnr }}</dd>
+    <dt>{% trans "Aller" %}</dt><dd>{{ b.outbound.number }} · {{ b.outbound.origin.city }} → {{ b.outbound.destination.city }} · {{ b.outbound.departure|date:"d/m/Y H:i" }}</dd>
+    {% if b.inbound %}<dt>{% trans "Retour" %}</dt><dd>{{ b.inbound.number }} · {{ b.inbound.origin.city }} → {{ b.inbound.destination.city }} · {{ b.inbound.departure|date:"d/m/Y H:i" }}</dd>{% endif %}
+    {% if country.currency %}<dt>{% trans "Monnaie" %}</dt><dd>{{ country.currency }}</dd>{% endif %}
+  </dl>
+  {% for row in passengers %}
+  <h2 style="font-size:17px;color:#002458;margin:20px 0 8px">{{ row.passenger.first_name }} {{ row.passenger.last_name }}</h2>
+  <ul>{% for c in row.checks %}<li>✓ {{ c.message }}</li>{% endfor %}</ul>
+  {% endfor %}
+  {% if health %}<p class="rc-note">{{ health|linebreaksbr }}</p>{% endif %}
+  {% if advice %}<p class="rc-note">{{ advice|linebreaksbr }}</p>{% endif %}
+  <p class="rc-note">{% blocktrans with date=b.outbound.departure|date:"d/m/Y" %}Carnet vérifié à partir des informations que vous avez fournies. Emportez vos documents originaux. Départ le {{ date }}.{% endblocktrans %} {% trans "IBA vérifie les conditions d'entrée de chaque pays, mais elles peuvent changer : la décision finale appartient toujours aux autorités du pays de destination." %}</p>
+</article>
+<p class="rc-actions"><button type="button" onclick="window.print()">{% trans "Imprimer / enregistrer en PDF" %}</button> <a href="{% url 'travel:notebook' b.pnr %}">{% trans "Retour au carnet" %}</a></p>
+</body>
+</html>

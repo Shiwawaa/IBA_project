@@ -104,7 +104,7 @@ def evaluate(trip, country, rule, docs):
     if docs.advice_read_at:
         checks.append(Check("advice", OK, _("Informations pratiques lues.")))
     else:
-        checks.append(Check("advice", INFO, _("Lisez les informations pratiques (monnaie, santé, conseils) et cochez la case pour confirmer.")))
+        checks.append(Check("advice", INFO, _("Lisez les informations pratiques (monnaie, santé, conseils), puis cliquez sur « J'ai lu ces informations ».")))
     return checks
 
 

@@ -151,3 +151,22 @@
 @media (max-width: 560px) { .pay .bkp-head { flex-direction: column; align-items: flex-start; } .pay-amount { text-align: left; } }
 .bkp-radio { display: flex !important; align-items: center; gap: 10px; flex-direction: row !important; font-weight: 600; }
 .bkp-radio input { width: 18px !important; height: 18px; accent-color: var(--navy); }
+
+/* Travel notebook */
+.nb-card { display: grid; gap: 6px; margin: 16px 0; padding: 16px 18px; border-radius: var(--radius-md); background: var(--bg-alt); }
+.nb-card strong { color: var(--navy); }
+.nb-pax { border-top: 1.5px solid var(--divider); padding-top: 18px; margin-top: 22px; }
+.nb-checks { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 8px; }
+.nb-check { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; border-radius: 10px; font: 600 14px/1.5 var(--font-body); }
+.nb-check::before { flex: 0 0 auto; font-weight: 800; width: 1.2em; text-align: center; }
+.nb-check--ok { background: #e3f3ea; color: #1d6b40; } .nb-check--ok::before { content: "✓"; }
+.nb-check--error { background: #fdecea; color: #a4262c; } .nb-check--error::before { content: "✗"; }
+.nb-check--info { background: #e8f1fb; color: #0b4a87; } .nb-check--info::before { content: "i"; }
+.nb-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 16px; margin-top: 10px; }
+.nb-form label { display: grid; gap: 6px; font: 600 13px var(--font-body); color: var(--text-body); }
+.nb-form input, .nb-form select { padding: 11px 12px; border: 1.5px solid var(--divider); border-radius: 10px; font: 500 14px var(--font-body); background: #fff; }
+.nb-form input:focus, .nb-form select:focus { outline: none; border-color: var(--navy-bright); box-shadow: 0 0 0 3px rgba(11,94,168,.14); }
+.nb-form .nb-wide { grid-column: 1 / -1; }
+.nb-form .nb-inline { display: flex; gap: 10px; align-items: flex-start; }
+.nb-form .nb-inline input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--navy); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

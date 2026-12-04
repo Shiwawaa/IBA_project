@@ -43,10 +43,14 @@ def invoice(request, number):
 
 
 @public   # protected by the CRON_SECRET shared with the scheduler (Vercel Cron sends it as a Bearer token)
+# Daily jobs: invoices (billing) and deletion of old passport / visa scans (travel).
 @require_GET
 def cron_daily(request):
     secret = getattr(settings, "CRON_SECRET", "")
     sent = request.headers.get("Authorization", "")
     if not secret or not hmac.compare_digest(sent.encode(), f"Bearer {secret}".encode()):
         raise Http404
-    return JsonResponse(services.run_daily())
+    from travel.services import purge_old_scans
+    result = services.run_daily()
+    result["scans_purged"] = purge_old_scans()
+    return JsonResponse(result)

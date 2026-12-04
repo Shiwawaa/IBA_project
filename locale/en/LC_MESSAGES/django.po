@@ -154,6 +154,12 @@ msgstr "Hello IBA, I would like to book a flight."
 msgid "Bonjour,"
 msgstr "Hello,"
 
+msgid "Carnet de voyage"
+msgstr "Travel notebook"
+
+msgid "Carnet vérifié à partir des informations que vous avez fournies. Emportez vos documents originaux. Départ le %(date)s."
+msgstr "Notebook checked from the information you provided. Take your original documents. Departure on %(date)s."
+
 msgid "Carte d'embarquement"
 msgstr "Boarding pass"
 
@@ -229,6 +235,9 @@ msgstr "Alphanumeric code, 5 to 50 characters"
 msgid "Comparez et réservez au meilleur tarif sur les compagnies desservant l'Afrique."
 msgstr "Compare and book the best fares on airlines serving Africa."
 
+msgid "Complet"
+msgstr "Complete"
+
 msgid "Compte entreprise : %(company)s."
 msgstr "Company account: %(company)s."
 
@@ -271,6 +280,9 @@ msgstr "User agreement"
 msgid "Coordonnées, langue, mot de passe."
 msgstr "Contact details, language, password."
 
+msgid "Correct :"
+msgstr "Correct:"
+
 msgid "Croisières"
 msgstr "Cruises"
 
@@ -288,6 +300,9 @@ msgstr "Create an account"
 
 msgid "Date"
 msgstr "Date"
+
+msgid "Date d'expiration du passeport"
+msgstr "Passport expiry date"
 
 msgid "Date d'émission"
 msgstr "Issue date"
@@ -336,6 +351,9 @@ msgstr "Direct · 2h50"
 
 msgid "Dites-nous où vous voulez aller, nous nous occupons du reste."
 msgstr "Tell us where you want to go, we'll handle the rest."
+
+msgid "Documents demandés :"
+msgstr "Documents required:"
 
 msgid "Douala"
 msgstr "Douala"
@@ -439,6 +457,9 @@ msgstr "IBA has received your payment: your booking %(pnr)s is confirmed."
 msgid "IBA a bien reçu votre paiement de %(amount)s pour la facture %(number)s."
 msgstr "IBA has received your payment of %(amount)s for invoice %(number)s."
 
+msgid "IBA n'a pas encore vérifié les conditions d'entrée pour un passeport %(nationality)s dans ce pays : contactez-nous avant de voyager."
+msgstr "IBA has not yet checked the entry requirements for a %(nationality)s passport in this country: contact us before travelling."
+
 msgid "IBA n'a pas pu confirmer le paiement de %(amount)s déclaré pour la facture %(number)s."
 msgstr "IBA could not confirm the payment of %(amount)s declared for invoice %(number)s."
 
@@ -462,6 +483,9 @@ msgstr "IBA guarantees every booking."
 
 msgid "IBA vérifie chaque paiement avant de confirmer la réservation. Votre réservation reste bloquée pendant la vérification."
 msgstr "IBA checks every payment before confirming the booking. Your booking stays held during the check."
+
+msgid "IBA vérifie les conditions d'entrée de chaque pays, mais elles peuvent changer : la décision finale appartient toujours aux autorités du pays de destination."
+msgstr "IBA checks each country's entry requirements, but they can change: the final decision always rests with the authorities of the destination country."
 
 msgid "IBA — Choisir un nouveau mot de passe"
 msgstr "IBA — Choose a new password"
@@ -520,6 +544,9 @@ msgstr "Unable to generate a booking number. Please try again."
 msgid "Imprimer / enregistrer en PDF"
 msgstr "Print / save as PDF"
 
+msgid "Indiquez la date d'expiration de votre passeport."
+msgstr "Enter your passport's expiry date."
+
 msgid "Indiquez la référence de la transaction."
 msgstr "Enter the transaction reference."
 
@@ -544,17 +571,32 @@ msgstr "Please enter your email address."
 msgid "Indiquez votre nom."
 msgstr "Please enter your name."
 
+msgid "Informations enregistrées pour %(name)s."
+msgstr "Information saved for %(name)s."
+
+msgid "Informations pratiques lues."
+msgstr "Practical information read."
+
 msgid "International Business Aviation"
 msgstr "International Business Aviation"
 
 msgid "Itinéraire"
 msgstr "Route"
 
+msgid "J'accepte qu'IBA conserve ces documents pour préparer mon voyage. Ils sont supprimés automatiquement 30 jours après mon retour."
+msgstr "I agree that IBA keeps these documents to prepare my trip. They are deleted automatically 30 days after my return."
+
 msgid "J'ai déjà un compte"
 msgstr "I already have an account"
 
+msgid "J'ai lu ces informations"
+msgstr "I have read this information"
+
 msgid "J'ai payé : envoyer à IBA"
 msgstr "I have paid: send to IBA"
+
+msgid "Je suis vacciné(e) contre la fièvre jaune"
+msgstr "I am vaccinated against yellow fever"
 
 msgid "Joignez la preuve du paiement (capture, reçu ou avis de virement)."
 msgstr "Attach the proof of payment (screenshot, receipt or transfer confirmation)."
@@ -579,6 +621,9 @@ msgstr "Invoice %(number)s is due on %(date)s. Amount outstanding: %(amount)s."
 
 msgid "La facture %(number)s était à payer le %(date)s. Reste à payer : %(amount)s."
 msgstr "Invoice %(number)s was due on %(date)s. Amount outstanding: %(amount)s."
+
+msgid "La fin du visa est avant son début."
+msgstr "The visa ends before it starts."
 
 msgid "La marketplace de voyage qui connecte l'Afrique au monde — vols, hôtels, circuits et plus, payables en Mobile Money ou en miles."
 msgstr "The travel marketplace connecting Africa to the world — flights, hotels, tours and more, payable with Mobile Money or miles."
@@ -646,6 +691,9 @@ msgstr "Payment on credit is for company accounts only."
 msgid "Le retour doit être après le départ"
 msgstr "The return must be after departure"
 
+msgid "Le vaccin contre la fièvre jaune est exigé : confirmez-le (carnet de vaccination international)."
+msgstr "The yellow fever vaccine is required: confirm it (international vaccination certificate)."
+
 msgid "Le vol %(number)s n'est plus disponible pour %(adults)s passager(s)."
 msgstr "Flight %(number)s is no longer available for %(adults)s passenger(s)."
 
@@ -658,6 +706,9 @@ msgstr "The selected return flight is not compatible with the outbound flight."
 msgid "Le vol retour n'est pas compatible avec le vol aller."
 msgstr "The return flight is not compatible with the outbound flight."
 
+msgid "Les conditions d'entrée de ce pays n'ont pas encore été vérifiées par IBA : contactez-nous avant de voyager."
+msgstr "IBA has not yet checked this country's entry requirements: contact us before travelling."
+
 msgid "Les deux mots de passe ne sont pas identiques."
 msgstr "The two passwords do not match."
 
@@ -666,6 +717,9 @@ msgstr "The people behind your trip"
 
 msgid "Lien invalide ou expiré"
 msgstr "Invalid or expired link"
+
+msgid "Lisez les informations pratiques (monnaie, santé, conseils), puis cliquez sur « J'ai lu ces informations »."
+msgstr "Read the practical information (currency, health, advice), then click \"I have read this information\"."
 
 msgid "Localisation d'IBA sur Google Maps"
 msgstr "IBA location on Google Maps"
@@ -724,6 +778,9 @@ msgstr "MTN & Orange Mobile Money, encrypted end to end."
 msgid "Modifier"
 msgstr "Edit"
 
+msgid "Mon carnet de voyage"
+msgstr "My travel notebook"
+
 msgid "Mon compte"
 msgstr "My account"
 
@@ -732,6 +789,12 @@ msgstr "My space"
 
 msgid "Mon profil"
 msgstr "My profile"
+
+msgid "Monnaie"
+msgstr "Currency"
+
+msgid "Monnaie :"
+msgstr "Currency:"
 
 msgid "Montant"
 msgstr "Amount"
@@ -774,6 +837,9 @@ msgstr "Payment method"
 
 msgid "NIU"
 msgstr "Tax ID (NIU)"
+
+msgid "Nationalité du passeport"
+msgstr "Passport nationality"
 
 msgid "Navigation mobile"
 msgstr "Mobile navigation"
@@ -886,6 +952,9 @@ msgstr "Paris"
 msgid "Partiellement payée"
 msgstr "Partly paid"
 
+msgid "Pas de visa nécessaire pour votre passeport."
+msgstr "No visa needed for your passport."
+
 msgid "Passager %(n)s (adulte)"
 msgstr "Passenger %(n)s (adult)"
 
@@ -894,6 +963,9 @@ msgstr "Passenger %(n)s: enter a valid first and last name, as shown on the ID d
 
 msgid "Passagers"
 msgstr "Passengers"
+
+msgid "Passeport valable jusqu'au %(expiry)s."
+msgstr "Passport valid until %(expiry)s."
 
 msgid "Passé ce délai, la réservation est annulée automatiquement et les places sont libérées."
 msgstr "After this time, the booking is automatically cancelled and the seats are released."
@@ -921,6 +993,9 @@ msgstr "Pay now (Orange Money, MoMo, transfer…)"
 
 msgid "Payez comme vous voulez"
 msgstr "Pay however you like"
+
+msgid "Pays de destination inconnu : contactez IBA."
+msgstr "Unknown destination country: contact IBA."
 
 msgid "Pays desservis"
 msgstr "Countries served"
@@ -960,6 +1035,9 @@ msgstr "Gate 07"
 
 msgid "Porte 08"
 msgstr "Gate 08"
+
+msgid "Pour envoyer un scan, cochez la case de consentement."
+msgstr "To send a scan, tick the consent box."
 
 msgid "Pour toute modification ou annulation, contactez l'agence à"
 msgstr "For any change or cancellation, contact the agency at"
@@ -1011,6 +1089,9 @@ msgstr "Outstanding"
 
 msgid "Retour"
 msgstr "Return"
+
+msgid "Retour au carnet"
+msgstr "Back to the notebook"
 
 msgid "Retour au site"
 msgstr "Back to the site"
@@ -1081,6 +1162,15 @@ msgstr "Results"
 msgid "Saisissez les noms exactement comme sur la pièce d'identité ou le passeport."
 msgstr "Enter names exactly as they appear on the ID card or passport."
 
+msgid "Scan du passeport (facultatif)"
+msgstr "Passport scan (optional)"
+
+msgid "Scan du visa (facultatif)"
+msgstr "Visa scan (optional)"
+
+msgid "Scans reçus par IBA. Ils seront supprimés 30 jours après votre retour."
+msgstr "Scans received by IBA. They will be deleted 30 days after your return."
+
 msgid "Se connecter"
 msgstr "Sign in"
 
@@ -1113,6 +1203,9 @@ msgstr "If you did not make this request, simply ignore this message: your passw
 
 msgid "Si vous n'êtes pas à l'origine de cette demande, ignorez simplement ce message."
 msgstr "If you did not make this request, simply ignore this message."
+
+msgid "Site officiel :"
+msgstr "Official site:"
 
 msgid "Star Miles"
 msgstr ""
@@ -1186,6 +1279,9 @@ msgstr "Search type"
 msgid "Télécharger mon billet"
 msgstr "Download my ticket"
 
+msgid "Télécharger mon carnet de voyage"
+msgstr "Download my travel notebook"
+
 msgid "Téléphone"
 msgstr "Phone"
 
@@ -1210,6 +1306,9 @@ msgstr "A payment is being checked: it must first be confirmed or refused."
 msgid "Un projet de voyage ? Parlons-en."
 msgstr "A travel project? Let's talk."
 
+msgid "Un visa est obligatoire : indiquez ses dates de validité, ou demandez-le avec IBA."
+msgstr "A visa is required: enter its validity dates, or apply for it with IBA."
+
 msgid "Une voiture disponible dès votre arrivée, avec ou sans chauffeur."
 msgstr "A car ready when you arrive, with or without a driver."
 
@@ -1219,8 +1318,26 @@ msgstr "A bilingual team available at every stage of your trip."
 msgid "Une équipe à votre écoute, avant, pendant et après votre départ."
 msgstr "A team that listens, before, during and after your trip."
 
+msgid "Vaccin contre la fièvre jaune : confirmé (emportez votre carnet jaune)."
+msgstr "Yellow fever vaccine: confirmed (take your yellow card)."
+
+msgid "Vaccin contre la fièvre jaune exigé."
+msgstr "Yellow fever vaccine required."
+
 msgid "Visa & pèlerinage"
 msgstr "Visa & pilgrimage"
+
+msgid "Visa délivré à l'arrivée : prévoyez les documents et les frais demandés."
+msgstr "Visa issued on arrival: bring the documents and fees required."
+
+msgid "Visa valable du"
+msgstr "Visa valid from"
+
+msgid "Visa valable du %(start)s au %(end)s : il couvre votre séjour."
+msgstr "Visa valid from %(start)s to %(end)s: it covers your stay."
+
+msgid "Visa valable jusqu'au"
+msgstr "Visa valid until"
 
 msgid "Voici la facture %(number)s des billets réservés du %(start)s au %(end)s."
 msgstr "Here is invoice %(number)s for the tickets booked from %(start)s to %(end)s."
@@ -1267,6 +1384,9 @@ msgstr "IBA will send you your ticket."
 msgid "Votre billet électronique pour la réservation %(pnr)s est disponible. Téléchargez-le depuis votre réservation :"
 msgstr "Your e-ticket for booking %(pnr)s is available. Download it from your booking:"
 
+msgid "Votre carnet n'est pas encore complet : corrigez les points en rouge."
+msgstr "Your notebook is not complete yet: fix the items in red."
+
 msgid "Votre carte d'embarquement pour tout le voyage"
 msgstr "Your boarding pass for the whole journey"
 
@@ -1303,6 +1423,9 @@ msgstr "Your password has been changed."
 msgid "Votre paiement est en cours de vérification par IBA."
 msgstr "Your payment is being checked by IBA."
 
+msgid "Votre passeport expire le %(expiry)s : il doit être valable au moins %(months)s mois après votre retour, soit jusqu'au %(needed)s. Renouvelez-le avant de partir."
+msgstr "Your passport expires on %(expiry)s: it must be valid at least %(months)s months after your return, i.e. until %(needed)s. Renew it before leaving."
+
 msgid "Votre profil est enregistré."
 msgstr "Your profile is saved."
 
@@ -1314,6 +1437,15 @@ msgstr "Your booking:"
 
 msgid "Votre réservation est enregistrée. Conservez ce numéro : il vous permettra de la retrouver."
 msgstr "Your booking is confirmed. Keep this number: it will let you find it again."
+
+msgid "Votre séjour dure %(days)s jours : le maximum autorisé est de %(max)s jours."
+msgstr "Your stay lasts %(days)s days: the maximum allowed is %(max)s days."
+
+msgid "Votre visa commence le %(start)s mais vous arrivez le %(arrival)s : vous seriez refusé à l'embarquement."
+msgstr "Your visa starts on %(start)s but you arrive on %(arrival)s: you would be refused boarding."
+
+msgid "Votre visa expire le %(end)s mais vous repartez le %(leave)s."
+msgstr "Your visa expires on %(end)s but you leave on %(leave)s."
 
 msgid "Vous avez demandé à choisir un nouveau mot de passe pour votre compte IBA. Ouvrez ce lien (valable 3 jours, utilisable une seule fois) :"
 msgstr "You asked to choose a new password for your IBA account. Open this link (valid for 3 days, single use):"
@@ -1372,6 +1504,9 @@ msgstr "e.g. WUKGNM"
 msgid "par adulte"
 msgstr "per adult"
 
+msgid "passeport, visa, vaccins : vérifiez que tout est en règle avant de partir."
+msgstr "passport, visa, vaccines: check everything is in order before you leave."
+
 msgid "retour"
 msgstr "Return"
 
@@ -1396,8 +1531,17 @@ msgstr "\" The Kribi tour organised by the partner agency was flawless, transfer
 msgid "« Réservation en 3 minutes depuis mon téléphone, paiement en Orange Money, e-billet immédiat. Exactement ce qu'il me fallait. »"
 msgstr "\" Booked in 3 minutes from my phone, paid with Orange Money, instant e-ticket. Exactly what I needed. \""
 
+msgid "À compléter"
+msgstr "To complete"
+
+msgid "À corriger :"
+msgstr "To fix:"
+
 msgid "À l'heure"
 msgstr "On time"
+
+msgid "À lire :"
+msgstr "To read:"
 
 msgid "À payer"
 msgstr "To pay"

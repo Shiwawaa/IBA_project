@@ -14,6 +14,9 @@
     {% if b.inbound %}{% include "booking/_leg.html" with f=b.inbound label=lbl_in %}{% endif %}
     <h2>{% trans "Passagers" %}</h2>
     <ul class="bkp-pax">{% for p in b.passengers.all %}<li>{{ p.first_name }} {{ p.last_name }}</li>{% endfor %}</ul>
+    {% if b.status == "PENDING" or b.status == "CONFIRMED" %}
+    <p class="pay-status"><a class="bkp-link" href="{% url 'travel:notebook' b.pnr %}">{% trans "Mon carnet de voyage" %}</a> — {% trans "passeport, visa, vaccins : vérifiez que tout est en règle avant de partir." %}</p>
+    {% endif %}
     <p class="bkp-total"><span>{% trans "Total" %}</span><strong>{{ b.total_xaf|price:"XAF" }} <small>(≈ {{ b.total_xaf|price:"EUR" }})</small></strong></p>
     {% if b.status == "PENDING" %}
       {% if declared %}
