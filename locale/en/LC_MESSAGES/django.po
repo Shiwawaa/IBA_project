@@ -67,15 +67,6 @@ msgstr "Cancel booking"
 msgid "Annulée"
 msgstr "Cancelled"
 
-msgid "Aperçu de l'application IBA"
-msgstr "IBA app preview"
-
-msgid "Application"
-msgstr "App"
-
-msgid "Application mobile"
-msgstr "Mobile app"
-
 msgid "Architecture européenne"
 msgstr "European architecture"
 
@@ -111,9 +102,6 @@ msgstr "Traveller reviews"
 
 msgid "Aéroport de départ ou d'arrivée invalide."
 msgstr "Invalid departure or arrival airport."
-
-msgid "Bientôt sur"
-msgstr "Coming soon on"
 
 msgid "Bienvenue, %(username)s. Cette page est un point de départ pour votre tableau de bord."
 msgstr "Welcome, %(username)s. This page is a starting point for your dashboard."
@@ -174,6 +162,9 @@ msgstr "Confirmed"
 
 msgid "Connexion"
 msgstr "Sign in"
+
+msgid "Connexion temporairement bloquée"
+msgstr "Sign-in temporarily blocked"
 
 msgid "Console"
 msgstr "Console"
@@ -274,6 +265,9 @@ msgstr "Explore the African coast differently, with complete peace of mind."
 msgid "Fermer"
 msgstr "Close"
 
+msgid "Fichier trop volumineux (maximum %(mb)s Mo)."
+msgstr "File too large (maximum %(mb)s MB)."
+
 msgid "Formulaire de contact"
 msgstr "Contact form"
 
@@ -372,6 +366,9 @@ msgstr "The booking number field is required"
 
 msgid "Le champ Retour est obligatoire"
 msgstr "The return field is required"
+
+msgid "Le contenu du fichier ne correspond pas à son format."
+msgstr "The file content does not match its format."
 
 msgid "Le départ et l'arrivée doivent être différents."
 msgstr "Departure and arrival must be different."
@@ -520,6 +517,9 @@ msgstr "Invalid number (8 to 20 digits, \"+\" allowed)."
 msgid "Numéro invalide : lettres et chiffres uniquement, 5 à 50 caractères"
 msgstr "Invalid number: letters and digits only, 5 to 50 characters"
 
+msgid "Orange Money"
+msgstr ""
+
 msgid "Ouvrir dans Google Maps"
 msgstr "Open in Google Maps"
 
@@ -607,9 +607,6 @@ msgstr "First name"
 msgid "Rechercher un vol"
 msgstr "Search a flight"
 
-msgid "Recherchez, réservez et suivez vos voyages où que vous soyez. Disponible bientôt sur iOS et Android."
-msgstr "Search, book and track your trips wherever you are. Coming soon on iOS and Android."
-
 msgid "Retour"
 msgstr "Return"
 
@@ -661,6 +658,12 @@ msgstr "Services"
 msgid "Seule une réservation en attente peut être marquée payée."
 msgstr "Only a pending booking can be marked as paid."
 
+msgid "Si vous avez oublié votre mot de passe, contactez IBA."
+msgstr "If you have forgotten your password, please contact IBA."
+
+msgid "Star Miles"
+msgstr ""
+
 msgid "Sujet"
 msgstr "Subject"
 
@@ -685,9 +688,6 @@ msgstr "Estimated total"
 msgid "Tous vos voyages, une seule agence"
 msgstr "All your travel, one agency"
 
-msgid "Toute la puissance d'IBA dans votre poche"
-msgstr "All the power of IBA in your pocket"
-
 msgid "Trajet"
 msgstr "Route"
 
@@ -700,11 +700,17 @@ msgstr "Airport transfers"
 msgid "Trop de messages envoyés depuis cet appareil. Réessayez dans une heure."
 msgstr "Too many messages sent from this device. Try again in an hour."
 
+msgid "Trop de tentatives de connexion ont échoué. Pour protéger votre compte, la connexion est bloquée pendant 15 minutes."
+msgstr "Too many sign-in attempts failed. To protect your account, sign-in is blocked for 15 minutes."
+
 msgid "Trop de tentatives. Réessayez dans quelques minutes."
 msgstr "Too many attempts. Try again in a few minutes."
 
 msgid "Type"
 msgstr "Type"
+
+msgid "Type de fichier non accepté. Formats acceptés : %(types)s."
+msgstr "File type not accepted. Accepted formats: %(types)s."
 
 msgid "Type de recherche"
 msgstr "Search type"

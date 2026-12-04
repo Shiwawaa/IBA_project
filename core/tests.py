@@ -106,3 +106,29 @@ class AuditLogTests(TestCase):
         self.assertEqual(self.client.get(reverse("admin:core_auditlog_add")).status_code, 403)
         delete = reverse("admin:core_auditlog_delete", args=[entry.pk])
         self.assertEqual(self.client.post(delete, {"post": "yes"}).status_code, 403)
+
+
+class LoginProtectionTests(TestCase):
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+        get_user_model().objects.create_user("agent", password="correct-horse-battery")
+
+    def test_five_failures_block_even_the_right_password(self):
+        for _ in range(5):
+            self.client.post("/console/login/", {"username": "agent", "password": "wrong"})
+        response = self.client.post("/console/login/", {"username": "agent", "password": "correct-horse-battery"})
+        self.assertEqual(response.status_code, 429)
+        self.assertContains(response, "15 minutes", status_code=429)
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_same_message_for_unknown_user_and_wrong_password(self):
+        unknown = self.client.post("/console/login/", {"username": "nobody", "password": "x"})
+        wrong = self.client.post("/console/login/", {"username": "agent", "password": "x"})
+        self.assertEqual(unknown.status_code, wrong.status_code)
+        self.assertEqual(unknown.context["form"].errors, wrong.context["form"].errors)
+
+    def test_admin_is_not_at_the_default_address(self):
+        from django.conf import settings
+        self.assertNotEqual(settings.ADMIN_URL, "admin/")
+        self.assertEqual(self.client.get("/admin/").status_code, 404)
+        self.assertEqual(self.client.get("/" + settings.ADMIN_URL).status_code, 302)  # to the admin login

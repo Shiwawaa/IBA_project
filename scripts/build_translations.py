@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "locale" / "en" / "LC_MESSAGES"
-SOURCE_DIRS = [ROOT / "website", ROOT / "booking", ROOT / "console"]
+SOURCE_DIRS = [ROOT / "website", ROOT / "booking", ROOT / "console", ROOT / "core"]
 
 
 VAR_RE = re.compile(r"{{\s*(\w+)\s*}}")
@@ -375,6 +375,13 @@ TRANSLATIONS = {
     "console": "Console",
     "bienvenue, {{ username }}. cette page est un point de depart pour votre tableau de bord.": "Welcome, {{ username }}. This page is a starting point for your dashboard.",
     "se deconnecter": "Sign out",
+    # Security (core app)
+    "connexion temporairement bloquee": "Sign-in temporarily blocked",
+    "trop de tentatives de connexion ont echoue. pour proteger votre compte, la connexion est bloquee pendant 15 minutes.": "Too many sign-in attempts failed. To protect your account, sign-in is blocked for 15 minutes.",
+    "si vous avez oublie votre mot de passe, contactez iba.": "If you have forgotten your password, please contact IBA.",
+    "type de fichier non accepte. formats acceptes : %(types)s.": "File type not accepted. Accepted formats: %(types)s.",
+    "fichier trop volumineux (maximum %(mb)s mo).": "File too large (maximum %(mb)s MB).",
+    "le contenu du fichier ne correspond pas a son format.": "The file content does not match its format.",
 }
 
 

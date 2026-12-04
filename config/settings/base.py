@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 import os
+from datetime import timedelta
 from pathlib import Path
 from urllib.parse import parse_qsl, unquote, urlparse
 
@@ -43,6 +44,8 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
+    'axes',   # login lockout (keep after the Django apps)
+
     # Project apps
     'core',
     'website',
@@ -60,6 +63,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'axes.middleware.AxesMiddleware',   # must stay last
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -123,6 +127,23 @@ if DATABASE_URL:
 
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
+
+# --- Login protection (django-axes) ---------------------------------------------
+# 5 failed logins for the same username from the same IP -> blocked 15 minutes.
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend",   # must stay first
+    "django.contrib.auth.backends.ModelBackend",
+]
+AXES_FAILURE_LIMIT = 5
+AXES_COOLOFF_TIME = timedelta(minutes=15)
+AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
+AXES_RESET_ON_SUCCESS = True
+AXES_CLIENT_IP_CALLABLE = "core.audit.client_ip"   # same IP rule as the audit log
+AXES_LOCKOUT_TEMPLATE = "core/locked_out.html"
+
+# Django admin address: not the default /admin/ (fewer automated attacks).
+# Override with the IBA_ADMIN_URL environment variable, e.g. "bureau-7f3k/".
+ADMIN_URL = (os.environ.get("IBA_ADMIN_URL", "gestion-iba/").strip().strip("/") or "gestion-iba") + "/"
 
 AUTH_PASSWORD_VALIDATORS = [
     {

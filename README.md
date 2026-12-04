@@ -65,7 +65,7 @@ python manage.py runserver
 
 - Site: http://127.0.0.1:8000/
 - Login: http://127.0.0.1:8000/console/login/
-- Django admin: http://127.0.0.1:8000/admin/
+- Django admin: http://127.0.0.1:8000/gestion-iba/ (set `IBA_ADMIN_URL` to change it)
 
 ## Replace the placeholder assets
 

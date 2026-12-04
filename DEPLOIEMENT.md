@@ -5,8 +5,8 @@ Le site Django est détecté automatiquement par Vercel (grâce à `manage.py`).
 | | **A. SQLite embarquée** (par défaut) | **B. PostgreSQL** (Supabase) |
 |---|---|---|
 | Base utilisée en ligne | votre `db.sqlite3`, livré avec le code | une base PostgreSQL externe |
-| Modifier le contenu (services, équipe…) | **sur votre PC**, puis commit + push | directement dans `/admin/` en ligne |
-| `/admin/` et `/console/` en ligne | désactivés | disponibles |
+| Modifier le contenu (services, équipe…) | **sur votre PC**, puis commit + push | directement dans l'administration (`/gestion-iba/`) en ligne |
+| Administration (`/gestion-iba/`) et `/console/` en ligne | désactivés | disponibles |
 | Photos envoyées depuis l'admin | dossier `media/`, commité | stockage Supabase |
 
 
@@ -73,7 +73,7 @@ Vercel → **Deployments** → **⋯ → Redeploy**.
 
 ### 4. Modifier le contenu ensuite
 
-1. Sur votre PC : `python manage.py runserver`, puis `http://127.0.0.1:8000/admin/` (services, équipe, aéroports…).
+1. Sur votre PC : `python manage.py runserver`, puis `http://127.0.0.1:8000/gestion-iba/` (services, équipe, aéroports…).
 2. Commitez et poussez la base :
 
    ```bash
@@ -88,7 +88,7 @@ Vercel → **Deployments** → **⋯ → Redeploy**.
 
 ## B. (Plus tard) Passer à PostgreSQL pour administrer en ligne
 
-À faire si l'agence doit modifier le site depuis `/admin/` en ligne, sans passer par un PC.
+À faire si l'agence doit modifier le site depuis l'administration en ligne, sans passer par un PC.
 Il suffit d'ajouter une base : le site bascule tout seul dès que `DATABASE_URL` (ou `POSTGRES_URL`) existe.
 
 ### B1. Créer la base
@@ -156,7 +156,7 @@ les déploiements de prévisualisation (autres branches) ne touchent jamais à l
 - [ ] L'accueil s'affiche avec la vidéo, les icônes et les billets.
 - [ ] Recherche d'aéroport : des villes sont proposées ; « Chercher » ouvre WhatsApp avec la demande.
 - [ ] Formulaire de contact : le message arrive dans la boîte `IBA_EMAIL` (définie dans `config/settings/base.py`).
-- [ ] Mode B uniquement : connexion à `/admin/`, ajout d'une photo → elle s'affiche sur le site.
+- [ ] Mode B uniquement : connexion à l'administration, ajout d'une photo → elle s'affiche sur le site.
 
 ## En cas de problème
 
@@ -165,13 +165,22 @@ les déploiements de prévisualisation (autres branches) ne touchent jamais à l
 | Build en échec : « IBA_SECRET_KEY manquante » | Variable absente, ou pas cochée pour cet environnement (Production / Preview) |
 | Build en échec : « db.sqlite3 introuvable » | La base n'est pas commitée : `git add db.sqlite3` puis push |
 | Page « Bad Request (400) » | Domaine personnalisé absent de `IBA_ALLOWED_HOSTS` |
-| `/admin/` introuvable (404) en ligne | Normal en mode A : l'administration se fait en local |
+| Administration introuvable (404) en ligne | Normal en mode A : l'administration se fait en local |
 | Contenu en ligne pas à jour | `db.sqlite3` modifié mais pas commité / poussé |
 | Le formulaire de contact n'envoie rien | `IBA_SMTP_USER` / `IBA_SMTP_PASSWORD` absents ou mot de passe d'application invalide |
 | Mode B : erreur 403 « CSRF » à la connexion admin | Domaine absent de `IBA_ALLOWED_HOSTS` |
 | Mode B : erreur en envoyant une photo | Variables `MEDIA_S3_*` manquantes ou bucket non public |
 
 Les erreurs du site sont visibles dans Vercel → projet → **Logs**.
+
+## Sécurité des connexions
+
+- L'administration Django n'est **pas** à `/admin/` mais à `/gestion-iba/`. Pour une adresse plus discrète,
+  définissez la variable `IBA_ADMIN_URL` (ex. `bureau-7f3k`).
+- Après **5 échecs** de connexion pour un même identifiant depuis une même adresse IP, la connexion est
+  bloquée **15 minutes**. Débloquer plus tôt : `python manage.py axes_reset_username <identifiant>`.
+- Connexions, échecs et actions sur les réservations sont inscrits dans le **journal d'audit**
+  (administration → *Sécurité et audit*), qui ne peut être ni modifié ni effacé.
 
 ## Bon à savoir
 

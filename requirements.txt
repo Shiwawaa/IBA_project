@@ -2,6 +2,7 @@ asgiref==3.12.1
 Django==6.1.1
 pillow==12.3.0
 sqlparse==0.6.0
+django-axes==9.1.0           # blocage apres 5 echecs de connexion
 tzdata==2026.4
 
 # Production (Vercel)

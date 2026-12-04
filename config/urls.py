@@ -17,7 +17,7 @@ if settings.SQLITE_SNAPSHOT:
     urlpatterns.insert(0, re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT}))
 else:
     urlpatterns[:0] = [
-        path("admin/", admin.site.urls),
+        path(settings.ADMIN_URL, admin.site.urls),
         path("console/", include("console.urls")),
     ]
 
