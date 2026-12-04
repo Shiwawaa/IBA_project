@@ -11,6 +11,8 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
+from core import audit
+
 from . import services
 from .models import Airport, Booking, Flight
 
@@ -258,7 +260,8 @@ def cancel(request, pnr):
         return redirect(reverse("website:home") + "#reservation")
     try:
         # Customers may only cancel an unpaid booking.
-        services.cancel_booking(booking, allowed=(Booking.Status.PENDING,))
+        services.cancel_booking(booking, allowed=(Booking.Status.PENDING,), request=request,
+                                actor_label=audit.CUSTOMER)
     except services.BookingError:
         pass  # no longer pending: the detail page shows the current status
     return redirect("booking:detail", pnr=booking.pnr)

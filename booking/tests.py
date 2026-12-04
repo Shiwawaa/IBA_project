@@ -216,3 +216,32 @@ class ViewTests(TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertEqual(Booking.objects.count(), 0)
         self.assertContains(r, "Adresse e-mail invalide")
+
+
+class AuditTests(TestCase):
+    def setUp(self):
+        self.out, _back = make_flights(seats=3)
+
+    def book(self):
+        return services.create_booking(outbound_id=self.out.pk, inbound_id=None, passengers=PAX,
+                                       email="a@b.cm", phone="+237600000000")
+
+    def test_paid_cancelled_and_expired_are_audited(self):
+        from core.models import AuditLog
+        paid, cancelled, expired = self.book(), self.book(), self.book()
+        services.mark_paid(paid)
+        services.cancel_booking(cancelled, actor_label="client")
+        Booking.objects.filter(pk=expired.pk).update(expires_at=timezone.now() - timedelta(minutes=1))
+        services.expire_holds()
+        rows = {(e.action, e.object_repr, e.actor_label) for e in AuditLog.objects.all()}
+        self.assertEqual(rows, {("booking.paid", paid.pnr, "système"),
+                                ("booking.cancelled", cancelled.pnr, "client"),
+                                ("booking.expired", expired.pnr, "système")})
+
+    def test_refused_action_leaves_no_entry(self):
+        from core.models import AuditLog
+        b = self.book()
+        services.mark_paid(b)
+        with self.assertRaises(services.BookingError):
+            services.mark_paid(b)
+        self.assertEqual(AuditLog.objects.filter(action="booking.paid").count(), 1)

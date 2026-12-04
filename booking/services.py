@@ -14,6 +14,8 @@ from django.db.models.functions import Least, TruncDate
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from core import audit
+
 from .models import Booking, Flight, Passenger
 from .text import norm  # noqa: F401  (re-exported for the views)
 
@@ -78,21 +80,29 @@ def expire_holds(now=None):
             _release(booking)
             booking.status = Booking.Status.EXPIRED
             booking.save(update_fields=["status"])
+            audit.record("booking.expired", booking, before={"status": "PENDING"}, after={"status": "EXPIRED"})
 
 
-def cancel_booking(booking, allowed=(Booking.Status.PENDING, Booking.Status.CONFIRMED)):
-    """`allowed` is checked on the locked row, so it holds even if the status just changed."""
+def cancel_booking(booking, allowed=(Booking.Status.PENDING, Booking.Status.CONFIRMED), *,
+                   request=None, actor_label=None):
+    """`allowed` is checked on the locked row, so it holds even if the status just changed.
+
+    `request` / `actor_label` only feed the audit log (staff user, or "client" for a customer).
+    """
     with transaction.atomic():
         booking = Booking.objects.select_for_update().get(pk=booking.pk)
         if booking.status not in allowed:
             raise BookingError(_("Cette réservation ne peut plus être annulée."))
+        before = booking.status
         _release(booking)
         booking.status = Booking.Status.CANCELLED
         booking.save(update_fields=["status"])
+        audit.record("booking.cancelled", booking, request=request, actor_label=actor_label,
+                     before={"status": before}, after={"status": booking.status})
     return booking
 
 
-def mark_paid(booking):
+def mark_paid(booking, *, request=None):
     with transaction.atomic():
         booking = Booking.objects.select_for_update().get(pk=booking.pk)
         if booking.status != Booking.Status.PENDING:
@@ -100,6 +110,8 @@ def mark_paid(booking):
         booking.status = Booking.Status.CONFIRMED
         booking.paid_at = timezone.now()
         booking.save(update_fields=["status", "paid_at"])
+        audit.record("booking.paid", booking, request=request,
+                     before={"status": "PENDING"}, after={"status": booking.status, "total_xaf": booking.total_xaf})
     return booking
 
 

@@ -55,7 +55,7 @@ class BookingAdmin(admin.ModelAdmin):
     def mark_paid(self, request, queryset):
         for b in queryset:
             try:
-                services.mark_paid(b)
+                services.mark_paid(b, request=request)
             except services.BookingError as e:
                 self.message_user(request, f"{b.pnr} : {e}", messages.WARNING)
 
@@ -63,6 +63,6 @@ class BookingAdmin(admin.ModelAdmin):
     def cancel(self, request, queryset):
         for b in queryset:
             try:
-                services.cancel_booking(b)
+                services.cancel_booking(b, request=request)
             except services.BookingError as e:
                 self.message_user(request, f"{b.pnr} : {e}", messages.WARNING)

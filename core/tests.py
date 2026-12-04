@@ -66,3 +66,43 @@ class PrivateStorageTests(TestCase):
         }
         with override_settings(STORAGES=storages), self.assertRaises(ImproperlyConfigured):
             private_storage()
+
+
+class AuditLogTests(TestCase):
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+        self.user = get_user_model().objects.create_user("agent", password="correct-horse-battery")
+
+    def test_entries_cannot_be_edited_or_deleted(self):
+        from .audit import record
+        from .models import AuditLog
+        entry = record("test.action", self.user, actor=self.user, after={"x": 1})
+        entry.action = "changed"
+        with self.assertRaises(PermissionError):
+            entry.save()
+        with self.assertRaises(PermissionError):
+            entry.delete()
+        with self.assertRaises(PermissionError):
+            AuditLog.objects.all().delete()
+        with self.assertRaises(PermissionError):
+            AuditLog.objects.update(action="x")
+        self.assertEqual(AuditLog.objects.get().action, "test.action")
+
+    def test_login_success_and_failure_are_recorded(self):
+        from .models import AuditLog
+        self.client.post("/console/login/", {"username": "agent", "password": "wrong-password"})
+        self.client.post("/console/login/", {"username": "agent", "password": "correct-horse-battery"})
+        actions = list(AuditLog.objects.order_by("id").values_list("action", "actor_label"))
+        self.assertEqual(actions, [("auth.login_failed", "agent"), ("auth.login", "agent")])
+        self.assertNotIn("password", str(AuditLog.objects.values_list("changes", flat=True)))
+
+    def test_admin_cannot_add_edit_or_delete_entries(self):
+        from django.contrib.auth import get_user_model
+        from django.urls import reverse
+        from .audit import record
+        entry = record("test.action", actor=self.user)
+        self.client.force_login(get_user_model().objects.create_superuser("boss", "b@x.cm", "pw-not-used-12"))
+        self.assertEqual(self.client.get(reverse("admin:core_auditlog_changelist")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("admin:core_auditlog_add")).status_code, 403)
+        delete = reverse("admin:core_auditlog_delete", args=[entry.pk])
+        self.assertEqual(self.client.post(delete, {"post": "yes"}).status_code, 403)

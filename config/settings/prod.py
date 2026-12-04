@@ -108,3 +108,6 @@ if os.environ.get("MEDIA_S3_BUCKET"):
 LOGGING = {"version": 1, "disable_existing_loggers": False,
            "handlers": {"console": {"class": "logging.StreamHandler"}},
            "root": {"handlers": ["console"], "level": "WARNING"}}
+
+# Behind Vercel's proxy, the visitor's IP is the first X-Forwarded-For entry (audit log).
+AUDIT_TRUST_X_FORWARDED_FOR = True
