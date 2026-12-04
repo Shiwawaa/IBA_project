@@ -1,14 +1,23 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
+from core.admin_mixins import AuditedAdminMixin
+
 from .forms_admin import UserChangeAdminForm, UserCreationAdminForm
-from .models import User
+from .models import Company, CompanyMember, CustomerProfile, User
+
+
+class CustomerProfileInline(admin.StackedInline):
+    model = CustomerProfile
+    can_delete = False
+    extra = 0
 
 
 @admin.register(User)
-class UserAdmin(BaseUserAdmin):
+class UserAdmin(AuditedAdminMixin, BaseUserAdmin):
     form = UserChangeAdminForm
     add_form = UserCreationAdminForm
+    inlines = [CustomerProfileInline]
     ordering = ("email",)
     list_display = ("email", "first_name", "last_name", "is_staff", "is_active", "email_verified_at")
     list_filter = ("is_staff", "is_superuser", "is_active", "groups")
@@ -24,3 +33,33 @@ class UserAdmin(BaseUserAdmin):
         (None, {"classes": ("wide",),
                 "fields": ("email", "first_name", "last_name", "usable_password", "password1", "password2")}),
     )
+
+
+class CompanyMemberInline(admin.TabularInline):
+    model = CompanyMember
+    extra = 0
+    autocomplete_fields = ("user",)
+    fields = ("user", "role", "is_active", "created_at")
+    readonly_fields = ("created_at",)
+
+
+@admin.register(Company)
+class CompanyAdmin(AuditedAdminMixin, admin.ModelAdmin):
+    list_display = ("name", "billing_email", "credit_limit_xaf", "billing_cycle", "payment_terms_days", "is_active")
+    list_filter = ("is_active", "billing_cycle")
+    search_fields = ("name", "tax_number", "billing_email")
+    inlines = [CompanyMemberInline]
+    fieldsets = (
+        (None, {"fields": ("name", "tax_number", "is_active")}),
+        ("Contact", {"fields": ("billing_email", "phone", "address")}),
+        ("Crédit et facturation", {"fields": ("credit_limit_xaf", "billing_cycle", "payment_terms_days")}),
+    )
+
+
+@admin.register(CompanyMember)
+class CompanyMemberAdmin(AuditedAdminMixin, admin.ModelAdmin):
+    list_display = ("user", "company", "role", "is_active", "created_at")
+    list_filter = ("role", "is_active", "company")
+    search_fields = ("user__email", "company__name")
+    autocomplete_fields = ("user", "company")
+    list_select_related = ("user", "company")
