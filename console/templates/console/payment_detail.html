@@ -16,6 +16,46 @@
   </dl>
 </div>
 
+{% if p.needs_review %}
+<div class="cs-card" style="border-left:4px solid #a4262c">
+  <h2>À examiner</h2>
+  <p>{{ p.review_note|linebreaksbr }}</p>
+  {% if can_decide %}
+  <form class="cs-form" method="post" action="{% url 'console:payment_resolve' p.pk %}">{% csrf_token %}
+    <label for="resolve-note">Ce qui a été fait (obligatoire)</label><textarea id="resolve-note" name="note" rows="2" required></textarea>
+    <button class="cs-btn" type="submit">Marquer comme traité</button>
+  </form>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if tx %}
+<h2>Paiement en ligne — {{ tx.provider }}</h2>
+<div class="cs-card">
+  <dl class="cs-dl">
+    <dt>Notre référence</dt><dd>{{ tx.reference }}</dd>
+    <dt>Référence du prestataire</dt><dd>{{ tx.external_id|default:"—" }}</dd>
+    <dt>Statut</dt><dd>{{ tx.get_status_display }}{% if tx.provider_status %} (prestataire : {{ tx.provider_status }}){% endif %}</dd>
+    <dt>Dernière vérification</dt><dd>{{ tx.last_checked_at|date:"d/m/Y H:i"|default:"—" }}</dd>
+  </dl>
+  {% if events %}
+  <table class="cs-table" style="margin-top:12px">
+    <thead><tr><th scope="col">Date</th><th scope="col">Événement</th><th scope="col">Détail</th></tr></thead>
+    <tbody>{% for e in events %}<tr><td data-label="Date">{{ e.created_at|date:"d/m/Y H:i:s" }}</td><td data-label="Événement">{{ e.get_kind_display }}{% if not e.accepted %} (refusé){% endif %}</td><td data-label="Détail"><code>{{ e.detail }}</code></td></tr>{% endfor %}</tbody>
+  </table>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if p.status == "PENDING" and p.needs_review and can_decide %}
+  <form class="cs-card cs-form" method="post" action="{% url 'console:payment_confirm' p.pk %}">{% csrf_token %}
+    <h2>Confirmer quand même</h2>
+    <p class="cs-muted">Seulement après avoir vérifié chez le prestataire que l'argent est bien arrivé et que la réservation (ou la facture, le visa) peut encore être honorée.</p>
+    <label for="id_note">{{ confirm_form.note.label }}</label>{{ confirm_form.note }}
+    <button class="cs-btn cs-btn--ok" type="submit">Confirmer et émettre le reçu</button>
+  </form>
+{% endif %}
+
 {% if p.status == "DECLARED" %}
   {% if can_decide %}
   <p class="cs-muted">Vérifiez sur le relevé (compte OM/MoMo ou banque) que le montant exact est bien arrivé avec cette référence <strong>avant</strong> de confirmer. Une confirmation est définitive.</p>

@@ -23,6 +23,7 @@ urlpatterns = [
     path("paiements/<int:pk>/preuve/", views.payment_proof, name="payment_proof"),
     path("paiements/<int:pk>/confirmer/", require_POST(views.payment_confirm), name="payment_confirm"),
     path("paiements/<int:pk>/refuser/", require_POST(views.payment_reject), name="payment_reject"),
+    path("paiements/<int:pk>/traite/", require_POST(views.payment_resolve), name="payment_resolve"),
     path("factures/", views.invoices, name="invoices"),
     path("factures/<str:number>/", views.invoice_detail, name="invoice_detail"),
     path("visas/", views.visas, name="visas"),

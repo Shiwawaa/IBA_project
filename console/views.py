@@ -29,6 +29,7 @@ def dashboard(request):
     return render(request, "console/dashboard.html", {
         "section": "dashboard",
         "to_check": Payment.objects.filter(status=Payment.Status.DECLARED).count(),
+        "to_review": Payment.objects.filter(needs_review=True).count(),
         "pending_bookings": Booking.objects.filter(status=Booking.Status.PENDING).count(),
     })
 
@@ -36,11 +37,13 @@ def dashboard(request):
 @staff_required()
 def payments(request):
     status = request.GET.get("statut", Payment.Status.DECLARED)
-    if status not in Payment.Status.values and status != "tous":
+    if status not in Payment.Status.values and status not in ("tous", "examiner"):
         status = Payment.Status.DECLARED
     qs = Payment.objects.select_related("booking", "invoice__company", "method", "decided_by").order_by(
         "-declared_at")
-    if status != "tous":
+    if status == "examiner":
+        qs = qs.filter(needs_review=True).order_by("declared_at")
+    elif status != "tous":
         qs = qs.filter(status=status)
     if status == Payment.Status.DECLARED:
         qs = qs.order_by("declared_at")        # oldest first: first come, first checked
@@ -55,11 +58,13 @@ def payment_detail(request, pk):
     payment = get_object_or_404(Payment.objects.select_related(
         "booking__outbound__origin", "booking__outbound__destination", "invoice__company",
         "visa_application__rule__country", "visa_application__customer", "method", "declared_by", "decided_by"), pk=pk)
+    tx = getattr(payment, "provider_tx", None)
     return render(request, "console/payment_detail.html", {
         "section": "payments",
         "p": payment, "b": payment.booking, "i": payment.invoice, "v": payment.visa_application,
         "can_decide": _can_handle_money(request.user),
         "confirm_form": ConfirmForm(), "reject_form": RejectForm(),
+        "tx": tx, "events": tx.events.all()[:20] if tx else [],
     })
 
 
@@ -286,3 +291,20 @@ def visa_file(request, reference, document_id=None):
         return redirect("console:visa_detail", reference=reference)
     audit.record("visa.file_viewed", app, request=request, after={"document": document_id})
     return private_file_response(field)
+
+
+
+@staff_required(*MONEY_ROLES)
+def payment_resolve(request, pk):
+    """Close a "to review" case after handling it outside the site (refund, rebooking…). Note required."""
+    payment = get_object_or_404(Payment, pk=pk)
+    note = request.POST.get("note", "").strip()
+    if not note:
+        messages.error(request, "Expliquez ce qui a été fait (remboursement, nouvelle réservation…).")
+    elif payment.needs_review:
+        payment.needs_review = False
+        payment.review_note = (payment.review_note + "\n— Traité : " + note)[:5000]
+        payment.save(update_fields=["needs_review", "review_note"])
+        audit.record("payment.review_closed", payment, request=request, after={"note": note[:500]})
+        messages.success(request, "Cas marqué comme traité.")
+    return redirect("console:payment_detail", pk=payment.pk)

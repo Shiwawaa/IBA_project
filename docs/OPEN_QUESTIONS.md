@@ -16,6 +16,14 @@ Chaque valeur est modifiable sans réécrire le site, sauf mention contraire.
 | Paiement partiel d'une réservation ? | Non : le montant total, en une fois. |
 | Après paiement, qui émet le billet, et comment le client le reçoit-il ? | Un agent IBA émet le billet et le dépose dans la réservation (phase 2). |
 
+## Paiement en ligne (prestataires)
+
+| Question | Valeur par défaut actuelle |
+|---|---|
+| Prestataires prévus | CinetPay, Campay, API Orange Money / MTN, d'autres ensuite. La structure est prête (voir `docs/PAYMENT_PROVIDERS.md`) ; aucun n'est branché tant qu'IBA n'a pas de compte marchand. |
+| Délai avant d'abandonner une tentative en ligne restée sans réponse | 15 minutes si le client veut repayer ; 2 heures pour la tâche quotidienne. Un paiement arrivé après abandon passe « à examiner ». |
+| Remboursements en ligne | Non automatisés : les cas « à examiner » sont traités par la comptabilité (remboursement chez le prestataire), puis marqués « traité » avec une note. |
+
 ## Comptes entreprise, crédit et factures
 
 | Question | Valeur par défaut actuelle |

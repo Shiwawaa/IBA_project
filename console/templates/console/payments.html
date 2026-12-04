@@ -4,6 +4,7 @@
 <h1>Paiements</h1>
 <nav class="cs-tabs" aria-label="Filtrer par statut">
   {% for value, label in statuses %}<a href="?statut={{ value }}"{% if status == value %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  <a href="?statut=examiner"{% if status == "examiner" %} aria-current="page"{% endif %}>À examiner</a>
   <a href="?statut=tous"{% if status == "tous" %} aria-current="page"{% endif %}>Tous</a>
 </nav>
 {% if page.object_list %}
@@ -17,7 +18,7 @@
       <td data-label="Moyen">{{ p.method.label_fr }}</td>
       <td data-label="Montant">{{ p.amount_xaf|price:"XAF" }}</td>
       <td data-label="Référence">{{ p.payer_reference|default:"—" }}</td>
-      <td data-label="Statut"><span class="cs-badge cs-badge--{{ p.status }}">{{ p.get_status_display }}</span>{% if p.receipt_number %} {{ p.receipt_number }}{% endif %}</td>
+      <td data-label="Statut"><span class="cs-badge cs-badge--{{ p.status }}">{{ p.get_status_display }}</span>{% if p.receipt_number %} {{ p.receipt_number }}{% endif %}{% if p.needs_review %} <span class="cs-badge cs-badge--REJECTED">à examiner</span>{% endif %}</td>
     </tr>
   {% endfor %}
   </tbody>

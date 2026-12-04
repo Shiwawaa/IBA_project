@@ -4,6 +4,7 @@
 <h1>Tableau de bord</h1>
 <div class="cs-kpis">
   <a class="cs-kpi" href="{% url 'console:payments' %}"><strong>{{ to_check }}</strong>paiement(s) à vérifier</a>
+  <a class="cs-kpi" href="{% url 'console:payments' %}?statut=examiner"><strong>{{ to_review }}</strong>paiement(s) à examiner (en ligne)</a>
   <a class="cs-kpi" href="{% url 'console:booking_search' %}"><strong>{{ pending_bookings }}</strong>réservation(s) en attente de paiement</a>
 </div>
 <p class="cs-muted" style="margin-top:18px">Les paiements déclarés par les clients bloquent leur réservation jusqu'à votre décision : traitez-les au plus vite.</p>

@@ -224,3 +224,35 @@ class PayPageTests(OnlineTestCase):
         self.start()
         with override_settings(PAYMENT_PROVIDERS={"manual": {}}):
             self.assertEqual(self.client.get(reverse("payments:test_provider_page", args=[self.tx().reference])).status_code, 404)
+
+
+class ConsoleReviewTests(OnlineTestCase):
+    def test_review_case_is_listed_confirmed_by_accounting_then_closed(self):
+        from django.contrib.auth import get_user_model
+        from django.contrib.auth.models import Group
+        self.start()
+        self.provider.settle(self.tx().reference, providers.SUCCESS, 100)          # wrong amount
+        self.notify()
+        payment = Payment.objects.get()
+        agent = get_user_model().objects.create_user("agent@iba.test", password="pw-not-used-123")
+        agent.groups.add(Group.objects.get(name="Agent"))
+        accountant = get_user_model().objects.create_user("compta@iba.test", password="pw-not-used-123")
+        accountant.groups.add(Group.objects.get(name="Comptabilité"))
+
+        self.client.force_login(agent)
+        self.assertContains(self.client.get(reverse("console:payments") + "?statut=examiner"), self.booking.pnr)
+        detail = self.client.get(reverse("console:payment_detail", args=[payment.pk]))
+        self.assertContains(detail, self.tx().reference)
+        self.assertContains(detail, "montant reçu 100")
+        self.assertEqual(self.client.post(reverse("console:payment_resolve", args=[payment.pk]),
+                                          {"note": "x"}).status_code, 403)
+
+        self.client.force_login(accountant)
+        self.client.post(reverse("console:payment_confirm", args=[payment.pk]), {"note": "Vu chez le prestataire"})
+        self.client.post(reverse("console:payment_resolve", args=[payment.pk]), {"note": ""})        # note required
+        payment.refresh_from_db()
+        self.assertEqual((payment.status, payment.needs_review), ("CONFIRMED", True))
+        self.client.post(reverse("console:payment_resolve", args=[payment.pk]), {"note": "Différence remboursée"})
+        payment.refresh_from_db()
+        self.assertFalse(payment.needs_review)
+        self.assertIn("Différence remboursée", payment.review_note)
