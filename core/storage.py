@@ -13,6 +13,8 @@ from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.core.files.storage import InvalidStorageError, storages
 from django.http import FileResponse, HttpResponseRedirect
+from django.utils.deconstruct import deconstructible
+from django.utils.functional import LazyObject
 from django.utils.translation import gettext as _
 
 # extension -> (content type, accepted first bytes)
@@ -34,13 +36,34 @@ def private_storage():
             "Les documents privés ne sont jamais enregistrés sur le disque du serveur en ligne.") from None
 
 
-def private_upload_to(prefix):
+class _LazyPrivateStorage(LazyObject):
+    """Resolved on first real use, so a site without a private bucket still starts (uploads then refuse)."""
+
+    def _setup(self):
+        self._wrapped = private_storage()
+
+
+_LAZY_PRIVATE = _LazyPrivateStorage()
+
+
+def private_storage_for_fields():
+    """For FileField(storage=private_storage_for_fields): a callable, so migrations keep a reference to it."""
+    return _LAZY_PRIVATE
+
+
+@deconstructible
+class private_upload_to:  # noqa: N801  (used like a function: upload_to=private_upload_to("proofs"))
     """upload_to for FileFields: <prefix>/<random>.<ext>. The customer's file name is never kept."""
-    def upload_to(instance, filename):
+
+    def __init__(self, prefix):
+        self.prefix = prefix
+
+    def __call__(self, instance, filename):
         ext = os.path.splitext(filename)[1].lower().lstrip(".")
-        return f"{prefix}/{uuid.uuid4().hex}.{ext}"
-    upload_to.__name__ = f"private_upload_to_{prefix}"
-    return upload_to
+        return f"{self.prefix}/{uuid.uuid4().hex}.{ext}"
+
+    def __eq__(self, other):
+        return isinstance(other, private_upload_to) and other.prefix == self.prefix
 
 
 def validate_upload(uploaded, allowed=DEFAULT_TYPES, max_bytes=None):
