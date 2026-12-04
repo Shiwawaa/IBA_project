@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   test:
+    name: Lint + tests (SQLite)
     runs-on: ubuntu-latest
     env:
       DJANGO_ENV: dev          # tests run with the development settings (local SQLite)
@@ -26,5 +27,37 @@ jobs:
         run: ruff check .
       - name: Missing migrations
         run: python manage.py makemigrations --check --dry-run
+      - name: Tests
+        run: python manage.py test
+
+  test-postgres:
+    # Production runs on PostgreSQL (Supabase): row locks (select_for_update), partial unique
+    # constraints and case-sensitive matching only behave for real there. SQLite ignores locks.
+    name: Tests (PostgreSQL 16, as in production)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: iba
+          POSTGRES_PASSWORD: iba-ci-only
+          POSTGRES_DB: iba
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U iba" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DJANGO_ENV: dev
+      DATABASE_URL: postgresql://iba:iba-ci-only@localhost:5432/iba?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Migrations apply on PostgreSQL
+        run: python manage.py migrate --noinput
       - name: Tests
         run: python manage.py test

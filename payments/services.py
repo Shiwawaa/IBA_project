@@ -85,7 +85,8 @@ def _next_receipt_number(now):
 def confirm_payment(payment, *, request=None, note=""):
     """Staff confirm the money arrived. Calling it twice changes nothing the second time."""
     with transaction.atomic():
-        payment = Payment.objects.select_for_update().select_related("booking").get(pk=payment.pk)
+        # No select_related here: PostgreSQL cannot lock a row joined to an optional (nullable) relation.
+        payment = Payment.objects.select_for_update().get(pk=payment.pk)
         if payment.status == Payment.Status.CONFIRMED:
             return payment                                   # idempotent
         if payment.status not in IN_PROGRESS:
