@@ -1,0 +1,18 @@
+/* Printable receipt: plain, high contrast, one receipt per printed page. */
+body { margin: 0; padding: 24px 16px; background: #eef1f5; color: #111; font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.rc { max-width: 720px; margin: 0 auto 24px; background: #fff; padding: 32px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+.rc-head { display: flex; gap: 16px; align-items: center; border-bottom: 2px solid #002458; padding-bottom: 16px; }
+.rc-head img { height: 48px; width: auto; }
+.rc-head div { display: grid; font-size: 13px; color: #333; } .rc-head strong { font-size: 16px; color: #002458; }
+.rc h1 { font-size: 22px; color: #002458; margin: 22px 0 14px; }
+.rc-dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 18px; margin: 0; }
+.rc-dl dt { color: #555; font-weight: 600; } .rc-dl dd { margin: 0; overflow-wrap: anywhere; }
+.rc-total { display: flex; justify-content: space-between; align-items: baseline; margin: 22px 0 0; padding: 14px 16px; background: #f2f5f9; border-radius: 8px; }
+.rc-total strong { font-size: 24px; color: #002458; }
+.rc-note { font-size: 12.5px; color: #555; margin-top: 18px; }
+.rc-actions { max-width: 720px; margin: 0 auto; display: flex; gap: 18px; align-items: center; }
+.rc-actions button { padding: 11px 18px; border: 0; border-radius: 8px; background: #002458; color: #fff; font: 700 14px inherit; cursor: pointer; }
+.rc-actions button:focus-visible, .rc-actions a:focus-visible { outline: 3px solid #f8970c; outline-offset: 2px; }
+.rc-actions a { color: #0b5ea8; font-weight: 600; }
+@media (max-width: 520px) { .rc { padding: 20px; } .rc-dl { grid-template-columns: minmax(0, 1fr); gap: 2px; } .rc-dl dd { margin-bottom: 8px; } }
+@media print { body { background: #fff; padding: 0; } .rc { box-shadow: none; border-radius: 0; page-break-after: always; } .rc-actions { display: none; } }

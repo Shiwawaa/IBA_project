@@ -1,0 +1,38 @@
+{% load static i18n booking_extras %}{% get_current_language as LANGUAGE_CODE %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{% trans "Reçu" %} {{ payments.0.receipt_number }} — IBA</title>
+  <link rel="icon" href="{% static 'website/img/IBA-logo.png' %}" />
+  <link rel="stylesheet" href="{% static 'payments/css/receipt.css' %}" />
+</head>
+<body>
+{% for p in payments %}
+<article class="rc">
+  <header class="rc-head">
+    <img src="{% static 'website/img/IBA-logo.png' %}" alt="IBA" />
+    <div>
+      <strong>IBA — International Business Aviation</strong>
+      {% if iba.address %}<span>{{ iba.address }}</span>{% endif %}
+      <span>{% if iba.phone %}{{ iba.phone }}{% endif %}{% if iba.email %} · {{ iba.email }}{% endif %}</span>
+    </div>
+  </header>
+  <h1>{% trans "Reçu de paiement" %}</h1>
+  <dl class="rc-dl">
+    <dt>{% trans "N° de reçu" %}</dt><dd><strong>{{ p.receipt_number }}</strong></dd>
+    <dt>{% trans "Date" %}</dt><dd>{{ p.decided_at|date:"d/m/Y H:i" }}</dd>
+    <dt>{% trans "Numéro de réservation" %}</dt><dd>{{ b.pnr }}</dd>
+    <dt>{% trans "Passagers" %}</dt><dd>{% for x in b.passengers.all %}{{ x.first_name }} {{ x.last_name }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>
+    <dt>{% trans "Aller" %}</dt><dd>{{ b.outbound.number }} · {{ b.outbound.origin.city }} → {{ b.outbound.destination.city }} · {{ b.outbound.departure|date:"d/m/Y H:i" }}</dd>
+    {% if b.inbound %}<dt>{% trans "Retour" %}</dt><dd>{{ b.inbound.number }} · {{ b.inbound.origin.city }} → {{ b.inbound.destination.city }} · {{ b.inbound.departure|date:"d/m/Y H:i" }}</dd>{% endif %}
+    <dt>{% trans "Moyen de paiement" %}</dt><dd>{{ p.method_label }}{% if p.payer_reference %} · {% trans "réf." %} {{ p.payer_reference }}{% endif %}</dd>
+  </dl>
+  <p class="rc-total"><span>{% trans "Montant reçu" %}</span><strong>{{ p.amount_xaf|price:"XAF" }}</strong></p>
+  <p class="rc-note">{% trans "Reçu émis électroniquement par IBA après vérification du paiement. Il ne remplace pas le billet d'avion." %}</p>
+</article>
+{% endfor %}
+<p class="rc-actions"><button type="button" onclick="window.print()">{% trans "Imprimer / enregistrer en PDF" %}</button> <a href="{% url 'booking:detail' b.pnr %}">{% trans "Retour à la réservation" %}</a></p>
+</body>
+</html>

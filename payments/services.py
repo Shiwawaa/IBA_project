@@ -14,6 +14,7 @@ from booking import services as booking_services
 from booking.models import Booking
 from core import audit
 
+from .emails import send_payment_decision
 from .models import Payment, ReceiptCounter
 
 EXTRA_TIME_AFTER_REJECTION = timedelta(hours=2)
@@ -88,6 +89,7 @@ def confirm_payment(payment, *, request=None, note=""):
                      before={"status": "DECLARED"},
                      after={"status": "CONFIRMED", "receipt": payment.receipt_number,
                             "amount_xaf": payment.amount_xaf, "booking": booking.pnr})
+        transaction.on_commit(lambda: send_payment_decision(payment, request))
     return payment
 
 
@@ -116,6 +118,7 @@ def reject_payment(payment, *, reason, request=None):
                 booking.save(update_fields=["expires_at"])
         audit.record("payment.rejected", payment, request=request, before={"status": "DECLARED"},
                      after={"status": "REJECTED", "reason": reason, "booking": booking.pnr})
+        transaction.on_commit(lambda: send_payment_decision(payment, request))
     return payment
 
 

@@ -45,3 +45,19 @@ def pay(request, pnr):
             messages.success(request, thanks)
             return detail
     return render(request, "payments/pay.html", {"b": booking, "form": form, "methods": _methods_for_display()})
+
+
+@public
+def receipt(request, pnr):
+    """Printable receipt(s) of a paid booking, for the customer (same access rule as the booking page)."""
+    booking = get_object_or_404(Booking.objects.select_related(
+        "outbound__origin", "outbound__destination", "inbound__origin", "inbound__destination"), pnr=pnr.upper())
+    if not can_open(request, booking):
+        return redirect(reverse("website:home") + "#reservation")
+    payments = list(booking.payments.filter(status=Payment.Status.CONFIRMED).select_related("method"))
+    if not payments:
+        return redirect("booking:detail", pnr=booking.pnr)
+    language = translation.get_language()
+    for p in payments:
+        p.method_label = p.method.label(language)
+    return render(request, "payments/receipt.html", {"b": booking, "payments": payments})

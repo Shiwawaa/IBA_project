@@ -1,0 +1,10 @@
+{% load i18n %}{% autoescape off %}{% trans "Bonjour," %}
+
+{% blocktrans with pnr=b.pnr %}IBA n'a pas pu confirmer le paiement déclaré pour votre réservation {{ pnr }}.{% endblocktrans %}
+{% trans "Motif :" %} {{ p.decision_note }}
+
+{% blocktrans with date=b.expires_at|date:"d/m/Y H:i" %}Vos places restent bloquées jusqu'au {{ date }}. Vous pouvez payer à nouveau ici :{% endblocktrans %}
+{{ pay_url }}
+
+{% trans "L'équipe IBA" %}
+{% endautoescape %}

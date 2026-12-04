@@ -74,3 +74,66 @@ class PayPageTests(PrivateFilesTestCase):
         self.om.save()
         self.verify_browser()
         self.assertContains(self.client.get(self.url), "pas encore disponible")
+
+
+class ReceiptAndEmailTests(PrivateFilesTestCase):
+    def setUp(self):
+        super().setUp()
+        from django.contrib.auth import get_user_model
+
+        from accounts.models import CustomerProfile
+        self.out, _back = make_flights(seats=5)
+        self.jean = get_user_model().objects.create_user("jean@example.cm", password="pw-not-used-123")
+        CustomerProfile.objects.create(user=self.jean, preferred_language="en")
+        self.booking = booking_services.create_booking(
+            outbound_id=self.out.pk, inbound_id=None, passengers=PAX, email="jean@example.cm",
+            phone="+237600000000", customer=self.jean)
+        self.payment = services_declare(self.booking)
+
+    def test_confirmation_email_in_customer_language_and_receipt_page(self):
+        from django.core import mail
+
+        from . import services
+        with self.captureOnCommitCallbacks(execute=True):
+            payment = services.confirm_payment(self.payment)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn("Payment confirmed", mail.outbox[0].subject)
+        self.assertIn(payment.receipt_number, mail.outbox[0].body)
+
+        receipt = reverse("payments:receipt", args=[self.booking.pnr])
+        self.assertRedirects(self.client.get(receipt), reverse("website:home") + "#reservation",
+                             fetch_redirect_response=False)                     # stranger
+        self.client.force_login(self.jean)
+        page = self.client.get(receipt)
+        self.assertContains(page, payment.receipt_number)
+        self.assertContains(self.client.get(reverse("booking:detail", args=[self.booking.pnr])), receipt)
+
+    def test_rejection_email_gives_reason_and_pay_link(self):
+        from django.core import mail
+
+        from . import services
+        with self.captureOnCommitCallbacks(execute=True):
+            services.reject_payment(self.payment, reason="No transfer found")
+        self.assertIn("No transfer found", mail.outbox[0].body)
+        self.assertIn(reverse("payments:pay", args=[self.booking.pnr]), mail.outbox[0].body)
+
+    def test_no_receipt_before_confirmation(self):
+        self.client.force_login(self.jean)
+        receipt = reverse("payments:receipt", args=[self.booking.pnr])
+        self.assertRedirects(self.client.get(receipt), reverse("booking:detail", args=[self.booking.pnr]))
+
+    def test_mail_failure_does_not_undo_the_decision(self):
+        from unittest import mock
+
+        from . import services
+        with mock.patch("payments.emails.send_mail", side_effect=OSError("SMTP down")), \
+                self.captureOnCommitCallbacks(execute=True):
+            services.confirm_payment(self.payment)
+        self.payment.refresh_from_db()
+        self.assertEqual(self.payment.status, "CONFIRMED")
+
+
+def services_declare(booking):
+    from . import services
+    return services.declare_payment(booking, active_method("OM"), reference="OM-1",
+                                    proof=SimpleUploadedFile("r.pdf", PDF, content_type="application/pdf"))
