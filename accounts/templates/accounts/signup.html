@@ -1,0 +1,21 @@
+{% extends "accounts/_layout.html" %}{% load i18n %}
+{% block title %}{% trans "Créer un compte" %} — IBA{% endblock %}
+{% block heading %}{% trans "Créer un compte" %}{% endblock %}
+{% block intro %}<p>{% trans "Retrouvez toutes vos réservations au même endroit. Les comptes entreprise sont ouverts par IBA : contactez-nous." %}</p>{% endblock %}
+{% block body %}
+<form class="ct-form" method="post" novalidate>
+  {% csrf_token %}
+  {% include "accounts/_form_errors.html" %}
+  {% include "accounts/_field.html" with field=form.email %}
+  <div class="ct-row">
+    {% include "accounts/_field.html" with field=form.first_name %}
+    {% include "accounts/_field.html" with field=form.last_name %}
+  </div>
+  {% include "accounts/_field.html" with field=form.phone %}
+  {% include "accounts/_field.html" with field=form.password1 %}
+  <p class="acc-help">{% trans "Au moins 10 caractères, pas trop courant." %}</p>
+  {% include "accounts/_field.html" with field=form.password2 %}
+  <button class="ct-submit" type="submit">{% trans "Créer mon compte" %}</button>
+  <p class="acc-links"><a href="{% url 'accounts:login' %}">{% trans "J'ai déjà un compte" %}</a></p>
+</form>
+{% endblock %}

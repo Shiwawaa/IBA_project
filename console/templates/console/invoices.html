@@ -1,0 +1,31 @@
+{% extends "console/_layout.html" %}{% load booking_extras %}
+{% block title %}Factures{% endblock %}
+{% block content %}
+<h1>Factures</h1>
+<nav class="cs-tabs" aria-label="Filtrer par statut">
+  <a href="?statut=impayees"{% if status == "impayees" %} aria-current="page"{% endif %}>Non payées</a>
+  {% for value, label in statuses %}<a href="?statut={{ value }}"{% if status == value %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  <a href="?statut=toutes"{% if status == "toutes" %} aria-current="page"{% endif %}>Toutes</a>
+</nav>
+{% if page.object_list %}
+<table class="cs-table">
+  <thead><tr><th scope="col">Facture</th><th scope="col">Entreprise</th><th scope="col">Total</th><th scope="col">Reste</th><th scope="col">Échéance</th><th scope="col">Statut</th></tr></thead>
+  <tbody>
+  {% for i in page.object_list %}
+    <tr>
+      <td data-label="Facture"><a href="{% url 'console:invoice_detail' i.number %}">{{ i.number }}</a></td>
+      <td data-label="Entreprise">{{ i.company.name }}</td>
+      <td data-label="Total">{{ i.total_xaf|price:"XAF" }}</td>
+      <td data-label="Reste">{{ i.remaining_xaf|price:"XAF" }}</td>
+      <td data-label="Échéance">{{ i.due_on|date:"d/m/Y" }}{% if i.is_overdue %} <span class="cs-badge cs-badge--REJECTED">en retard</span>{% endif %}</td>
+      <td data-label="Statut"><span class="cs-badge cs-badge--{% if i.status == 'PAID' %}CONFIRMED{% else %}DECLARED{% endif %}">{{ i.get_status_display }}</span></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if page.has_other_pages %}<p class="cs-tabs" style="margin-top:14px">{% if page.has_previous %}<a href="?statut={{ status }}&page={{ page.previous_page_number }}">← Précédentes</a>{% endif %}{% if page.has_next %}<a href="?statut={{ status }}&page={{ page.next_page_number }}">Suivantes →</a>{% endif %}</p>{% endif %}
+{% else %}
+<p class="cs-card">Aucune facture dans cette liste.</p>
+{% endif %}
+<p class="cs-muted">Les factures sont émises automatiquement chaque matin pour les périodes terminées (commande <code>billing_daily</code>).</p>
+{% endblock %}

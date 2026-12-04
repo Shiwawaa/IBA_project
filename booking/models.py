@@ -1,6 +1,10 @@
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils.translation import gettext
+
+from core.storage import private_storage_for_fields, private_upload_to
+
 from .text import norm
 
 
@@ -9,6 +13,8 @@ class Airport(models.Model):
     city = models.CharField("Ville", max_length=80)
     name = models.CharField("Aéroport", max_length=120)
     country = models.CharField("Pays", max_length=60)
+    country_code = models.CharField("Code pays (ISO)", max_length=2, blank=True, db_index=True,
+                                    help_text="Ex. FR, CM. Rempli par seed_airports ; sert au carnet de voyage.")
     is_active = models.BooleanField("Actif", default=True)
     priority = models.PositiveSmallIntegerField(
         "Priorité", default=0,
@@ -80,8 +86,10 @@ class Booking(models.Model):
 
     pnr = models.CharField("Numéro de réservation", max_length=10, unique=True, editable=False)
     status = models.CharField("Statut", max_length=10, choices=Status.choices, default=Status.PENDING)
-    outbound = models.ForeignKey(Flight, on_delete=models.PROTECT, related_name="outbound_bookings", verbose_name="Vol aller")
-    inbound = models.ForeignKey(Flight, on_delete=models.PROTECT, null=True, blank=True, related_name="inbound_bookings", verbose_name="Vol retour")
+    outbound = models.ForeignKey(Flight, on_delete=models.PROTECT, related_name="outbound_bookings",
+                                 verbose_name="Vol aller")
+    inbound = models.ForeignKey(Flight, on_delete=models.PROTECT, null=True, blank=True,
+                                related_name="inbound_bookings", verbose_name="Vol retour")
     passengers_count = models.PositiveSmallIntegerField("Passagers")
     total_xaf = models.PositiveIntegerField("Total (XAF)")
     contact_email = models.EmailField("E-mail")
@@ -89,6 +97,23 @@ class Booking(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateTimeField("Paiement avant le")
     paid_at = models.DateTimeField("Payée le", null=True, blank=True)
+
+    class PaymentMode(models.TextChoices):
+        PREPAID = "PREPAID", "Paiement immédiat"
+        CREDIT = "CREDIT", "À crédit (facture entreprise)"
+
+    # Who booked: empty for a booking made without an account (still allowed).
+    customer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                 related_name="bookings", verbose_name="Compte client")
+    company = models.ForeignKey("accounts.Company", on_delete=models.PROTECT, null=True, blank=True,
+                                related_name="bookings", verbose_name="Entreprise")
+    payment_mode = models.CharField("Mode de paiement", max_length=10, choices=PaymentMode.choices,
+                                    default=PaymentMode.PREPAID)
+
+    # E-ticket issued by an IBA agent after payment (private file, served only to who may open the booking).
+    ticket_file = models.FileField("Billet électronique", storage=private_storage_for_fields,
+                                   upload_to=private_upload_to("tickets"), blank=True)
+    ticket_issued_at = models.DateTimeField("Billet émis le", null=True, blank=True)
 
     class Meta:
         ordering = ["-created_at"]

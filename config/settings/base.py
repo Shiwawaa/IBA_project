@@ -11,26 +11,22 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 import os
+from datetime import timedelta
 from pathlib import Path
 from urllib.parse import parse_qsl, unquote, urlparse
 
 import django
-from django.core.exceptions import ImproperlyConfigured
 from django.utils.csp import CSP
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
+PASSWORD_RESET_TIMEOUT = 3 * 24 * 3600   # reset and invitation links: 3 days
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-gv!pihi%-z0mvf4c)f*)42$gx09_uc-k)e2r@roc$yk-8la-_z'
-
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-
+# Production values by default (fail closed). dev.py relaxes them; prod.py adds the
+# production-only settings. config/settings/__init__.py picks one of the two.
+DEBUG = False
 ALLOWED_HOSTS = []
 
 # Internationalisation: French by default, English available via the menu language selector.
@@ -50,10 +46,18 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
+    'axes',   # login lockout (keep after the Django apps)
+
     # Project apps
+    'accounts',
+    'core',
     'website',
     'console',
     'booking',
+    'payments',
+    'billing',
+    'travel',
+    'visas',
 ]
 
 MIDDLEWARE = [
@@ -66,6 +70,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'axes.middleware.AxesMiddleware',   # must stay last
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -82,6 +87,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'website.context_processors.iba',
                 'website.context_processors.icon_font',
+                'website.context_processors.help_widget',
             ],
         },
     },
@@ -99,8 +105,6 @@ DATABASES = {
         'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
-
-SQLITE_SNAPSHOT = False   # set to True in production without DATABASE_URL (see below)
 
 # PostgreSQL as soon as a database address is provided (Vercel, or on your PC to
 # run migrate / loaddata / createsuperuser against the production database).
@@ -130,12 +134,35 @@ if DATABASE_URL:
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
 
+# Users log in with their e-mail address (accounts.User, no username).
+AUTH_USER_MODEL = "accounts.User"
+
+# --- Login protection (django-axes) ---------------------------------------------
+# 5 failed logins for the same username from the same IP -> blocked 15 minutes.
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend",   # must stay first
+    "django.contrib.auth.backends.ModelBackend",
+]
+AXES_FAILURE_LIMIT = 5
+AXES_COOLOFF_TIME = timedelta(minutes=15)
+AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
+AXES_USERNAME_FORM_FIELD = "username"   # login forms post the e-mail in "username"
+AXES_USERNAME_CALLABLE = "accounts.auth.axes_username"   # the e-mail, lower-case
+AXES_RESET_ON_SUCCESS = True
+AXES_CLIENT_IP_CALLABLE = "core.audit.client_ip"   # same IP rule as the audit log
+AXES_LOCKOUT_TEMPLATE = "core/locked_out.html"
+
+# Django admin address: not the default /admin/ (fewer automated attacks).
+# Override with the IBA_ADMIN_URL environment variable, e.g. "bureau-7f3k/".
+ADMIN_URL = (os.environ.get("IBA_ADMIN_URL", "gestion-iba/").strip().strip("/") or "gestion-iba") + "/"
+
 AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
     },
     {
         'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+        'OPTIONS': {'min_length': 10},
     },
     {
         'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
@@ -161,7 +188,8 @@ STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'   # used by `collectstatic` (production)
 
 # Login / logout ("console" app)
-LOGIN_URL = 'console:login'
+LOGIN_URL = 'console:login'          # staff (console)
+CUSTOMER_LOGIN_URL = 'accounts:login'  # customers ("Mon espace")
 LOGIN_REDIRECT_URL = 'console:dashboard'
 LOGOUT_REDIRECT_URL = 'website:home'
 
@@ -173,14 +201,39 @@ LOGOUT_REDIRECT_URL = 'website:home'
 MEDIA_URL = "/media/"                      # staff photos uploaded from the admin
 MEDIA_ROOT = BASE_DIR / "media"
 
+# PRIVATE files (payment proofs, passports, visa documents): never under MEDIA_URL,
+# only served by a logged-in, permission-checked view (see core/storage.py).
+# Locally: the private_media/ folder (git-ignored). Production: see prod.py.
+PRIVATE_MEDIA_ROOT = BASE_DIR / "private_media"
+PRIVATE_UPLOAD_MAX_BYTES = 4 * 1024 * 1024     # Vercel refuses requests over ~4.5 MB
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    "private": {"BACKEND": "django.core.files.storage.FileSystemStorage",
+                "OPTIONS": {"location": PRIVATE_MEDIA_ROOT, "base_url": None}},
+}
+
 # --- FILL IN with the real IBA information (leave "" = the element is not displayed) ---
 # If your templates build "https://wa.me/<number>", use "237655255996" instead
 # (country code + number, no "+" and no spaces). Here it is a full link.
 IBA_WHATSAPP = "237655255996"   # your number, country code, no + and no spaces
 IBA_WHATSAPP_MESSAGE = "Bonjour IBA, j'aimerais avoir des informations."
 IBA_PHONE = "+237 655 25 59 96"            # displayed as-is
-IBA_EMAIL = os.environ.get("IBA_EMAIL", "ibatouring@gmail.com").strip()  # address that RECEIVES messages from the contact form
+# address that RECEIVES messages from the contact form
+IBA_EMAIL = os.environ.get("IBA_EMAIL", "ibatouring@gmail.com").strip()
 IBA_ADDRESS = "BP 14228, Yaoundé"          # shown on the Contact page
+# Public address of the site, used in e-mails sent without a visitor request (e.g. https://www.iba.cm).
+IBA_SITE_URL = os.environ.get("IBA_SITE_URL", "").strip()
+# Online payment providers that are CONFIGURED (implemented ones live in payments/providers/).
+# Each entry holds that provider's settings (keys from the environment, never in the code).
+# Example later, in prod.py:  PAYMENT_PROVIDERS["cinetpay"] = {"api_key": os.environ["CINETPAY_API_KEY"], ...}
+# See docs/PAYMENT_PROVIDERS.md.
+PAYMENT_PROVIDERS = {"manual": {}}
+# Online attempts still pending after this many minutes are re-checked, then abandoned (daily job).
+PAYMENT_PENDING_TIMEOUT_MINUTES = 120
+
+# Shared secret of the daily billing job (Vercel Cron sends "Authorization: Bearer <CRON_SECRET>").
+CRON_SECRET = os.environ.get("CRON_SECRET", "").strip()
 IBA_HOURS = "Lun–Ven : 8h–18h, le samedi : 9h-15h"
 IBA_MAP_QUERY = "IBA, Yaoundé, Cameroun"   # what Google Maps should search for
 # (optional, more precise) "src" URL from Google Maps' "Embed a map" code.
@@ -235,99 +288,8 @@ else:                             # Django 5.x
         EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 
-# ====================================================================
-#  PRODUCTION — enabled on Vercel (VERCEL=1 variable, provided automatically)
-#  or anywhere IBA_PRODUCTION=1. On your PC, the site stays in development mode.
-#  List of variables to set: see .env.example and DEPLOIEMENT.md
-# ====================================================================
-if os.environ.get("IBA_PRODUCTION") == "1" or os.environ.get("VERCEL") == "1":
-    DEBUG = False
-    SECRET_KEY = os.environ.get("IBA_SECRET_KEY", "")
-    if not SECRET_KEY:
-        raise ImproperlyConfigured("Variable d'environnement IBA_SECRET_KEY manquante (voir DEPLOIEMENT.md).")
-    if not DATABASE_URL:
-        # --- "Embedded SQLite" mode: the repository's db.sqlite3 file ships with the site. ---
-        # On Vercel the disk is read-only; only /tmp is writable, and each instance
-        # of the site starts from its own copy. So:
-        #   - everything that is READ (services, airports, team…) comes from the committed db.sqlite3;
-        #   - whatever is WRITTEN online is not preserved → the admin is disabled online
-        #     (see config/urls.py): edit content locally, then commit db.sqlite3.
-        SQLITE_SNAPSHOT = True
-        _snapshot = BASE_DIR / "db.sqlite3"
-        if not _snapshot.exists():
-            raise ImproperlyConfigured(
-                "db.sqlite3 introuvable : commitez-le (git add -f db.sqlite3) ou définissez DATABASE_URL (voir DEPLOIEMENT.md).")
-        if os.environ.get("IBA_SQLITE_IN_PLACE") == "1":      # build.py: migrations on the shipped file
-            DATABASES["default"]["NAME"] = _snapshot
-        else:
-            _runtime = Path("/tmp/iba-db.sqlite3")
-            if not _runtime.exists():                        # one copy per instance, made at startup
-                import shutil
-                _partial = _runtime.with_suffix(f".{os.getpid()}.part")
-                shutil.copyfile(_snapshot, _partial)
-                os.replace(_partial, _runtime)               # atomic copy
-            DATABASES["default"]["NAME"] = _runtime
-        # Sessions in a signed cookie: they do not depend on the instance's database copy.
-        SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
-
-    # Allowed domains: those Vercel provides (production, branch, deployment addresses)
-    # + your custom domains in IBA_ALLOWED_HOSTS (comma-separated).
-    ALLOWED_HOSTS = [h.strip() for h in os.environ.get("IBA_ALLOWED_HOSTS", "").split(",") if h.strip()]
-    for _var in ("VERCEL_PROJECT_PRODUCTION_URL", "VERCEL_BRANCH_URL", "VERCEL_URL"):
-        if os.environ.get(_var):
-            ALLOWED_HOSTS.append(os.environ[_var])
-    CSRF_TRUSTED_ORIGINS = [f"https://{h}" for h in ALLOWED_HOSTS if not h.startswith(".")]
-
-    # HTTPS
-    SECURE_SSL_REDIRECT = True
-    SESSION_COOKIE_SECURE = True
-    CSRF_COOKIE_SECURE = True
-    SECURE_HSTS_SECONDS = 3600          # 1 hour to start; raise to 31536000 (1 year) once HTTPS is stable
-    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")   # only behind a proxy (nginx, host...)
-
-    # E-mails: the SMTP configuration is defined above from the environment
-    # variables (IBA_EMAIL, IBA_SMTP_USER, IBA_SMTP_PASSWORD…).
-
-    # Static files (CSS, JS, images, site video): Vercel runs collectstatic at build time
-    # and serves them from its CDN. WhiteNoise acts as a fallback if a /static/ request
-    # still reaches Django (it then reads directly from the app folders).
-    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
-    WHITENOISE_USE_FINDERS = True
-    STORAGES = {
-        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
-    }
-
-    # Photos uploaded from the admin (services, staff): on Vercel the disk is
-    # read-only, so they go to S3-compatible storage (Supabase Storage,
-    # Cloudflare R2, AWS S3…). Without these variables, photo uploads will fail online.
-    if os.environ.get("MEDIA_S3_BUCKET"):
-        STORAGES["default"] = {
-            "BACKEND": "storages.backends.s3.S3Storage",
-            "OPTIONS": {
-                "bucket_name": os.environ["MEDIA_S3_BUCKET"],
-                "endpoint_url": os.environ.get("MEDIA_S3_ENDPOINT") or None,
-                "region_name": os.environ.get("MEDIA_S3_REGION") or None,
-                "access_key": os.environ.get("MEDIA_S3_ACCESS_KEY"),
-                "secret_key": os.environ.get("MEDIA_S3_SECRET_KEY"),
-                # public URL of the files, without "https://"
-                # e.g. Supabase: <project>.supabase.co/storage/v1/object/public/<bucket>
-                "custom_domain": os.environ.get("MEDIA_PUBLIC_URL", "").removeprefix("https://").rstrip("/") or None,
-                "querystring_auth": False,     # public bucket: plain links, no expiring signature
-                "file_overwrite": False,       # two photos with the same name do not overwrite each other
-                "addressing_style": "path",
-            },
-        }
-
-    # Server errors (500) are written to the server log
-    LOGGING = {"version": 1, "disable_existing_loggers": False,
-               "handlers": {"console": {"class": "logging.StreamHandler"}},
-               "root": {"handlers": ["console"], "level": "WARNING"}}
-
-
-# Allow Django to load inside VS Code extension iframes during local development
-# (in production, the site refuses to be displayed inside another site's frame).
-X_FRAME_OPTIONS = "SAMEORIGIN" if DEBUG else "DENY"
+# The site refuses to be displayed inside another site's frame (dev.py relaxes this).
+X_FRAME_OPTIONS = "DENY"
 
 # Content-Security-Policy (mitigates XSS and clickjacking).
 SECURE_CSP = {
@@ -339,7 +301,7 @@ SECURE_CSP = {
     "media-src": [CSP.SELF],
     "connect-src": [CSP.SELF],
     "frame-src": [CSP.SELF, "https://www.google.com", "https://maps.google.com"],
-    "frame-ancestors": [CSP.SELF if DEBUG else CSP.NONE],
+    "frame-ancestors": [CSP.NONE],
     "object-src": [CSP.NONE],
     "base-uri": [CSP.SELF],
     "form-action": [CSP.SELF],

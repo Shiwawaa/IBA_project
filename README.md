@@ -43,29 +43,61 @@ Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
 pip install -r requirements.txt
 ```
 
-## 5. Create the database tables
+## 5. Turn on development mode
+
+The site starts in **production mode by default**. On your PC, copy `.env.example` to `.env`
+and uncomment the line `DJANGO_ENV=dev` (the `.env` file is never committed).
+
+## 6. Create the database and load the content
+
+The local database (`db.sqlite3`) is not in git: it may contain customer data.
 
 ```powershell
 python manage.py migrate
+python manage.py loaddata site_content          # services shown on the site
+pip install airportsdata babel
+python manage.py seed_airports                  # every IATA airport, for the flight search
+python manage.py seed_countries                 # every country (names, currency), unpublished
 ```
 
-## 6. (Optional) Create an admin / console user
+## 7. Create your admin account
+
+Accounts log in with their **e-mail address** (there is no username).
 
 ```powershell
 python manage.py createsuperuser
 ```
 
-## 7. Start the server
+Staff roles are the groups *Agent*, *Comptabilité* and *Administrateur* (created automatically): add a
+staff member to one of them in the admin to give access to the console. A superuser has every role.
+Only *Comptabilité* and *Administrateur* can confirm or refuse payments.
+
+Payment methods (Orange Money, MoMo, transfer, cheque, cash) are created **inactive**: fill in IBA's
+numbers / bank details in the admin (*Paiements → Moyens de paiement*) and tick "Proposé aux clients".
+Uploaded proofs and tickets go to `private_media/` locally (git-ignored).
+
+## 8. Start the server
 
 ```powershell
 python manage.py runserver
 ```
 
-## 8. Open in your browser
+## 9. Open in your browser
 
 - Site: http://127.0.0.1:8000/
-- Login: http://127.0.0.1:8000/console/login/
-- Django admin: http://127.0.0.1:8000/admin/
+- Customer area ("Mon espace"): http://127.0.0.1:8000/compte/ (sign up, log in, my bookings, profile)
+- Staff console: http://127.0.0.1:8000/console/login/ (payments to check, counter payments, e-tickets, invoices)
+- Company invoices (managers): http://127.0.0.1:8000/compte/factures/
+
+Daily billing job (issue invoices of finished periods, e-mail them, send reminders):
+`python manage.py billing_daily` (safe to run several times).
+- Django admin: http://127.0.0.1:8000/gestion-iba/ (set `IBA_ADMIN_URL` to change it)
+
+In development, e-mails (sign-up confirmation, password reset, invitations, payment and ticket
+notices) are **printed in the terminal** where `runserver` runs: copy the link from there.
+
+If another local project once ran on port 8000 and installed an offline page in your browser,
+use another port: `python manage.py runserver 8001`.
 
 ## Replace the placeholder assets
 

@@ -1,0 +1,9 @@
+{% load i18n %}{% autoescape off %}{% blocktrans with name=user.first_name %}Bonjour {{ name }},{% endblocktrans %}
+
+{% trans "Merci d'avoir créé votre compte IBA. Pour l'activer, ouvrez ce lien (valable 3 jours) :" %}
+{{ link }}
+
+{% trans "Si vous n'êtes pas à l'origine de cette demande, ignorez simplement ce message." %}
+
+{% trans "L'équipe IBA" %}
+{% endautoescape %}

@@ -1,0 +1,1 @@
+{% load i18n %}{% blocktrans with pnr=b.pnr %}IBA — Paiement confirmé, réservation {{ pnr }}{% endblocktrans %}

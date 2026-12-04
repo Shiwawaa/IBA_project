@@ -1,0 +1,5 @@
+{% load i18n %}
+<div class="pay-status" role="status">
+  <p>{% blocktrans with time=running.created_at|time:"H:i" %}Un paiement en ligne est en cours (commencé à {{ time }}). Terminez-le sur la page du prestataire, ou réessayez dans quelques minutes.{% endblocktrans %}</p>
+  {% if running.checkout_url %}<p><a class="bkp-btn" href="{{ running.checkout_url }}" rel="noopener">{% trans "Continuer le paiement" %}</a></p>{% endif %}
+</div>

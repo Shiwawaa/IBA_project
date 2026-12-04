@@ -1,0 +1,14 @@
+{% extends "booking/base.html" %}{% load booking_extras %}
+{% block title %}Prestataire de test — IBA{% endblock %}
+{% block content %}
+<div class="bkp-panel pay">
+  <p class="bkp-warn"><strong>Page de TEST (développement uniquement).</strong> Elle remplace la page d'un vrai prestataire (CinetPay, Campay…). Aucun argent n'est débité.</p>
+  <h1 class="bkp-pnr">{{ tx.amount_xaf|price:"XAF" }}</h1>
+  <p class="pay-help">Transaction {{ tx.reference }}</p>
+  <form method="post" class="pay-actions">
+    {% csrf_token %}
+    <button class="bkp-btn" type="submit" name="outcome" value="pay">Simuler un paiement réussi</button>
+    <button class="bkp-btn bkp-btn--ghost" type="submit" name="outcome" value="fail">Simuler un échec</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% load i18n booking_extras %}
+<table class="acc-table">
+  <thead>
+    <tr>
+      <th scope="col">{% trans "Réservation" %}</th>
+      <th scope="col">{% trans "Trajet" %}</th>
+      <th scope="col">{% trans "Départ" %}</th>
+      <th scope="col">{% trans "Montant" %}</th>
+      <th scope="col">{% trans "Statut" %}</th>
+      {% if show_customer %}<th scope="col">{% trans "Réservé par" %}</th>{% endif %}
+    </tr>
+  </thead>
+  <tbody>
+  {% for b in bookings %}
+    <tr>
+      <td data-label="{% trans 'Réservation' %}"><a href="{% url 'booking:detail' b.pnr %}">{{ b.pnr }}</a></td>
+      <td data-label="{% trans 'Trajet' %}">{{ b.outbound.origin.city }} → {{ b.outbound.destination.city }}{% if b.inbound_id %} ⇄{% endif %}</td>
+      <td data-label="{% trans 'Départ' %}">{{ b.outbound.departure|date:"d/m/Y H:i" }}</td>
+      <td data-label="{% trans 'Montant' %}">{{ b.total_xaf|price:"XAF" }}</td>
+      <td data-label="{% trans 'Statut' %}"><span class="acc-badge {% if b.status == 'CONFIRMED' %}acc-badge--ok{% elif b.status == 'PENDING' %}acc-badge--wait{% else %}acc-badge--off{% endif %}">{{ b.status_label }}</span></td>
+      {% if show_customer %}<td data-label="{% trans 'Réservé par' %}">{{ b.customer.email|default:"—" }}</td>{% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>

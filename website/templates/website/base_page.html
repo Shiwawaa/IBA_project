@@ -11,6 +11,7 @@
   <link href="{{ icon_font_url }}" rel="stylesheet" />
   <link rel="stylesheet" href="{% static 'website/css/home.css' %}" />
   <link rel="stylesheet" href="{% static 'website/css/pages.css' %}" />
+  {% block extra_head %}{% endblock %}
 </head>
 <body class="pg-page">
   {% include "website/_nav.html" %}
@@ -25,5 +26,6 @@
     })();
   </script>
   {% include "website/_footer.html" %}
+{% include "website/_help.html" %}
 </body>
 </html>

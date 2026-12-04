@@ -2,23 +2,28 @@ import re
 import time
 from datetime import date, timedelta
 
-from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import timezone, translation
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
+from accounts.services import active_membership, get_profile
+from billing import credit
+from core import audit
+from core.permissions import public
+from core.storage import private_file_response
+
 from . import services
+from .access import can_open, remember
 from .models import Airport, Booking, Flight
 
 CURRENCIES = ("XAF", "EUR")
 NAME_RE = re.compile(r"^[^\W\d_]+(?:[ '’\-][^\W\d_]+)*$", re.UNICODE)
 PHONE_RE = re.compile(r"^\+?[0-9 ]{8,20}$")
-PNR_RE = re.compile(r"^[A-Za-z0-9]{5,50}$")
-SESSION_KEY = "bk_pnrs"
 
 
 def _is_xhr(request):
@@ -30,6 +35,7 @@ def _airport_dict(a, served=False):
 
 
 # ------------------------------------------------------------------ API --
+@public
 @require_GET
 def airports_api(request):
     """Suggestions d'aéroports (tous les aéroports IATA du monde, recherche sans accents).
@@ -60,6 +66,7 @@ def airports_api(request):
     return JsonResponse({"results": [_airport_dict(a, a.code in served) for a in rows]})
 
 
+@public
 @require_GET
 def dates_api(request):
     origin = request.GET.get("origin", "").upper()
@@ -119,17 +126,8 @@ def _strip(request, p, param, origin, dest, day, min_day, span=3):
     return items
 
 
-def _verified(request):
-    return request.session.get(SESSION_KEY, [])
-
-
-def _remember(request, pnr):
-    pnrs = _verified(request)
-    if pnr not in pnrs:
-        request.session[SESSION_KEY] = pnrs + [pnr]
-
-
 # ---------------------------------------------------------------- pages --
+@public
 def results(request):
     try:
         p = _search_params(request.GET)
@@ -145,7 +143,16 @@ def results(request):
     if p["trip"] == "round":
         ctx["inbound"] = services.search_flights(p["destination"], p["origin"], p["return"], p["adults"])
         ctx["in_strip"] = _strip(request, p, "return", p["destination"], p["origin"], p["return"], p["depart"])
+    # No flight found: offer to talk to an IBA agent on WhatsApp (website/_help.html).
+    ctx["help_now"] = not out.exists() or (p["trip"] == "round" and not ctx["inbound"].exists())
     return render(request, "booking/results.html", ctx)
+
+
+def _account_contact(user):
+    """Checkout pre-filled with the logged-in customer's e-mail and phone."""
+    if not user.is_authenticated:
+        return {}
+    return {"email": user.email, "phone": get_profile(user).phone}
 
 
 def _checkout_context(data):
@@ -156,7 +163,7 @@ def _checkout_context(data):
         out_id = int(data.get("out"))
         in_id = int(data["in"]) if data.get("in") else None
     except (TypeError, ValueError):
-        raise ValueError(_("Sélection de vol invalide."))
+        raise ValueError(_("Sélection de vol invalide.")) from None
     if not 1 <= adults <= 9:
         raise ValueError(_("Le nombre de passagers doit être compris entre 1 et 9."))
     ids = [out_id] + ([in_id] if in_id else [])
@@ -167,21 +174,29 @@ def _checkout_context(data):
     now = timezone.now()
     for f in filter(None, (out, inn)):
         if not f.is_active or f.departure <= now + services.MIN_LEAD or (f.seats_available or 0) < adults:
-            raise ValueError(_("Le vol %(number)s n'est plus disponible pour %(adults)s passager(s).") % {"number": f.number, "adults": adults})
-    if inn and (inn.origin_id != out.destination_id or inn.destination_id != out.origin_id or inn.departure <= out.arrival):
+            raise ValueError(_("Le vol %(number)s n'est plus disponible pour %(adults)s passager(s).")
+                             % {"number": f.number, "adults": adults})
+    if inn and (inn.origin_id != out.destination_id or inn.destination_id != out.origin_id
+                or inn.departure <= out.arrival):
         raise ValueError(_("Le vol retour n'est pas compatible avec le vol aller."))
     total = adults * (out.price_xaf + (inn.price_xaf if inn else 0))
     return {"out": out, "inn": inn, "adults": adults, "currency": currency, "total": total,
             "rows": [{"i": i, "first": "", "last": ""} for i in range(adults)]}
 
 
+@public
 def checkout(request):
     data = request.POST if request.method == "POST" else request.GET
     try:
         ctx = _checkout_context(data)
     except ValueError as exc:
         return render(request, "booking/checkout.html", {"fatal": str(exc)}, status=400)
-    ctx.update(errors=[], values=data if request.method == "POST" else {})
+    ctx.update(errors=[], values=data if request.method == "POST" else _account_contact(request.user))
+    membership = active_membership(request.user)
+    if membership and membership.company.credit_limit_xaf > 0:
+        available = credit.available_credit(membership.company)
+        ctx.update(credit_company=membership.company, credit_available=available,
+                   credit_fits=ctx["total"] <= available)
     if request.method == "POST":
         passengers, errors = [], []
         for row in ctx["rows"]:
@@ -190,7 +205,7 @@ def checkout(request):
             last = data.get(f"last_name_{i}", "").strip()
             row["first"], row["last"] = first, last
             if not (NAME_RE.match(first) and NAME_RE.match(last)):
-                errors.append(_("Passager %(n)s : renseignez un prénom et un nom valides, tels qu'ils figurent sur la pièce d'identité.") % {"n": i + 1})
+                errors.append(_("Passager %(n)s : renseignez un prénom et un nom valides, tels qu'ils figurent sur la pièce d'identité.") % {"n": i + 1})  # noqa: E501 (msgid on one line)
             passengers.append({"first_name": first, "last_name": last})
         email, phone = data.get("email", "").strip(), data.get("phone", "").strip()
         try:
@@ -201,18 +216,22 @@ def checkout(request):
             errors.append(_("Numéro de téléphone invalide (8 à 20 chiffres, « + » autorisé)."))
         if not errors:
             try:
+                customer = request.user if request.user.is_authenticated else None
                 booking = services.create_booking(
                     outbound_id=ctx["out"].pk, inbound_id=ctx["inn"].pk if ctx["inn"] else None,
-                    passengers=passengers, email=email, phone=phone)
+                    passengers=passengers, email=email, phone=phone,
+                    customer=customer, company=membership.company if membership else None,
+                    on_credit=bool(membership) and data.get("payment_mode") == "CREDIT")
             except services.BookingError as exc:
                 errors.append(str(exc))
             else:
-                _remember(request, booking.pnr)
+                remember(request, booking.pnr)
                 return redirect(reverse("booking:detail", args=[booking.pnr]) + "?new=1")
         ctx["errors"] = errors
     return render(request, "booking/checkout.html", ctx)
 
 
+@public
 @require_POST
 def manage_lookup(request):
     now = time.time()
@@ -221,41 +240,61 @@ def manage_lookup(request):
         msg = _("Trop de tentatives. Réessayez dans quelques minutes.")
         return JsonResponse({"ok": False, "error": msg}, status=429) if _is_xhr(request) else render(
             request, "booking/results.html", {"error": msg}, status=429)
-    pnr = request.POST.get("pnr", "").strip().upper()
-    surname = services.norm(request.POST.get("last_name", ""))
-    booking = None
-    if PNR_RE.match(pnr) and surname:
-        candidate = Booking.objects.filter(pnr=pnr).first()
-        if candidate and any(services.norm(p.last_name) == surname for p in candidate.passengers.all()):
-            booking = candidate
+    booking = services.find_booking(request.POST.get("pnr", ""), request.POST.get("last_name", ""))
     if not booking:
         request.session["bk_attempts"] = attempts + [now]
         msg = _("Aucune réservation ne correspond à ces informations.")
         return JsonResponse({"ok": False, "error": msg}, status=404) if _is_xhr(request) else render(
             request, "booking/results.html", {"error": msg}, status=404)
-    _remember(request, booking.pnr)
+    remember(request, booking.pnr)
     url = reverse("booking:detail", args=[booking.pnr])
     return JsonResponse({"ok": True, "url": url}) if _is_xhr(request) else redirect(url)
 
 
+@public
 def detail(request, pnr):
     services.expire_holds()
     booking = get_object_or_404(
         Booking.objects.select_related("outbound__origin", "outbound__destination",
                                        "inbound__origin", "inbound__destination"), pnr=pnr.upper())
-    if booking.pnr not in _verified(request):
+    if not can_open(request, booking):
         return redirect(reverse("website:home") + "#reservation")
+    payments = list(booking.payments.select_related("method").order_by("-declared_at")[:1])
+    last = payments[0] if payments else None
+    declared = last if last and last.status == "DECLARED" else None
     return render(request, "booking/detail.html", {
         "b": booking, "is_new": request.GET.get("new") == "1",
-        "can_cancel": booking.status == Booking.Status.PENDING,
+        "can_cancel": booking.status == Booking.Status.PENDING and not declared,
+        "declared": declared,
+        "declared_method": declared.method.label(translation.get_language()) if declared else "",
+        "rejected": last if last and last.status == "REJECTED" else None,
+        "has_receipt": booking.payments.filter(status="CONFIRMED").exists(),
+        "online_running": last if last and last.status == "PENDING" else None,
     })
 
 
+@public
 @require_POST
 def cancel(request, pnr):
     booking = get_object_or_404(Booking, pnr=pnr.upper())
-    if booking.pnr not in _verified(request):
+    if not can_open(request, booking):
         return redirect(reverse("website:home") + "#reservation")
-    if booking.status == Booking.Status.PENDING:
-        services.cancel_booking(booking)
+    try:
+        # Customers may only cancel an unpaid booking.
+        services.cancel_booking(booking, allowed=(Booking.Status.PENDING,), request=request,
+                                actor_label=None if request.user.is_authenticated else audit.CUSTOMER)
+    except services.BookingError:
+        pass  # no longer pending: the detail page shows the current status
     return redirect("booking:detail", pnr=booking.pnr)
+
+
+@public
+def ticket(request, pnr):
+    """The e-ticket file, for whoever may open the booking."""
+    booking = get_object_or_404(Booking, pnr=pnr.upper())
+    if not can_open(request, booking):
+        return redirect(reverse("website:home") + "#reservation")
+    if not booking.ticket_file:
+        return redirect("booking:detail", pnr=booking.pnr)
+    ext = booking.ticket_file.name.rsplit(".", 1)[-1].lower()
+    return private_file_response(booking.ticket_file, download_name=f"billet-IBA-{booking.pnr}.{ext}")

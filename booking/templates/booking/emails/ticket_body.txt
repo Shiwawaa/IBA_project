@@ -1,0 +1,10 @@
+{% load i18n %}{% autoescape off %}{% trans "Bonjour," %}
+
+{% blocktrans with pnr=b.pnr %}Votre billet électronique pour la réservation {{ pnr }} est disponible. Téléchargez-le depuis votre réservation :{% endblocktrans %}
+{{ booking_url }}
+{% trans "(sans compte, retrouvez-la avec votre numéro de réservation et le nom d'un passager)" %}
+
+{% trans "Bon voyage !" %}
+
+{% trans "L'équipe IBA" %}
+{% endautoescape %}

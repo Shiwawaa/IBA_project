@@ -1,0 +1,10 @@
+{% extends "website/base_page.html" %}{% load i18n %}
+{% block title %}IBA — {% trans "Connexion temporairement bloquée" %}{% endblock %}
+{% block content %}
+<section class="container" style="padding:64px 16px;max-width:640px" role="alert">
+  <h1>{% trans "Connexion temporairement bloquée" %}</h1>
+  <p>{% trans "Trop de tentatives de connexion ont échoué. Pour protéger votre compte, la connexion est bloquée pendant 15 minutes." %}</p>
+  <p>{% trans "Si vous avez oublié votre mot de passe, contactez IBA." %}</p>
+  <p><a href="{% url 'website:home' %}">{% trans "Retour au site" %}</a></p>
+</section>
+{% endblock %}

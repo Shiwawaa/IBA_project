@@ -1,0 +1,21 @@
+# Lint configuration (run: ruff check .). Formatting is not enforced yet.
+line-length = 120
+target-version = "py313"
+extend-exclude = ["*/migrations/*", "staticfiles", "media", "private_media"]
+
+[lint]
+select = ["E", "F", "W", "I", "B"]
+ignore = [
+    "E702",   # "a(); b()" on one line is used on purpose in short tests
+]
+
+[lint.per-file-ignores]
+# Data tables (translations, seeded content): long string literals are clearer unwrapped.
+"scripts/build_translations.py" = ["E501"]
+"website/management/commands/seed_services.py" = ["E501"]
+"travel/checks.py" = ["E501"]   # translatable messages kept on one line
+"travel/forms.py" = ["E501"]   # translatable label kept on one line
+"visas/forms.py" = ["E501"]   # translatable label kept on one line
+"visas/views.py" = ["E501"]
+"payments/views.py" = ["E501"]   # translatable messages kept on one line
+"payments/test_online.py" = ["E501"]

@@ -1,0 +1,32 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{% block title %}Console{% endblock %} — IBA</title>
+  <link rel="icon" href="{% static 'website/img/IBA-logo.png' %}" />
+  <link rel="stylesheet" href="{% static 'website/css/home.css' %}" />
+  <link rel="stylesheet" href="{% static 'console/css/console.css' %}" />
+</head>
+<body>
+<div class="cs">
+  <nav class="cs-side" aria-label="Console">
+    <img src="{% static 'website/img/IBA-logo.png' %}" alt="IBA" />
+    <a href="{% url 'console:dashboard' %}"{% if section == "dashboard" %} aria-current="page"{% endif %}>Tableau de bord</a>
+    <a href="{% url 'console:payments' %}"{% if section == "payments" %} aria-current="page"{% endif %}>Paiements à vérifier</a>
+    <a href="{% url 'console:invoices' %}"{% if section == "invoices" %} aria-current="page"{% endif %}>Factures</a>
+    <a href="{% url 'console:visas' %}"{% if section == "visas" %} aria-current="page"{% endif %}>Visas</a>
+    <a href="{% url 'console:booking_search' %}"{% if section == "bookings" %} aria-current="page"{% endif %}>Réservations</a>
+    {% if request.user.is_staff %}<a href="{% url 'admin:index' %}">Administration</a>{% endif %}
+    <a href="{% url 'website:home' %}">Voir le site</a>
+    <p class="cs-user">{{ request.user.email }}</p>
+    <form method="post" action="{% url 'console:logout' %}">{% csrf_token %}<button type="submit">Se déconnecter</button></form>
+  </nav>
+  <main class="cs-main">
+    {% for message in messages %}<div class="cs-flash{% if message.level_tag == 'error' %} cs-flash--error{% endif %}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">{{ message }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

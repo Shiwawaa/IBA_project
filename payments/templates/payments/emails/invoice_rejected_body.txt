@@ -1,0 +1,10 @@
+{% load i18n booking_extras %}{% autoescape off %}{% trans "Bonjour," %}
+
+{% blocktrans with number=i.number amount=p.amount_xaf|price:"XAF" %}IBA n'a pas pu confirmer le paiement de {{ amount }} déclaré pour la facture {{ number }}.{% endblocktrans %}
+{% trans "Motif :" %} {{ p.decision_note }}
+
+{% trans "Vous pouvez déclarer le paiement à nouveau ici :" %}
+{{ pay_url }}
+
+{% trans "L'équipe IBA" %}
+{% endautoescape %}

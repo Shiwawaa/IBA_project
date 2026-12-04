@@ -1,0 +1,1 @@
+{% load i18n %}{% blocktrans with number=i.number company=company.name %}IBA — Facture {{ number }} ({{ company }}){% endblocktrans %}

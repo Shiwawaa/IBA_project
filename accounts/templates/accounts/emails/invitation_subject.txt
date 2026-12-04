@@ -1,0 +1,1 @@
+{% load i18n %}{% trans "IBA — Votre accès à l'espace client" %}

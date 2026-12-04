@@ -1,0 +1,23 @@
+{% extends "visas/_layout.html" %}{% load i18n %}
+{% block title %}{% trans "Visas" %} — IBA{% endblock %}
+{% block heading %}{% trans "Visas et conditions d'entrée" %}{% endblock %}
+{% block intro %}<p>{% trans "Conditions pour un passeport camerounais, vérifiées par IBA. Pour les pays marqués « Demande en ligne », IBA prépare et dépose votre demande." %}</p>{% endblock %}
+{% block body %}
+<form class="ct-form" method="get" role="search" style="margin-bottom:20px">
+  <div class="ct-field"><label for="q">{% trans "Rechercher un pays" %}</label><input id="q" name="q" value="{{ q }}" autocomplete="off" /></div>
+</form>
+{% if rows %}
+<div class="acc-grid">
+  {% for row in rows %}
+  <a class="acc-tile" href="{% url 'visas:country' row.country.code %}">
+    <strong>{{ row.name }}</strong>
+    {{ row.rule.get_regime_display }}
+    {% if row.online %}<br /><span class="acc-badge acc-badge--ok">{% trans "Demande en ligne" %}</span>{% endif %}
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<p class="acc-text">{% trans "Aucun pays ne correspond. IBA ajoute régulièrement de nouveaux pays vérifiés : contactez-nous pour toute destination." %}</p>
+{% endif %}
+{% if user.is_authenticated %}<p class="acc-links"><a href="{% url 'visas:mine' %}">{% trans "Mes demandes de visa" %}</a></p>{% endif %}
+{% endblock %}

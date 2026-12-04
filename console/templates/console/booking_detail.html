@@ -1,0 +1,73 @@
+{% extends "console/_layout.html" %}{% load booking_extras %}
+{% block title %}Réservation {{ b.pnr }}{% endblock %}
+{% block content %}
+<h1>Réservation {{ b.pnr }} <span class="cs-badge cs-badge--{{ b.status }}">{{ b.status_label }}</span></h1>
+<div class="cs-card">
+  <dl class="cs-dl">
+    <dt>Aller</dt><dd>{{ b.outbound.number }} · {{ b.outbound.origin.city }} → {{ b.outbound.destination.city }}, {{ b.outbound.departure|date:"d/m/Y H:i" }}</dd>
+    {% if b.inbound %}<dt>Retour</dt><dd>{{ b.inbound.number }} · {{ b.inbound.origin.city }} → {{ b.inbound.destination.city }}, {{ b.inbound.departure|date:"d/m/Y H:i" }}</dd>{% endif %}
+    <dt>Passagers</dt><dd>{% for x in b.passengers.all %}{{ x.first_name }} {{ x.last_name }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>
+    <dt>Total</dt><dd><strong>{{ b.total_xaf|price:"XAF" }}</strong></dd>
+    {% if b.status == "PENDING" %}<dt>À payer avant</dt><dd>{{ b.expires_at|date:"d/m/Y H:i" }}</dd>{% endif %}
+    <dt>Contact</dt><dd>{{ b.contact_email }} · {{ b.contact_phone }}</dd>
+    <dt>Compte</dt><dd>{{ b.customer.email|default:"— (sans compte)" }}{% if b.company %} · {{ b.company.name }}{% endif %}</dd>
+  </dl>
+</div>
+
+{% if notebook %}
+<h2>Carnet de voyage{% if notebook.country %} — {{ notebook.country.name_fr }}{% if not notebook.country.published %} (pays non vérifié){% endif %}{% endif %}</h2>
+<table class="cs-table">
+  <thead><tr><th scope="col">Passager</th><th scope="col">État</th><th scope="col">Scans</th></tr></thead>
+  <tbody>
+  {% for row in notebook.passengers %}
+    <tr>
+      <td data-label="Passager">{{ row.passenger.first_name }} {{ row.passenger.last_name }}</td>
+      <td data-label="État">{% if row.complete %}<span class="cs-badge cs-badge--CONFIRMED">complet</span>{% else %}<span class="cs-badge cs-badge--REJECTED">à compléter</span>{% for c in row.checks %}{% if c.level == "error" %}<br /><small>{{ c.message }}</small>{% endif %}{% endfor %}{% endif %}</td>
+      <td data-label="Scans">{% if row.docs.passport_scan %}<a href="{% url 'console:passenger_scan' b.pnr row.passenger.pk 'passeport' %}" target="_blank" rel="noopener">passeport</a> {% endif %}{% if row.docs.visa_scan %}<a href="{% url 'console:passenger_scan' b.pnr row.passenger.pk 'visa' %}" target="_blank" rel="noopener">visa</a>{% endif %}{% if not row.docs.passport_scan and not row.docs.visa_scan %}—{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+<h2>Paiements</h2>
+{% if payments %}
+<table class="cs-table">
+  <thead><tr><th scope="col">Date</th><th scope="col">Moyen</th><th scope="col">Montant</th><th scope="col">Statut</th></tr></thead>
+  <tbody>
+  {% for p in payments %}
+    <tr>
+      <td data-label="Date"><a href="{% url 'console:payment_detail' p.pk %}">{{ p.declared_at|date:"d/m/Y H:i" }}</a></td>
+      <td data-label="Moyen">{{ p.method.label_fr }}</td>
+      <td data-label="Montant">{{ p.amount_xaf|price:"XAF" }}</td>
+      <td data-label="Statut"><span class="cs-badge cs-badge--{{ p.status }}">{{ p.get_status_display }}</span>{% if p.receipt_number %} {{ p.receipt_number }}{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="cs-card">Aucun paiement.</p>{% endif %}
+
+{% if b.status == "CONFIRMED" %}
+<form class="cs-card cs-form" method="post" enctype="multipart/form-data" action="{% url 'console:booking_ticket' b.pnr %}">
+  {% csrf_token %}
+  <h2>Billet électronique</h2>
+  {% if b.ticket_file %}<p>Émis le {{ b.ticket_issued_at|date:"d/m/Y H:i" }} — <a href="{% url 'console:booking_ticket_file' b.pnr %}" target="_blank" rel="noopener">voir</a>. Un nouvel envoi remplace le billet (le client est prévenu).</p>{% else %}<p class="cs-muted">Émettez le billet dans le système de la compagnie, puis déposez-le ici : le client le reçoit par e-mail.</p>{% endif %}
+  <label for="id_ticket">{{ ticket_form.ticket.label }}</label>
+  <input id="id_ticket" name="ticket" type="file" accept=".pdf,.jpg,.jpeg,.png" required />
+  <button class="cs-btn" type="submit">{% if b.ticket_file %}Remplacer le billet{% else %}Envoyer le billet au client{% endif %}</button>
+</form>
+{% endif %}
+
+{% if can_take %}
+<form class="cs-card cs-form" method="post">
+  {% csrf_token %}
+  <h2>Encaisser à l'agence</h2>
+  <p class="cs-muted">Le client paie devant vous le montant total ({{ b.total_xaf|price:"XAF" }}). La réservation est confirmée et le reçu émis immédiatement.</p>
+  {% for e in form.non_field_errors %}<p class="cs-flash cs-flash--error">{{ e }}</p>{% endfor %}
+  <label for="id_method">{{ form.method.label }}</label>{{ form.method }}
+  <label for="id_reference">{{ form.reference.label }}</label>{{ form.reference }}
+  <label for="id_note">{{ form.note.label }}</label>{{ form.note }}
+  <button class="cs-btn cs-btn--ok" type="submit">Montant reçu : confirmer</button>
+</form>
+{% endif %}
+{% endblock %}

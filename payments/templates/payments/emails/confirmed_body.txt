@@ -1,0 +1,15 @@
+{% load i18n booking_extras %}{% autoescape off %}{% trans "Bonjour," %}
+
+{% blocktrans with pnr=b.pnr %}IBA a bien reçu votre paiement : votre réservation {{ pnr }} est confirmée.{% endblocktrans %}
+
+{% trans "N° de reçu" %} : {{ p.receipt_number }}
+{% trans "Montant reçu" %} : {{ p.amount_xaf|price:"XAF" }}
+
+{% trans "Votre reçu :" %} {{ receipt_url }}
+{% trans "Votre réservation :" %} {{ booking_url }}
+{% trans "(sans compte, retrouvez-la avec votre numéro de réservation et le nom d'un passager)" %}
+
+{% trans "Votre billet vous sera envoyé par IBA." %}
+
+{% trans "L'équipe IBA" %}
+{% endautoescape %}

@@ -29,7 +29,9 @@ def iba(request):
         digits = "".join(ch for ch in whatsapp if ch.isdigit())
         whatsapp_base = f"https://wa.me/{digits}" if digits else ""
         whatsapp_supports_text = bool(digits)
-    whatsapp_url = (whatsapp_base + "?text=" + quote(default_text)) if (whatsapp_base and whatsapp_supports_text) else whatsapp_base
+    whatsapp_url = whatsapp_base
+    if whatsapp_base and whatsapp_supports_text:
+        whatsapp_url = whatsapp_base + "?text=" + quote(default_text)
 
     query = _s("IBA_MAP_QUERY")
     embed = _s("IBA_MAP_EMBED_URL")
@@ -60,9 +62,9 @@ def iba(request):
 # Material Symbols icons used in templates, scripts (menu/close) and CSS
 # (content: "flight_takeoff"). Add to this list if a template uses a new icon.
 TEMPLATE_ICONS = {
-    "arrow_drop_down", "arrow_forward", "arrow_right_alt", "calendar_month", "call", "close",
+    "add_circle", "arrow_drop_down", "arrow_forward", "arrow_right_alt", "calendar_month", "call", "close",
     "confirmation_number", "error", "event_repeat", "expand_more", "flight", "flight_takeoff",
-    "info", "location_on", "lock", "loyalty", "mail", "menu", "open_in_new", "person",
+    "info", "location_on", "lock", "loyalty", "mail", "menu", "open_in_new", "person", "receipt_long",
     "schedule", "search", "shield", "shop", "smartphone", "support_agent", "sync_alt", "verified",
 }
 ICON_NAME = re.compile(r"^[a-z0-9_]+$")
@@ -74,7 +76,8 @@ def _icon_font_url():
 
     names = set(TEMPLATE_ICONS)
     try:  # icônes choisies dans l'administration pour les services
-        names.update(i for i in Service.objects.filter(is_active=True).values_list("icon", flat=True) if ICON_NAME.match(i or ""))
+        icons = Service.objects.filter(is_active=True).values_list("icon", flat=True)
+        names.update(i for i in icons if ICON_NAME.match(i or ""))
     except DatabaseError:
         pass
     # Google Fonts exige les noms triés par ordre alphabétique.
@@ -88,3 +91,19 @@ def icon_font(request):
     plusieurs secondes sur une connexion lente. Calculée seulement si le gabarit l'utilise.
     """
     return {"icon_font_url": lazy(_icon_font_url, str)()}
+
+
+# Pages where customers fill something in and may get stuck: the WhatsApp help bubble appears after
+# HELP_IDLE_SECONDS without any action there (see website/static/website/js/help.js).
+HELP_IDLE_VIEWS = {
+    "booking:checkout", "payments:pay", "payments:pay_invoice", "travel:notebook",
+    "visas:new", "visas:application", "accounts:signup",
+}
+HELP_IDLE_SECONDS = 90
+
+
+def help_widget(request):
+    """{{ help_widget.idle }}: seconds of inactivity before offering help on this page (0 = never)."""
+    match = getattr(request, "resolver_match", None)
+    view = match.view_name if match else ""
+    return {"help_widget": {"idle": HELP_IDLE_SECONDS if view in HELP_IDLE_VIEWS else 0}}

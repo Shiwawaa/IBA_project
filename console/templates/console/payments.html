@@ -1,0 +1,30 @@
+{% extends "console/_layout.html" %}{% load booking_extras %}
+{% block title %}Paiements{% endblock %}
+{% block content %}
+<h1>Paiements</h1>
+<nav class="cs-tabs" aria-label="Filtrer par statut">
+  {% for value, label in statuses %}<a href="?statut={{ value }}"{% if status == value %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  <a href="?statut=examiner"{% if status == "examiner" %} aria-current="page"{% endif %}>À examiner</a>
+  <a href="?statut=tous"{% if status == "tous" %} aria-current="page"{% endif %}>Tous</a>
+</nav>
+{% if page.object_list %}
+<table class="cs-table">
+  <thead><tr><th scope="col">Déclaré le</th><th scope="col">Réservation / facture</th><th scope="col">Moyen</th><th scope="col">Montant</th><th scope="col">Référence</th><th scope="col">Statut</th></tr></thead>
+  <tbody>
+  {% for p in page.object_list %}
+    <tr>
+      <td data-label="Déclaré le"><a href="{% url 'console:payment_detail' p.pk %}">{{ p.declared_at|date:"d/m/Y H:i" }}</a></td>
+      <td data-label="Pour">{{ p.subject }}{% if p.invoice_id %} ({{ p.invoice.company.name }}){% endif %}</td>
+      <td data-label="Moyen">{{ p.method.label_fr }}</td>
+      <td data-label="Montant">{{ p.amount_xaf|price:"XAF" }}</td>
+      <td data-label="Référence">{{ p.payer_reference|default:"—" }}</td>
+      <td data-label="Statut"><span class="cs-badge cs-badge--{{ p.status }}">{{ p.get_status_display }}</span>{% if p.receipt_number %} {{ p.receipt_number }}{% endif %}{% if p.needs_review %} <span class="cs-badge cs-badge--REJECTED">à examiner</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if page.has_other_pages %}<p class="cs-tabs" style="margin-top:14px">{% if page.has_previous %}<a href="?statut={{ status }}&page={{ page.previous_page_number }}">← Précédents</a>{% endif %}{% if page.has_next %}<a href="?statut={{ status }}&page={{ page.next_page_number }}">Suivants →</a>{% endif %}</p>{% endif %}
+{% else %}
+<p class="cs-card">Aucun paiement dans cette liste.</p>
+{% endif %}
+{% endblock %}

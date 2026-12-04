@@ -1,0 +1,1 @@
+{% load i18n %}{% trans "IBA — Confirmez votre adresse e-mail" %}

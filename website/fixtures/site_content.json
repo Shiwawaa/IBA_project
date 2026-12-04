@@ -1,0 +1,164 @@
+[
+{
+  "model": "website.service",
+  "pk": 1,
+  "fields": {
+    "title": "Vols",
+    "title_en": "Flights",
+    "description": "Comparez et réservez au meilleur tarif sur les compagnies desservant l'Afrique.",
+    "description_en": "Compare and book at the best price with airlines serving Africa.",
+    "details": "",
+    "details_en": "",
+    "icon": "flight",
+    "tone": "blue",
+    "photo": "",
+    "static_image": "vols.jpg",
+    "order": 0,
+    "is_active": true
+  }
+},
+{
+  "model": "website.service",
+  "pk": 2,
+  "fields": {
+    "title": "Hôtels",
+    "title_en": "Hotels",
+    "description": "Des adresses sélectionnées, du budget au premium, partout sur le continent.",
+    "description_en": "Selected addresses, from budget to premium, across the continent.",
+    "details": "",
+    "details_en": "",
+    "icon": "hotel",
+    "tone": "gold",
+    "photo": "",
+    "static_image": "hotels.jpg",
+    "order": 1,
+    "is_active": true
+  }
+},
+{
+  "model": "website.service",
+  "pk": 3,
+  "fields": {
+    "title": "Circuits",
+    "title_en": "Tours",
+    "description": "Des itinéraires clé en main avec guide francophone et transferts inclus.",
+    "description_en": "Ready-made itineraries with a bilingual guide and transfers included.",
+    "details": "",
+    "details_en": "",
+    "icon": "landscape",
+    "tone": "green",
+    "photo": "",
+    "static_image": "circuits.jpg",
+    "order": 2,
+    "is_active": true
+  }
+},
+{
+  "model": "website.service",
+  "pk": 4,
+  "fields": {
+    "title": "Croisières",
+    "title_en": "Cruises",
+    "description": "Explorez les côtes africaines autrement, en toute sérénité.",
+    "description_en": "Explore the African coast differently, with complete peace of mind.",
+    "details": "",
+    "details_en": "",
+    "icon": "directions_boat",
+    "tone": "blue",
+    "photo": "",
+    "static_image": "croisieres.jpg",
+    "order": 3,
+    "is_active": true
+  }
+},
+{
+  "model": "website.service",
+  "pk": 5,
+  "fields": {
+    "title": "Location",
+    "title_en": "Car rental",
+    "description": "Une voiture disponible dès votre arrivée, avec ou sans chauffeur.",
+    "description_en": "A car available as soon as you arrive, with or without a driver.",
+    "details": "",
+    "details_en": "",
+    "icon": "directions_car",
+    "tone": "gold",
+    "photo": "",
+    "static_image": "location.jpg",
+    "order": 4,
+    "is_active": true
+  }
+},
+{
+  "model": "website.service",
+  "pk": 6,
+  "fields": {
+    "title": "Transferts",
+    "title_en": "Transfers",
+    "description": "Un chauffeur vous attend à l'aéroport, où que vous atterrissiez.",
+    "description_en": "A driver waits for you at the airport, wherever you land.",
+    "details": "",
+    "details_en": "",
+    "icon": "airport_shuttle",
+    "tone": "violet",
+    "photo": "",
+    "static_image": "transferts.jpg",
+    "order": 5,
+    "is_active": true
+  }
+},
+{
+  "model": "website.service",
+  "pk": 7,
+  "fields": {
+    "title": "Assurance",
+    "title_en": "Insurance",
+    "description": "Voyagez couvert, sans mauvaise surprise, où que vous soyez.",
+    "description_en": "Travel covered, with no unpleasant surprises, wherever you are.",
+    "details": "",
+    "details_en": "",
+    "icon": "verified_user",
+    "tone": "green",
+    "photo": "",
+    "static_image": "assurance.jpg",
+    "order": 6,
+    "is_active": true
+  }
+},
+{
+  "model": "website.service",
+  "pk": 8,
+  "fields": {
+    "title": "Visa & pèlerinage",
+    "title_en": "Visa & pilgrimage",
+    "description": "Un accompagnement pas à pas pour vos démarches, y compris Hajj & Omra.",
+    "description_en": "Step-by-step support for your paperwork, including Hajj & Umrah.",
+    "details": "",
+    "details_en": "",
+    "icon": "description",
+    "tone": "red",
+    "photo": "",
+    "static_image": "visa.jpg",
+    "order": 7,
+    "is_active": true
+  }
+},
+{
+  "model": "website.service",
+  "pk": 9,
+  "fields": {
+    "title": "Envoi de colis",
+    "title_en": "Parcel shipping",
+    "description": "Envoyez et recevez vos colis partout dans le monde, en toute sécurité.",
+    "description_en": "Send and receive your parcels anywhere in the world, safely.",
+    "details": "",
+    "details_en": "",
+    "icon": "package_2",
+    "tone": "blue",
+    "photo": "",
+    "static_image": "colis.jpg",
+    "order": 8,
+    "is_active": true
+  }
+}
+]

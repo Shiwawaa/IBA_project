@@ -1,0 +1,13 @@
+{% load static i18n %}{% if iba.whatsapp_base %}
+<link rel="stylesheet" href="{% static 'website/css/help.css' %}" />
+<aside id="iba-help" class="iba-help" hidden aria-live="polite" aria-labelledby="iba-help-title"
+       data-wa="{{ iba.whatsapp_base }}" data-text="{% if iba.whatsapp_supports_text %}1{% endif %}"
+       data-idle="{{ help_widget.idle|default:0 }}" data-now="{% if help_now %}1{% endif %}"
+       data-greeting="{% trans "Bonjour IBA, j'ai besoin d'aide sur cette page :" %}">
+  <button type="button" class="iba-help-close" aria-label="{% trans 'Fermer' %}">×</button>
+  <p id="iba-help-title" class="iba-help-title">{% trans "Besoin d'aide ?" %}</p>
+  <p class="iba-help-text">{% trans "Un conseiller IBA peut vous guider sur WhatsApp." %}</p>
+  <a class="iba-help-go" href="{{ iba.whatsapp_base }}" target="_blank" rel="noopener noreferrer">{% trans "Discuter avec un conseiller" %}</a>
+</aside>
+<script src="{% static 'website/js/help.js' %}" defer></script>
+{% endif %}

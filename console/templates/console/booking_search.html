@@ -1,0 +1,11 @@
+{% extends "console/_layout.html" %}
+{% block title %}Réservations{% endblock %}
+{% block content %}
+<h1>Réservations</h1>
+<form class="cs-card cs-form" method="get" role="search">
+  <label for="id_pnr">Numéro de réservation (PNR)</label>
+  <input id="id_pnr" name="pnr" value="{{ pnr }}" maxlength="10" autocomplete="off" autofocus />
+  <button class="cs-btn" type="submit">Ouvrir</button>
+</form>
+<p class="cs-muted">Pour encaisser un paiement à l'agence (espèces, chèque remis), ouvrez la réservation du client.</p>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "accounts/_layout.html" %}{% load i18n %}
+{% block title %}{% trans "Vérifiez votre boîte e-mail" %} — IBA{% endblock %}
+{% block heading %}{% trans "Vérifiez votre boîte e-mail" %}{% endblock %}
+{% block body %}
+<div class="ct-form" role="status">
+  <p class="acc-text">{% trans "Si l'adresse indiquée peut être utilisée, un e-mail vient d'y être envoyé. Cliquez sur le lien qu'il contient (valable 3 jours) pour continuer." %}</p>
+  <p class="acc-text">{% trans "Rien reçu après quelques minutes ? Regardez dans les courriers indésirables." %}</p>
+  <p class="acc-links"><a href="{% url 'accounts:resend_confirmation' %}">{% trans "Recevoir un nouveau lien" %}</a><a href="{% url 'accounts:login' %}">{% trans "Se connecter" %}</a></p>
+</div>
+{% endblock %}

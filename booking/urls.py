@@ -12,4 +12,5 @@ urlpatterns = [
     path("reservation/rechercher/", views.manage_lookup, name="manage_lookup"),
     path("reservation/<str:pnr>/", views.detail, name="detail"),
     path("reservation/<str:pnr>/annuler/", views.cancel, name="cancel"),
+    path("reservation/<str:pnr>/billet/", views.ticket, name="ticket"),
 ]

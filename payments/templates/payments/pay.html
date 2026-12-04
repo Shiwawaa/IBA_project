@@ -1,0 +1,54 @@
+{% extends "booking/base.html" %}
+{% load booking_extras i18n static %}
+{% block title %}{% trans "Payer la réservation" %} {{ b.pnr }} — IBA{% endblock %}
+{% block content %}
+<div class="bkp-panel pay">
+  <div class="bkp-head">
+    <div><small>{% trans "Numéro de réservation" %}</small><h1 class="bkp-pnr">{{ b.pnr }}</h1></div>
+    <p class="pay-amount"><small>{% trans "Montant à payer" %}</small><strong>{{ b.total_xaf|price:"XAF" }}</strong></p>
+  </div>
+  <p class="bkp-warn">{% trans "À payer avant le" %} <strong>{{ b.expires_at|date:"j F Y H:i" }}</strong>. {% blocktrans with pnr=b.pnr %}Indiquez toujours votre numéro de réservation {{ pnr }} dans le motif du paiement.{% endblocktrans %}</p>
+
+  {% if running %}
+    {% include "payments/_running.html" %}
+  {% elif not methods %}
+    <p class="bkp-warn">{% trans "Le paiement en ligne n'est pas encore disponible. Contactez IBA pour payer votre réservation." %}</p>
+  {% else %}
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {% for e in form.non_field_errors %}<div class="pay-error" role="alert">{{ e }}</div>{% endfor %}
+
+    <fieldset class="pay-methods">
+      <legend>{% trans "1. Choisissez comment payer" %}</legend>
+      {% for m in methods %}
+      <label class="pay-method">
+        <input type="radio" name="method" value="{{ m.obj.pk }}"{% if m.online %} data-online="1"{% endif %}{% if form.method.value|stringformat:"s" == m.obj.pk|stringformat:"s" %} checked{% endif %} required />
+        <span class="pay-method-body">
+          <strong>{{ m.label }}</strong>{% if m.online %}<span class="pay-online">{% trans "Paiement en ligne sécurisé : vous serez redirigé vers le prestataire." %}</span>{% endif %}
+          {% if m.obj.account_details %}<span class="pay-details">{{ m.obj.account_details|linebreaksbr }}</span>{% endif %}
+          {% if m.instructions %}<span class="pay-help">{{ m.instructions }}</span>{% endif %}
+        </span>
+      </label>
+      {% endfor %}
+      {% for e in form.method.errors %}<p class="pay-error" role="alert">{{ e }}</p>{% endfor %}
+    </fieldset>
+
+    <fieldset class="pay-proof pay-proof--manual">
+      <legend>{% trans "2. Une fois le paiement fait, dites-le-nous" %}</legend>
+      <label for="id_reference">{{ form.reference.label }}</label>
+      <input id="id_reference" name="reference" type="text" maxlength="80" value="{{ form.reference.value|default_if_none:'' }}" placeholder="{% trans 'Ex. : identifiant reçu par SMS, référence du virement' %}" />
+      {% for e in form.reference.errors %}<p class="pay-error" role="alert">{{ e }}</p>{% endfor %}
+      <label for="id_proof">{{ form.proof.label }}</label>
+      <input id="id_proof" name="proof" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" />
+      {% for e in form.proof.errors %}<p class="pay-error" role="alert">{{ e }}</p>{% endfor %}
+      <p class="pay-help">{% trans "Pour un paiement en espèces à l'agence, la preuve n'est pas nécessaire : l'agent confirme sur place." %}</p>
+    </fieldset>
+
+    <button class="bkp-btn" type="submit">{% trans "J'ai payé : envoyer à IBA" %}</button>
+  </form>
+  {% endif %}
+  <p class="pay-help">{% trans "IBA vérifie chaque paiement avant de confirmer la réservation. Votre réservation reste bloquée pendant la vérification." %}</p>
+  <p><a class="bkp-link" href="{% url 'booking:detail' b.pnr %}">{% trans "Retour à la réservation" %}</a></p>
+</div>
+<script src="{% static 'payments/js/pay.js' %}" defer></script>
+{% endblock %}

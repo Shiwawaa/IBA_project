@@ -1,0 +1,11 @@
+{% extends "accounts/_layout.html" %}{% load i18n %}
+{% block title %}{% trans "Recevoir un nouveau lien" %} — IBA{% endblock %}
+{% block heading %}{% trans "Recevoir un nouveau lien" %}{% endblock %}
+{% block body %}
+<form class="ct-form" method="post" novalidate>
+  {% csrf_token %}
+  {% include "accounts/_form_errors.html" %}
+  {% include "accounts/_field.html" with field=form.email %}
+  <button class="ct-submit" type="submit">{% trans "Envoyer le lien" %}</button>
+</form>
+{% endblock %}

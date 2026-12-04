@@ -122,3 +122,52 @@
   .bkp-back-label { display: none; }
   .bkp-back { padding: 9px; }
 }
+
+/* Account link in the booking header (white on navy) */
+.bkp-account a { color: #fff; font: 600 13.5px var(--font-body); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+
+/* Payment page */
+.pay-amount { margin: 0; text-align: right; }
+.pay-amount small { display: block; color: var(--text-subtle); font: 600 12px var(--font-body); }
+.pay-amount strong { font: 800 24px var(--font-head); color: var(--navy); }
+.pay fieldset { border: 0; padding: 0; margin: 24px 0; }
+.pay legend { font: 700 17px var(--font-head); color: var(--navy); margin-bottom: 12px; }
+.pay-methods { display: grid; gap: 10px; }
+.pay-method { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border: 1.5px solid var(--divider); border-radius: var(--radius-md); cursor: pointer; }
+.pay-method:has(input:checked) { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(0,36,88,.12); }
+.pay-method input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--navy); flex: 0 0 auto; }
+.pay-method input:focus-visible { outline: 3px solid var(--navy-bright); outline-offset: 2px; }
+.pay-method-body { display: grid; gap: 6px; min-width: 0; }
+.pay-method-body strong { font: 700 16px var(--font-head); color: var(--navy); }
+.pay-details { font: 700 14px/1.5 var(--font-body); color: var(--ink); background: var(--bg-alt); padding: 8px 10px; border-radius: 8px; overflow-wrap: anywhere; }
+.pay-help { font: 500 13px/1.6 var(--font-body); color: var(--text-subtle); }
+.pay-proof label { display: block; font: 600 13px var(--font-body); color: var(--text-body); margin: 12px 0 6px; }
+.pay-proof input[type=text] { width: 100%; padding: 13px 14px; border: 1.5px solid var(--divider); border-radius: 10px; font: 500 15px var(--font-body); }
+.pay-proof input[type=text]:focus { outline: none; border-color: var(--navy-bright); box-shadow: 0 0 0 3px rgba(11, 94, 168, .14); }
+.pay-proof input[type=file] { width: 100%; font: 500 14px var(--font-body); }
+.pay-error { margin: 8px 0; padding: 10px 14px; border-radius: 10px; background: #fdecea; color: #a4262c; font: 600 13.5px/1.5 var(--font-body); }
+.pay-status { margin: 18px 0 0; padding: 14px 16px; border-radius: 12px; background: #e8f1fb; color: #0b4a87; line-height: 1.6; }
+.pay-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 16px; }
+@media (max-width: 560px) { .pay .bkp-head { flex-direction: column; align-items: flex-start; } .pay-amount { text-align: left; } }
+.bkp-radio { display: flex !important; align-items: center; gap: 10px; flex-direction: row !important; font-weight: 600; }
+.bkp-radio input { width: 18px !important; height: 18px; accent-color: var(--navy); }
+
+/* Travel notebook */
+.nb-card { display: grid; gap: 6px; margin: 16px 0; padding: 16px 18px; border-radius: var(--radius-md); background: var(--bg-alt); }
+.nb-card strong { color: var(--navy); }
+.nb-pax { border-top: 1.5px solid var(--divider); padding-top: 18px; margin-top: 22px; }
+.nb-checks { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 8px; }
+.nb-check { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; border-radius: 10px; font: 600 14px/1.5 var(--font-body); }
+.nb-check::before { flex: 0 0 auto; font-weight: 800; width: 1.2em; text-align: center; }
+.nb-check--ok { background: #e3f3ea; color: #1d6b40; } .nb-check--ok::before { content: "✓"; }
+.nb-check--error { background: #fdecea; color: #a4262c; } .nb-check--error::before { content: "✗"; }
+.nb-check--info { background: #e8f1fb; color: #0b4a87; } .nb-check--info::before { content: "i"; }
+.nb-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 16px; margin-top: 10px; }
+.nb-form label { display: grid; gap: 6px; font: 600 13px var(--font-body); color: var(--text-body); }
+.nb-form input, .nb-form select { padding: 11px 12px; border: 1.5px solid var(--divider); border-radius: 10px; font: 500 14px var(--font-body); background: #fff; }
+.nb-form input:focus, .nb-form select:focus { outline: none; border-color: var(--navy-bright); box-shadow: 0 0 0 3px rgba(11,94,168,.14); }
+.nb-form .nb-wide { grid-column: 1 / -1; }
+.nb-form .nb-inline { display: flex; gap: 10px; align-items: flex-start; }
+.nb-form .nb-inline input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--navy); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.pay-online { display: block; margin-top: 2px; color: #1d6b40; font: 700 12.5px/1.4 var(--font-body); }

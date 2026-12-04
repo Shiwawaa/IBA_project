@@ -1,0 +1,79 @@
+{% extends "console/_layout.html" %}{% load booking_extras %}
+{% block title %}Visa {{ a.reference }}{% endblock %}
+{% block content %}
+<h1>Visa {{ a.reference }} — {{ a.rule.country.name_fr }} <span class="cs-badge cs-badge--{% if a.status == 'GRANTED' %}CONFIRMED{% elif a.status == 'REFUSED' %}REJECTED{% else %}DECLARED{% endif %}">{{ a.get_status_display }}</span></h1>
+<div class="cs-card">
+  <dl class="cs-dl">
+    <dt>Voyageur</dt><dd>{{ a.first_name }} {{ a.last_name }} (passeport {{ a.rule.nationality }})</dd>
+    <dt>Séjour</dt><dd>{{ a.travel_from|date:"d/m/Y" }} – {{ a.travel_to|date:"d/m/Y" }}</dd>
+    <dt>Type</dt><dd>{{ a.rule.get_regime_display }}{% if a.rule.official_url %} · <a href="{{ a.rule.official_url }}" target="_blank" rel="noopener noreferrer">site officiel</a>{% endif %}</dd>
+    <dt>Client</dt><dd>{{ a.customer.email }}{% if a.customer.profile.phone %} · {{ a.customer.profile.phone }}{% endif %}</dd>
+    {% if a.booking %}<dt>Réservation</dt><dd><a href="{% url 'console:booking_detail' a.booking.pnr %}">{{ a.booking.pnr }}</a></dd>{% endif %}
+    <dt>Frais IBA</dt><dd>{{ a.fee_xaf|price:"XAF" }}</dd>
+    <dt>Conditions acceptées</dt><dd>{% if a.consent_at %}{{ a.consent_at|date:"d/m/Y H:i" }} (version {{ a.consent_version }}){% else %}—{% endif %}</dd>
+    {% if a.customer_message %}<dt>Dernier message au client</dt><dd>{{ a.customer_message|linebreaksbr }}</dd>{% endif %}
+  </dl>
+</div>
+
+<h2>Documents du client</h2>
+<table class="cs-table">
+  <thead><tr><th scope="col">Document</th><th scope="col">Reçu le</th></tr></thead>
+  <tbody>
+  {% for d in documents %}<tr><td data-label="Document"><a href="{% url 'console:visa_document' a.reference d.pk %}" target="_blank" rel="noopener">{{ d.label }}</a></td><td data-label="Reçu le">{{ d.uploaded_at|date:"d/m/Y H:i" }}</td></tr>{% endfor %}
+  {% for m in missing %}<tr><td data-label="Document">{{ m.label_fr }}</td><td data-label="Reçu le"><span class="cs-badge cs-badge--REJECTED">manquant</span></td></tr>{% endfor %}
+  </tbody>
+</table>
+
+{% if payments %}
+<h2>Paiement des frais</h2>
+<table class="cs-table">
+  <thead><tr><th scope="col">Date</th><th scope="col">Moyen</th><th scope="col">Montant</th><th scope="col">Statut</th></tr></thead>
+  <tbody>
+  {% for p in payments %}<tr><td data-label="Date"><a href="{% url 'console:payment_detail' p.pk %}">{{ p.declared_at|date:"d/m/Y H:i" }}</a></td><td data-label="Moyen">{{ p.method.label_fr }}</td><td data-label="Montant">{{ p.amount_xaf|price:"XAF" }}</td><td data-label="Statut"><span class="cs-badge cs-badge--{{ p.status }}">{{ p.get_status_display }}</span>{% if p.receipt_number %} {{ p.receipt_number }}{% endif %}</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{% if a.status == "GRANTED" and a.visa_file %}<p class="cs-card">Visa transmis au client : <a href="{% url 'console:visa_granted_file' a.reference %}" target="_blank" rel="noopener">voir le fichier</a>.</p>{% endif %}
+
+{% if a.status in "SUBMITTED FILED DOCS_REQUESTED" %}
+<h2>Traitement</h2>
+<p class="cs-muted">Chaque changement de statut envoie un e-mail au client. Le message est visible par le client.</p>
+<div class="cs-actions">
+  {% if a.status == "SUBMITTED" or a.status == "FILED" %}
+  <form class="cs-card cs-form" method="post">{% csrf_token %}
+    <h2>Demander des documents</h2>
+    <label for="msg-docs">Message au client (ce qu'il doit renvoyer)</label><textarea id="msg-docs" name="message" rows="3" required></textarea>
+    <button class="cs-btn" type="submit" name="action" value="docs">Demander au client</button>
+  </form>
+  {% endif %}
+  {% if a.status == "SUBMITTED" %}
+  <form class="cs-card cs-form" method="post">{% csrf_token %}
+    <h2>Déposée auprès du pays</h2>
+    <label for="msg-filed">Message au client (facultatif)</label><textarea id="msg-filed" name="message" rows="2"></textarea>
+    <button class="cs-btn" type="submit" name="action" value="filed">Marquer comme déposée</button>
+  </form>
+  {% endif %}
+  {% if a.status == "SUBMITTED" or a.status == "FILED" %}
+  <form class="cs-card cs-form" method="post" enctype="multipart/form-data">{% csrf_token %}
+    <h2>Visa accordé</h2>
+    <label for="visa-file">Visa obtenu (PDF, JPG ou PNG, 4 Mo maximum)</label><input id="visa-file" name="visa_file" type="file" accept=".pdf,.jpg,.jpeg,.png" required />
+    <label for="msg-granted">Message au client (facultatif)</label><textarea id="msg-granted" name="message" rows="2"></textarea>
+    <button class="cs-btn cs-btn--ok" type="submit" name="action" value="granted">Visa accordé : l'envoyer au client</button>
+  </form>
+  {% endif %}
+  <form class="cs-card cs-form" method="post">{% csrf_token %}
+    <h2>Visa refusé</h2>
+    <label for="msg-refused">Motif communiqué au client</label><textarea id="msg-refused" name="message" rows="3" required></textarea>
+    <button class="cs-btn cs-btn--danger" type="submit" name="action" value="refused">Visa refusé par le pays</button>
+  </form>
+</div>
+{% endif %}
+
+<form class="cs-card cs-form" method="post">{% csrf_token %}
+  <h2>Note interne (non visible par le client)</h2>
+  <label for="note" class="sr-only">Note interne</label><textarea id="note" name="staff_note" rows="3">{{ a.staff_note }}</textarea>
+  <button class="cs-btn" type="submit" name="action" value="note">Enregistrer la note</button>
+</form>
+<p><a href="{% url 'console:visas' %}">← Retour aux demandes</a></p>
+{% endblock %}
