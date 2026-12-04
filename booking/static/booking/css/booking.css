@@ -122,3 +122,30 @@
   .bkp-back-label { display: none; }
   .bkp-back { padding: 9px; }
 }
+
+/* Account link in the booking header (white on navy) */
+.bkp-account a { color: #fff; font: 600 13.5px var(--font-body); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+
+/* Payment page */
+.pay-amount { margin: 0; text-align: right; }
+.pay-amount small { display: block; color: var(--text-subtle); font: 600 12px var(--font-body); }
+.pay-amount strong { font: 800 24px var(--font-head); color: var(--navy); }
+.pay fieldset { border: 0; padding: 0; margin: 24px 0; }
+.pay legend { font: 700 17px var(--font-head); color: var(--navy); margin-bottom: 12px; }
+.pay-methods { display: grid; gap: 10px; }
+.pay-method { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border: 1.5px solid var(--divider); border-radius: var(--radius-md); cursor: pointer; }
+.pay-method:has(input:checked) { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(0,36,88,.12); }
+.pay-method input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--navy); flex: 0 0 auto; }
+.pay-method input:focus-visible { outline: 3px solid var(--navy-bright); outline-offset: 2px; }
+.pay-method-body { display: grid; gap: 6px; min-width: 0; }
+.pay-method-body strong { font: 700 16px var(--font-head); color: var(--navy); }
+.pay-details { font: 700 14px/1.5 var(--font-body); color: var(--ink); background: var(--bg-alt); padding: 8px 10px; border-radius: 8px; overflow-wrap: anywhere; }
+.pay-help { font: 500 13px/1.6 var(--font-body); color: var(--text-subtle); }
+.pay-proof label { display: block; font: 600 13px var(--font-body); color: var(--text-body); margin: 12px 0 6px; }
+.pay-proof input[type=text] { width: 100%; padding: 13px 14px; border: 1.5px solid var(--divider); border-radius: 10px; font: 500 15px var(--font-body); }
+.pay-proof input[type=text]:focus { outline: none; border-color: var(--navy-bright); box-shadow: 0 0 0 3px rgba(11, 94, 168, .14); }
+.pay-proof input[type=file] { width: 100%; font: 500 14px var(--font-body); }
+.pay-error { margin: 8px 0; padding: 10px 14px; border-radius: 10px; background: #fdecea; color: #a4262c; font: 600 13.5px/1.5 var(--font-body); }
+.pay-status { margin: 18px 0 0; padding: 14px 16px; border-radius: 12px; background: #e8f1fb; color: #0b4a87; line-height: 1.6; }
+.pay-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 16px; }
+@media (max-width: 560px) { .pay .bkp-head { flex-direction: column; align-items: flex-start; } .pay-amount { text-align: left; } }

@@ -16,7 +16,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "locale" / "en" / "LC_MESSAGES"
-SOURCE_DIRS = [ROOT / "website", ROOT / "booking", ROOT / "console", ROOT / "core", ROOT / "accounts"]
+SOURCE_DIRS = [ROOT / "website", ROOT / "booking", ROOT / "console", ROOT / "core", ROOT / "accounts",
+               ROOT / "payments"]
 
 
 VAR_RE = re.compile(r"{{\s*(\w+)\s*}}")
@@ -459,6 +460,35 @@ TRANSLATIONS = {
     "votre mot de passe est modifie.": "Your password has been changed.",
     "votre profil est enregistre.": "Your profile is saved.",
     "vous voyez aussi les reservations des membres de %(company)s.": "You also see the bookings of the members of %(company)s.",
+    "1. choisissez comment payer": "1. Choose how to pay",
+    "2. une fois le paiement fait, dites-le-nous": "2. Once you have paid, let us know",
+    "ce moyen de paiement n'est pas disponible.": "This payment method is not available.",
+    "ce paiement a deja ete refuse.": "This payment has already been refused.",
+    "ce paiement a deja ete traite.": "This payment has already been processed.",
+    "cette reservation ne peut plus etre payee.": "This booking can no longer be paid.",
+    "ex. : identifiant recu par sms, reference du virement": "E.g. ID received by SMS, transfer reference",
+    "iba verifie chaque paiement avant de confirmer la reservation. votre reservation reste bloquee pendant la verification.": "IBA checks every payment before confirming the booking. Your booking stays held during the check.",
+    "indiquez la reference de la transaction.": "Enter the transaction reference.",
+    "indiquez le motif du refus : il sera communique au client.": "Enter the reason for refusing: it will be shown to the customer.",
+    "indiquez toujours votre numero de reservation %(pnr)s dans le motif du paiement.": "Always quote your booking number %(pnr)s in the payment reference.",
+    "j'ai paye : envoyer a iba": "I have paid: send to IBA",
+    "joignez la preuve du paiement (capture, recu ou avis de virement).": "Attach the proof of payment (screenshot, receipt or transfer confirmation).",
+    "la reservation n'est plus en attente de paiement (%(status)s) : contactez le client avant toute decision.": "The booking is no longer awaiting payment (%(status)s): contact the customer before deciding.",
+    "le paiement en ligne n'est pas encore disponible. contactez iba pour payer votre reservation.": "Online payment is not available yet. Contact IBA to pay for your booking.",
+    "merci ! iba verifie votre paiement et vous confirme la reservation par e-mail.": "Thank you! IBA is checking your payment and will confirm your booking by email.",
+    "montant a payer": "Amount to pay",
+    "moyen de paiement": "Payment method",
+    "paiement declare le %(date)s (%(method)s) : iba le verifie. votre reservation reste bloquee pendant la verification.": "Payment declared on %(date)s (%(method)s): IBA is checking it. Your booking stays held during the check.",
+    "payer la reservation": "Pay for the booking",
+    "payer maintenant": "Pay now",
+    "pour un paiement en especes a l'agence, la preuve n'est pas necessaire : l'agent confirme sur place.": "For a cash payment at the agency, no proof is needed: the agent confirms on the spot.",
+    "preuve du paiement (pdf, jpg ou png, 4 mo maximum)": "Proof of payment (PDF, JPG or PNG, 4 MB maximum)",
+    "retour a la reservation": "Back to the booking",
+    "reference de la transaction": "Transaction reference",
+    "un paiement est deja en cours de verification pour cette reservation.": "A payment for this booking is already being checked.",
+    "un paiement est en cours de verification : il doit d'abord etre confirme ou refuse.": "A payment is being checked: it must first be confirmed or refused.",
+    "votre dernier paiement n'a pas pu etre confirme :": "Your last payment could not be confirmed:",
+    "votre paiement est en cours de verification par iba.": "Your payment is being checked by IBA.",
 }
 
 

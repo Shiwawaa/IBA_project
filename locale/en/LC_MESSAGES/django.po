@@ -13,6 +13,12 @@ msgstr "(Administrator: add team members and photos in the admin → Staff.)"
 msgid "(Administrateur : lancez python manage.py seed_services ou ajoutez des services dans l'administration.)"
 msgstr "(Administrator: run python manage.py seed_services or add services in the admin.)"
 
+msgid "1. Choisissez comment payer"
+msgstr "1. Choose how to pay"
+
+msgid "2. Une fois le paiement fait, dites-le-nous"
+msgstr "2. Once you have paid, let us know"
+
 msgid "5 étoiles sur 5"
 msgstr "5 out of 5 stars"
 
@@ -151,11 +157,23 @@ msgstr "This confirmation link is no longer valid (it expires after 3 days) or i
 msgid "Ce lien n'est plus valable : il a déjà servi ou il a expiré (3 jours)."
 msgstr "This link is no longer valid: it has already been used or it has expired (3 days)."
 
+msgid "Ce moyen de paiement n'est pas disponible."
+msgstr "This payment method is not available."
+
+msgid "Ce paiement a déjà été refusé."
+msgstr "This payment has already been refused."
+
+msgid "Ce paiement a déjà été traité."
+msgstr "This payment has already been processed."
+
 msgid "Ce vol n'existe plus."
 msgstr "This flight no longer exists."
 
 msgid "Cette réservation ne peut plus être annulée."
 msgstr "This booking can no longer be cancelled."
+
+msgid "Cette réservation ne peut plus être payée."
+msgstr "This booking can no longer be paid."
 
 msgid "Changer mon mot de passe"
 msgstr "Change my password"
@@ -331,6 +349,9 @@ msgstr "Send message"
 msgid "Envoyez-nous un message"
 msgstr "Send us a message"
 
+msgid "Ex. : identifiant reçu par SMS, référence du virement"
+msgstr "E.g. ID received by SMS, transfer reference"
+
 msgid "Expirée"
 msgstr "Expired"
 
@@ -376,6 +397,9 @@ msgstr "Where IBA takes you this season"
 msgid "IBA vous garantit chaque réservation."
 msgstr "IBA guarantees every booking."
 
+msgid "IBA vérifie chaque paiement avant de confirmer la réservation. Votre réservation reste bloquée pendant la vérification."
+msgstr "IBA checks every payment before confirming the booking. Your booking stays held during the check."
+
 msgid "IBA — Choisir un nouveau mot de passe"
 msgstr "IBA — Choose a new password"
 
@@ -406,6 +430,15 @@ msgstr "They travel with IBA"
 msgid "Impossible de générer un numéro de réservation. Réessayez."
 msgstr "Unable to generate a booking number. Please try again."
 
+msgid "Indiquez la référence de la transaction."
+msgstr "Enter the transaction reference."
+
+msgid "Indiquez le motif du refus : il sera communiqué au client."
+msgstr "Enter the reason for refusing: it will be shown to the customer."
+
+msgid "Indiquez toujours votre numéro de réservation %(pnr)s dans le motif du paiement."
+msgstr "Always quote your booking number %(pnr)s in the payment reference."
+
 msgid "Indiquez votre adresse e-mail : nous vous envoyons un lien pour choisir un nouveau mot de passe."
 msgstr "Enter your email address: we will send you a link to choose a new password."
 
@@ -423,6 +456,12 @@ msgstr "Route"
 
 msgid "J'ai déjà un compte"
 msgstr "I already have an account"
+
+msgid "J'ai payé : envoyer à IBA"
+msgstr "I have paid: send to IBA"
+
+msgid "Joignez la preuve du paiement (capture, reçu ou avis de virement)."
+msgstr "Attach the proof of payment (screenshot, receipt or transfer confirmation)."
 
 msgid "L'arrivée doit être différente du départ"
 msgstr "Arrival must be different from departure"
@@ -447,6 +486,9 @@ msgstr "The travel marketplace connecting Africa to the world."
 
 msgid "La réservation %(pnr)s est dans votre compte."
 msgstr "Booking %(pnr)s is now in your account."
+
+msgid "La réservation n'est plus en attente de paiement (%(status)s) : contactez le client avant toute décision."
+msgstr "The booking is no longer awaiting payment (%(status)s): contact the customer before deciding."
 
 msgid "Langue"
 msgstr "Language"
@@ -486,6 +528,9 @@ msgstr "The number of passengers must be between 1 and 9."
 
 msgid "Le numéro WhatsApp de l'agence n'est pas encore configuré. Contactez-nous depuis la page Contact."
 msgstr "The agency's WhatsApp number is not configured yet. Contact us from the Contact page."
+
+msgid "Le paiement en ligne n'est pas encore disponible. Contactez IBA pour payer votre réservation."
+msgstr "Online payment is not available yet. Contact IBA to pay for your booking."
 
 msgid "Le retour doit être après le départ"
 msgstr "The return must be after departure"
@@ -532,6 +577,9 @@ msgstr "Best price"
 msgid "Menu"
 msgstr "Menu"
 
+msgid "Merci ! IBA vérifie votre paiement et vous confirme la réservation par e-mail."
+msgstr "Thank you! IBA is checking your payment and will confirm your booking by email."
+
 msgid "Merci ! Votre message a bien été transmis à IBA. Nous vous répondons très vite."
 msgstr "Thank you! Your message has been sent to IBA. We'll get back to you very soon."
 
@@ -571,6 +619,9 @@ msgstr "My profile"
 msgid "Montant"
 msgstr "Amount"
 
+msgid "Montant à payer"
+msgstr "Amount to pay"
+
 msgid "Mot de passe"
 msgstr "Password"
 
@@ -585,6 +636,9 @@ msgstr "Forgotten password:"
 
 msgid "Mot de passe oublié ?"
 msgstr "Forgotten password?"
+
+msgid "Moyen de paiement"
+msgstr "Payment method"
 
 msgid "Navigation mobile"
 msgstr "Mobile navigation"
@@ -682,6 +736,9 @@ msgstr "Pages"
 msgid "Paiement"
 msgstr "Payment"
 
+msgid "Paiement déclaré le %(date)s (%(method)s) : IBA le vérifie. Votre réservation reste bloquée pendant la vérification."
+msgstr "Payment declared on %(date)s (%(method)s): IBA is checking it. Your booking stays held during the check."
+
 msgid "Paiement reçu le"
 msgstr "Payment received on"
 
@@ -702,6 +759,12 @@ msgstr "Passengers"
 
 msgid "Passé ce délai, la réservation est annulée automatiquement et les places sont libérées."
 msgstr "After this time, the booking is automatically cancelled and the seats are released."
+
+msgid "Payer la réservation"
+msgstr "Pay for the booking"
+
+msgid "Payer maintenant"
+msgstr "Pay now"
 
 msgid "Payez comme vous voulez"
 msgstr "Pay however you like"
@@ -742,6 +805,9 @@ msgstr "Gate 08"
 msgid "Pour toute modification ou annulation, contactez l'agence à"
 msgstr "For any change or cancellation, contact the agency at"
 
+msgid "Pour un paiement en espèces à l'agence, la preuve n'est pas nécessaire : l'agent confirme sur place."
+msgstr "For a cash payment at the agency, no proof is needed: the agent confirms on the spot."
+
 msgid "Pour vous connecter :"
 msgstr "To sign in:"
 
@@ -753,6 +819,9 @@ msgstr "Could you tell me more?"
 
 msgid "Pouvez-vous m'indiquer les disponibilités et les tarifs ? Merci."
 msgstr "Could you tell me the availability and prices? Thank you."
+
+msgid "Preuve du paiement (PDF, JPG ou PNG, 4 Mo maximum)"
+msgstr "Proof of payment (PDF, JPG or PNG, 4 MB maximum)"
 
 msgid "Précédentes"
 msgstr "Previous"
@@ -784,6 +853,9 @@ msgstr "Back to sign in"
 msgid "Retour à la recherche"
 msgstr "Back to search"
 
+msgid "Retour à la réservation"
+msgstr "Back to the booking"
+
 msgid "Retour à mon espace"
 msgstr "Back to my space"
 
@@ -798,6 +870,9 @@ msgstr "Nothing after a few minutes? Check your spam folder."
 
 msgid "Récapitulatif"
 msgstr "Summary"
+
+msgid "Référence de la transaction"
+msgstr "Transaction reference"
 
 msgid "Réponse rapide · ouvre WhatsApp"
 msgstr "Quick reply · opens WhatsApp"
@@ -934,6 +1009,12 @@ msgstr "Step-by-step support with your paperwork, including Hajj & Umrah."
 msgid "Un chauffeur vous attend à l'aéroport, où que vous atterrissiez."
 msgstr "A driver waits for you at the airport, wherever you land."
 
+msgid "Un paiement est déjà en cours de vérification pour cette réservation."
+msgstr "A payment for this booking is already being checked."
+
+msgid "Un paiement est en cours de vérification : il doit d'abord être confirmé ou refusé."
+msgstr "A payment is being checked: it must first be confirmed or refused."
+
 msgid "Un projet de voyage ? Parlons-en."
 msgstr "A travel project? Let's talk."
 
@@ -985,6 +1066,9 @@ msgstr "Your request is sent to the agency on WhatsApp: an advisor will help you
 msgid "Votre demande est envoyée à l'agence sur WhatsApp : un conseiller vous répond avec les disponibilités et les tarifs."
 msgstr "Your request is sent to the agency on WhatsApp: an advisor will reply with availability and prices."
 
+msgid "Votre dernier paiement n'a pas pu être confirmé :"
+msgstr "Your last payment could not be confirmed:"
+
 msgid "Votre identifiant de connexion est votre adresse e-mail : %(email)s"
 msgstr "Your sign-in name is your email address: %(email)s"
 
@@ -1005,6 +1089,9 @@ msgstr "Your password is saved. You can now sign in."
 
 msgid "Votre mot de passe est modifié."
 msgstr "Your password has been changed."
+
+msgid "Votre paiement est en cours de vérification par IBA."
+msgstr "Your payment is being checked by IBA."
 
 msgid "Votre profil est enregistré."
 msgstr "Your profile is saved."

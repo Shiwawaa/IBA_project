@@ -7,21 +7,21 @@ from django.core.validators import validate_email
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import timezone, translation
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
-from accounts.services import active_membership, get_profile, visible_bookings
+from accounts.services import active_membership, get_profile
 from core import audit
 from core.permissions import public
 
 from . import services
+from .access import can_open, remember
 from .models import Airport, Booking, Flight
 
 CURRENCIES = ("XAF", "EUR")
 NAME_RE = re.compile(r"^[^\W\d_]+(?:[ '’\-][^\W\d_]+)*$", re.UNICODE)
 PHONE_RE = re.compile(r"^\+?[0-9 ]{8,20}$")
-SESSION_KEY = "bk_pnrs"
 
 
 def _is_xhr(request):
@@ -124,21 +124,6 @@ def _strip(request, p, param, origin, dest, day, min_day, span=3):
     return items
 
 
-def _verified(request):
-    return request.session.get(SESSION_KEY, [])
-
-
-def _can_open(request, booking):
-    """Verified in this browser (PNR + surname, or just booked here), or visible from the customer account."""
-    return booking.pnr in _verified(request) or visible_bookings(request.user).filter(pk=booking.pk).exists()
-
-
-def _remember(request, pnr):
-    pnrs = _verified(request)
-    if pnr not in pnrs:
-        request.session[SESSION_KEY] = pnrs + [pnr]
-
-
 # ---------------------------------------------------------------- pages --
 @public
 def results(request):
@@ -231,7 +216,7 @@ def checkout(request):
             except services.BookingError as exc:
                 errors.append(str(exc))
             else:
-                _remember(request, booking.pnr)
+                remember(request, booking.pnr)
                 return redirect(reverse("booking:detail", args=[booking.pnr]) + "?new=1")
         ctx["errors"] = errors
     return render(request, "booking/checkout.html", ctx)
@@ -252,7 +237,7 @@ def manage_lookup(request):
         msg = _("Aucune réservation ne correspond à ces informations.")
         return JsonResponse({"ok": False, "error": msg}, status=404) if _is_xhr(request) else render(
             request, "booking/results.html", {"error": msg}, status=404)
-    _remember(request, booking.pnr)
+    remember(request, booking.pnr)
     url = reverse("booking:detail", args=[booking.pnr])
     return JsonResponse({"ok": True, "url": url}) if _is_xhr(request) else redirect(url)
 
@@ -263,11 +248,17 @@ def detail(request, pnr):
     booking = get_object_or_404(
         Booking.objects.select_related("outbound__origin", "outbound__destination",
                                        "inbound__origin", "inbound__destination"), pnr=pnr.upper())
-    if not _can_open(request, booking):
+    if not can_open(request, booking):
         return redirect(reverse("website:home") + "#reservation")
+    payments = list(booking.payments.select_related("method").order_by("-declared_at")[:1])
+    last = payments[0] if payments else None
+    declared = last if last and last.status == "DECLARED" else None
     return render(request, "booking/detail.html", {
         "b": booking, "is_new": request.GET.get("new") == "1",
-        "can_cancel": booking.status == Booking.Status.PENDING,
+        "can_cancel": booking.status == Booking.Status.PENDING and not declared,
+        "declared": declared,
+        "declared_method": declared.method.label(translation.get_language()) if declared else "",
+        "rejected": last if last and last.status == "REJECTED" else None,
     })
 
 
@@ -275,7 +266,7 @@ def detail(request, pnr):
 @require_POST
 def cancel(request, pnr):
     booking = get_object_or_404(Booking, pnr=pnr.upper())
-    if not _can_open(request, booking):
+    if not can_open(request, booking):
         return redirect(reverse("website:home") + "#reservation")
     try:
         # Customers may only cancel an unpaid booking.

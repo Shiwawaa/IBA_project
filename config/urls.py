@@ -9,6 +9,7 @@ urlpatterns = [
     path("compte/", include("accounts.urls")),
     path("i18n/", include("django.conf.urls.i18n")),
     path("vols/", include("booking.urls")),
+    path("paiement/", include("payments.urls")),
     path("", include("website.urls")),
 ]
 
