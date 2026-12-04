@@ -16,7 +16,7 @@ from .models import Payment, PaymentMethod
 def _methods_for_display():
     language = translation.get_language()
     return [{"obj": m, "label": m.label(language), "instructions": m.instructions(language)}
-            for m in PaymentMethod.objects.filter(is_active=True)]
+            for m in PaymentMethod.objects.filter(is_active=True).exclude(kind=PaymentMethod.Kind.CASH)]
 
 
 @public

@@ -127,9 +127,6 @@ msgstr "Traveller reviews"
 msgid "Aéroport de départ ou d'arrivée invalide."
 msgstr "Invalid departure or arrival airport."
 
-msgid "Bienvenue, %(username)s. Cette page est un point de départ pour votre tableau de bord."
-msgstr "Welcome, %(username)s. This page is a starting point for your dashboard."
-
 msgid "Billet émis et garanti"
 msgstr "Ticket issued and guaranteed"
 
@@ -234,9 +231,6 @@ msgstr "Sign in"
 
 msgid "Connexion temporairement bloquée"
 msgstr "Sign-in temporarily blocked"
-
-msgid "Console"
-msgstr "Console"
 
 msgid "Console IBA"
 msgstr "IBA Console"
@@ -657,9 +651,6 @@ msgstr "Full name*"
 
 msgid "Nom d'un passager"
 msgstr "A passenger's last name"
-
-msgid "Nom d'utilisateur"
-msgstr "Username"
 
 msgid "Nom de famille"
 msgstr "Last name"

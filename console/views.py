@@ -1,8 +1,130 @@
-from django.shortcuts import render
+"""IBA staff console. Every view declares the staff roles allowed (core.permissions)."""
+from django.contrib import messages
+from django.core.paginator import Paginator
+from django.shortcuts import get_object_or_404, redirect, render
 
-from core.permissions import staff_required
+from booking.models import Booking
+from core.permissions import ACCOUNTING, ADMINISTRATOR, staff_required, staff_roles
+from core.storage import private_file_response
+from payments import services as payment_services
+from payments.forms import ConfirmForm, CounterPaymentForm, RejectForm
+from payments.models import Payment
+
+MONEY_ROLES = (ACCOUNTING, ADMINISTRATOR)   # who may confirm, refuse or take a payment
+
+
+def _can_handle_money(user):
+    return bool(staff_roles(user) & set(MONEY_ROLES))
 
 
 @staff_required()
 def dashboard(request):
-    return render(request, "console/dashboard.html")
+    return render(request, "console/dashboard.html", {
+        "section": "dashboard",
+        "to_check": Payment.objects.filter(status=Payment.Status.DECLARED).count(),
+        "pending_bookings": Booking.objects.filter(status=Booking.Status.PENDING).count(),
+    })
+
+
+@staff_required()
+def payments(request):
+    status = request.GET.get("statut", Payment.Status.DECLARED)
+    if status not in Payment.Status.values and status != "tous":
+        status = Payment.Status.DECLARED
+    qs = Payment.objects.select_related("booking", "method", "decided_by").order_by("-declared_at")
+    if status != "tous":
+        qs = qs.filter(status=status)
+    if status == Payment.Status.DECLARED:
+        qs = qs.order_by("declared_at")        # oldest first: first come, first checked
+    page = Paginator(qs, 30).get_page(request.GET.get("page"))
+    return render(request, "console/payments.html", {
+        "section": "payments",
+        "page": page, "status": status, "statuses": Payment.Status.choices})
+
+
+@staff_required()
+def payment_detail(request, pk):
+    payment = get_object_or_404(Payment.objects.select_related(
+        "booking__outbound__origin", "booking__outbound__destination", "method", "declared_by", "decided_by"), pk=pk)
+    return render(request, "console/payment_detail.html", {
+        "section": "payments",
+        "p": payment, "b": payment.booking, "can_decide": _can_handle_money(request.user),
+        "confirm_form": ConfirmForm(), "reject_form": RejectForm(),
+    })
+
+
+@staff_required()
+def payment_proof(request, pk):
+    payment = get_object_or_404(Payment, pk=pk)
+    if not payment.proof:
+        return redirect("console:payment_detail", pk=pk)
+    return private_file_response(payment.proof)
+
+
+@staff_required(*MONEY_ROLES)
+def payment_confirm(request, pk):
+    payment = get_object_or_404(Payment, pk=pk)
+    if request.method == "POST":
+        form = ConfirmForm(request.POST)
+        if form.is_valid():
+            try:
+                payment = payment_services.confirm_payment(payment, request=request, note=form.cleaned_data["note"])
+            except payment_services.PaymentError as exc:
+                messages.error(request, str(exc))
+            else:
+                messages.success(request, f"Paiement confirmé — reçu {payment.receipt_number}.")
+    return redirect("console:payment_detail", pk=payment.pk)
+
+
+@staff_required(*MONEY_ROLES)
+def payment_reject(request, pk):
+    payment = get_object_or_404(Payment, pk=pk)
+    if request.method == "POST":
+        form = RejectForm(request.POST)
+        if form.is_valid():
+            try:
+                payment_services.reject_payment(payment, reason=form.cleaned_data["reason"], request=request)
+            except payment_services.PaymentError as exc:
+                messages.error(request, str(exc))
+            else:
+                messages.success(request, "Paiement refusé. Le client voit le motif sur sa réservation.")
+        else:
+            messages.error(request, "Indiquez le motif du refus.")
+    return redirect("console:payment_detail", pk=payment.pk)
+
+
+@staff_required()
+def booking_search(request):
+    pnr = request.GET.get("pnr", "").strip().upper()
+    if pnr:
+        if Booking.objects.filter(pnr=pnr).exists():
+            return redirect("console:booking_detail", pnr=pnr)
+        messages.error(request, f"Aucune réservation {pnr}.")
+    return render(request, "console/booking_search.html", {"pnr": pnr, "section": "bookings"})
+
+
+@staff_required()
+def booking_detail(request, pnr):
+    booking = get_object_or_404(Booking.objects.select_related(
+        "outbound__origin", "outbound__destination", "inbound__origin", "inbound__destination",
+        "customer", "company"), pnr=pnr.upper())
+    can_take = _can_handle_money(request.user) and booking.status == Booking.Status.PENDING
+    form = CounterPaymentForm(request.POST or None)
+    if request.method == "POST":
+        if not can_take:
+            messages.error(request, "Action non autorisée pour cette réservation.")
+        elif form.is_valid():
+            try:
+                payment = payment_services.record_counter_payment(
+                    booking, form.cleaned_data["method"], reference=form.cleaned_data["reference"],
+                    note=form.cleaned_data["note"], request=request)
+            except payment_services.PaymentError as exc:
+                messages.error(request, str(exc))
+            else:
+                messages.success(request, f"Paiement encaissé — reçu {payment.receipt_number}.")
+                return redirect("console:booking_detail", pnr=booking.pnr)
+    return render(request, "console/booking_detail.html", {
+        "section": "bookings",
+        "b": booking, "payments": booking.payments.select_related("method", "decided_by"),
+        "can_take": can_take, "form": form,
+    })

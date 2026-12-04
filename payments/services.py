@@ -117,3 +117,19 @@ def reject_payment(payment, *, reason, request=None):
         audit.record("payment.rejected", payment, request=request, before={"status": "DECLARED"},
                      after={"status": "REJECTED", "reason": reason, "booking": booking.pnr})
     return payment
+
+
+def record_counter_payment(booking, method, *, reference="", request=None, note=""):
+    """Staff took the payment at the agency (cash, cheque handed over…): declared and confirmed at once."""
+    with transaction.atomic():
+        booking = Booking.objects.select_for_update().get(pk=booking.pk)
+        if booking.status != Booking.Status.PENDING:
+            raise PaymentError(_("Cette réservation ne peut plus être payée."))
+        if booking.payments.filter(status=Payment.Status.DECLARED).exists():
+            raise PaymentError(_("Un paiement est déjà en cours de vérification pour cette réservation."))
+        payment = Payment.objects.create(booking=booking, method=method, amount_xaf=booking.total_xaf,
+                                         payer_reference=(reference or "").strip()[:80], declared_by=_user(request))
+        audit.record("payment.declared", payment, request=request,
+                     after={"booking": booking.pnr, "method": method.kind, "amount_xaf": payment.amount_xaf,
+                            "at_counter": True})
+        return confirm_payment(payment, request=request, note=note)

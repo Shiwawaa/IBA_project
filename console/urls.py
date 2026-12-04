@@ -1,5 +1,6 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path
+from django.views.decorators.http import require_POST
 
 from core.permissions import public
 
@@ -17,4 +18,11 @@ urlpatterns = [
     ),
     path("logout/", public(auth_views.LogoutView.as_view()), name="logout"),
     path("", views.dashboard, name="dashboard"),
+    path("paiements/", views.payments, name="payments"),
+    path("paiements/<int:pk>/", views.payment_detail, name="payment_detail"),
+    path("paiements/<int:pk>/preuve/", views.payment_proof, name="payment_proof"),
+    path("paiements/<int:pk>/confirmer/", require_POST(views.payment_confirm), name="payment_confirm"),
+    path("paiements/<int:pk>/refuser/", require_POST(views.payment_reject), name="payment_reject"),
+    path("reservations/", views.booking_search, name="booking_search"),
+    path("reservations/<str:pnr>/", views.booking_detail, name="booking_detail"),
 ]

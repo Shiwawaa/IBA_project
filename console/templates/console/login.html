@@ -34,7 +34,7 @@
       <h1>{% trans "Connexion" %}</h1>
       <p class="sub">{% trans "Accédez à la console IBA." %}</p>
       {% if form.errors %}<div class="login-err">{% trans "Identifiant ou mot de passe incorrect." %}</div>{% endif %}
-      <label for="id_username">{% trans "Nom d'utilisateur" %}</label>
+      <label for="id_username">{% trans "Adresse e-mail" %}</label>
       {{ form.username }}
       <label for="id_password">{% trans "Mot de passe" %}</label>
       {{ form.password }}

@@ -1,0 +1,46 @@
+{% extends "console/_layout.html" %}{% load booking_extras %}
+{% block title %}Réservation {{ b.pnr }}{% endblock %}
+{% block content %}
+<h1>Réservation {{ b.pnr }} <span class="cs-badge cs-badge--{{ b.status }}">{{ b.status_label }}</span></h1>
+<div class="cs-card">
+  <dl class="cs-dl">
+    <dt>Aller</dt><dd>{{ b.outbound.number }} · {{ b.outbound.origin.city }} → {{ b.outbound.destination.city }}, {{ b.outbound.departure|date:"d/m/Y H:i" }}</dd>
+    {% if b.inbound %}<dt>Retour</dt><dd>{{ b.inbound.number }} · {{ b.inbound.origin.city }} → {{ b.inbound.destination.city }}, {{ b.inbound.departure|date:"d/m/Y H:i" }}</dd>{% endif %}
+    <dt>Passagers</dt><dd>{% for x in b.passengers.all %}{{ x.first_name }} {{ x.last_name }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>
+    <dt>Total</dt><dd><strong>{{ b.total_xaf|price:"XAF" }}</strong></dd>
+    {% if b.status == "PENDING" %}<dt>À payer avant</dt><dd>{{ b.expires_at|date:"d/m/Y H:i" }}</dd>{% endif %}
+    <dt>Contact</dt><dd>{{ b.contact_email }} · {{ b.contact_phone }}</dd>
+    <dt>Compte</dt><dd>{{ b.customer.email|default:"— (sans compte)" }}{% if b.company %} · {{ b.company.name }}{% endif %}</dd>
+  </dl>
+</div>
+
+<h2>Paiements</h2>
+{% if payments %}
+<table class="cs-table">
+  <thead><tr><th scope="col">Date</th><th scope="col">Moyen</th><th scope="col">Montant</th><th scope="col">Statut</th></tr></thead>
+  <tbody>
+  {% for p in payments %}
+    <tr>
+      <td data-label="Date"><a href="{% url 'console:payment_detail' p.pk %}">{{ p.declared_at|date:"d/m/Y H:i" }}</a></td>
+      <td data-label="Moyen">{{ p.method.label_fr }}</td>
+      <td data-label="Montant">{{ p.amount_xaf|price:"XAF" }}</td>
+      <td data-label="Statut"><span class="cs-badge cs-badge--{{ p.status }}">{{ p.get_status_display }}</span>{% if p.receipt_number %} {{ p.receipt_number }}{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="cs-card">Aucun paiement.</p>{% endif %}
+
+{% if can_take %}
+<form class="cs-card cs-form" method="post">
+  {% csrf_token %}
+  <h2>Encaisser à l'agence</h2>
+  <p class="cs-muted">Le client paie devant vous le montant total ({{ b.total_xaf|price:"XAF" }}). La réservation est confirmée et le reçu émis immédiatement.</p>
+  {% for e in form.non_field_errors %}<p class="cs-flash cs-flash--error">{{ e }}</p>{% endfor %}
+  <label for="id_method">{{ form.method.label }}</label>{{ form.method }}
+  <label for="id_reference">{{ form.reference.label }}</label>{{ form.reference }}
+  <label for="id_note">{{ form.note.label }}</label>{{ form.note }}
+  <button class="cs-btn cs-btn--ok" type="submit">Montant reçu : confirmer</button>
+</form>
+{% endif %}
+{% endblock %}

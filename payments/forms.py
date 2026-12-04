@@ -7,8 +7,10 @@ from .models import PaymentMethod
 
 
 class DeclarePaymentForm(forms.Form):
-    method = forms.ModelChoiceField(queryset=PaymentMethod.objects.filter(is_active=True), widget=forms.RadioSelect,
-                                    empty_label=None, label=_("Moyen de paiement"))
+    # Cash is paid at the agency and recorded there by staff: never declared online (it would hold seats).
+    method = forms.ModelChoiceField(
+        queryset=PaymentMethod.objects.filter(is_active=True).exclude(kind=PaymentMethod.Kind.CASH),
+        widget=forms.RadioSelect, empty_label=None, label=_("Moyen de paiement"))
     reference = forms.CharField(label=_("Référence de la transaction"), max_length=80, required=False)
     proof = forms.FileField(label=_("Preuve du paiement (PDF, JPG ou PNG, 4 Mo maximum)"), required=False)
 
@@ -17,3 +19,19 @@ class DeclarePaymentForm(forms.Form):
         if uploaded:
             validate_upload(uploaded)
         return uploaded
+
+
+class ConfirmForm(forms.Form):
+    note = forms.CharField(label="Remarque (facultatif)", max_length=500, required=False,
+                           widget=forms.Textarea(attrs={"rows": 2}))
+
+
+class RejectForm(forms.Form):
+    reason = forms.CharField(label="Motif du refus (communiqué au client)", max_length=500,
+                             widget=forms.Textarea(attrs={"rows": 3}))
+
+
+class CounterPaymentForm(forms.Form):
+    method = forms.ModelChoiceField(queryset=PaymentMethod.objects.all(), label="Moyen de paiement", empty_label=None)
+    reference = forms.CharField(label="Référence (n° de chèque, de transaction…)", max_length=80, required=False)
+    note = forms.CharField(label="Remarque (facultatif)", max_length=500, required=False)

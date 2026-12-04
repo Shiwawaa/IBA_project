@@ -10,6 +10,10 @@ Chaque valeur est modifiable sans réécrire le site, sauf mention contraire.
 | Jusqu'à quand vend-on un vol ? Le blocage des places affiché au client dit « 24 h, ou jusqu'à 2 h avant le départ », mais la vente reste ouverte jusqu'à 1 h avant : une réservation faite entre 2 h et 1 h avant le départ est expirée dès sa création. | **Non tranché** — à corriger dès la décision (arrêter la vente 2 h avant est recommandé). |
 | Quand un client déclare un paiement (preuve OM, virement…), le délai de 24 h est-il suspendu jusqu'à la vérification par IBA ? | Oui (phase 2). |
 | « Intégrer l'API » : vols saisis par IBA (comme aujourd'hui) ou connexion en direct à une compagnie / un système de réservation (Amadeus…) ? | Vols saisis par IBA. Une connexion en direct serait un projet séparé (contrats, certification). |
+| Qui peut confirmer ou refuser un paiement, et encaisser à l'agence ? | Rôles *Comptabilité* et *Administrateur*. Les *Agents* voient les paiements mais ne décident pas. |
+| Les espèces peuvent-elles être « déclarées » en ligne ? | Non : elles bloqueraient des places sans limite. Le client paie à l'agence et le personnel l'enregistre dans la console. |
+| Après un paiement refusé, combien de temps le client garde-t-il ses places ? | 2 h de plus (jamais au-delà de l'heure limite de vente). |
+| Paiement partiel d'une réservation ? | Non : le montant total, en une fois. |
 | Après paiement, qui émet le billet, et comment le client le reçoit-il ? | Un agent IBA émet le billet et le dépose dans la réservation (phase 2). |
 
 ## Comptes entreprise, crédit et factures

@@ -1,20 +1,10 @@
-{% load static i18n %}{% get_current_language as LANGUAGE_CODE %}
-<!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE }}">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{% trans "Console" %} — IBA</title>
-  <link rel="stylesheet" href="{% static 'website/css/home.css' %}" />
-</head>
-<body style="padding:48px 24px; text-align:center">
-  <h1 style="font-family:var(--font-head); color:var(--navy)">{% trans "Console IBA" %}</h1>
-  <p>{% blocktrans with username=request.user.get_username %}Bienvenue, {{ username }}. Cette page est un point de départ pour votre tableau de bord.{% endblocktrans %}</p>
-  <form method="post" action="{% url 'console:logout' %}">
-    {% csrf_token %}
-    <button type="submit" style="padding:12px 22px; border-radius:12px; border:0; cursor:pointer;
-            background:var(--navy); color:#fff; font-weight:700">{% trans "Se déconnecter" %}</button>
-  </form>
-  <p><a href="{% url 'website:home' %}">← {% trans "Retour au site" %}</a></p>
-</body>
-</html>
+{% extends "console/_layout.html" %}
+{% block title %}Tableau de bord{% endblock %}
+{% block content %}
+<h1>Tableau de bord</h1>
+<div class="cs-kpis">
+  <a class="cs-kpi" href="{% url 'console:payments' %}"><strong>{{ to_check }}</strong>paiement(s) à vérifier</a>
+  <a class="cs-kpi" href="{% url 'console:booking_search' %}"><strong>{{ pending_bookings }}</strong>réservation(s) en attente de paiement</a>
+</div>
+<p class="cs-muted" style="margin-top:18px">Les paiements déclarés par les clients bloquent leur réservation jusqu'à votre décision : traitez-les au plus vite.</p>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "console/_layout.html" %}{% load booking_extras %}
+{% block title %}Paiement {{ p.pk }}{% endblock %}
+{% block content %}
+<h1>Paiement — réservation <a href="{% url 'console:booking_detail' b.pnr %}">{{ b.pnr }}</a></h1>
+<div class="cs-card">
+  <dl class="cs-dl">
+    <dt>Statut</dt><dd><span class="cs-badge cs-badge--{{ p.status }}">{{ p.get_status_display }}</span>{% if p.receipt_number %} — reçu {{ p.receipt_number }}{% endif %}</dd>
+    <dt>Montant</dt><dd><strong>{{ p.amount_xaf|price:"XAF" }}</strong> (total de la réservation : {{ b.total_xaf|price:"XAF" }})</dd>
+    <dt>Moyen</dt><dd>{{ p.method.label_fr }}</dd>
+    <dt>Référence donnée</dt><dd>{{ p.payer_reference|default:"—" }}</dd>
+    <dt>Preuve</dt><dd>{% if p.proof %}<a href="{% url 'console:payment_proof' p.pk %}" target="_blank" rel="noopener">Ouvrir la preuve</a>{% else %}—{% endif %}</dd>
+    <dt>Déclaré le</dt><dd>{{ p.declared_at|date:"d/m/Y H:i" }}{% if p.declared_by %} par {{ p.declared_by.email }}{% else %} (client sans compte){% endif %}</dd>
+    <dt>Vol</dt><dd>{{ b.outbound.origin.city }} → {{ b.outbound.destination.city }}, {{ b.outbound.departure|date:"d/m/Y H:i" }}</dd>
+    <dt>Contact client</dt><dd>{{ b.contact_email }} · {{ b.contact_phone }}</dd>
+    {% if p.decided_at %}<dt>Décision</dt><dd>{{ p.decided_at|date:"d/m/Y H:i" }}{% if p.decided_by %} par {{ p.decided_by.email }}{% endif %}{% if p.decision_note %} — « {{ p.decision_note }} »{% endif %}</dd>{% endif %}
+  </dl>
+</div>
+
+{% if p.status == "DECLARED" %}
+  {% if can_decide %}
+  <p class="cs-muted">Vérifiez sur le relevé (compte OM/MoMo ou banque) que le montant exact est bien arrivé avec cette référence <strong>avant</strong> de confirmer. Une confirmation est définitive.</p>
+  <div class="cs-actions">
+    <form class="cs-card cs-form" method="post" action="{% url 'console:payment_confirm' p.pk %}">
+      {% csrf_token %}
+      <h2>Confirmer</h2>
+      <label for="id_note">{{ confirm_form.note.label }}</label>{{ confirm_form.note }}
+      <button class="cs-btn cs-btn--ok" type="submit">Argent reçu : confirmer et émettre le reçu</button>
+    </form>
+    <form class="cs-card cs-form" method="post" action="{% url 'console:payment_reject' p.pk %}">
+      {% csrf_token %}
+      <h2>Refuser</h2>
+      <label for="id_reason">{{ reject_form.reason.label }}</label>{{ reject_form.reason }}
+      <button class="cs-btn cs-btn--danger" type="submit">Refuser le paiement</button>
+    </form>
+  </div>
+  {% else %}
+  <p class="cs-card">Seuls les rôles <strong>Comptabilité</strong> et <strong>Administrateur</strong> peuvent confirmer ou refuser un paiement.</p>
+  {% endif %}
+{% endif %}
+<p><a href="{% url 'console:payments' %}">← Retour aux paiements</a></p>
+{% endblock %}

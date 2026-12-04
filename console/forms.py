@@ -1,10 +1,13 @@
+from django import forms
 from django.contrib.auth.forms import AuthenticationForm
 
 from core.permissions import is_staff_member
 
 
 class StaffAuthenticationForm(AuthenticationForm):
-    """Console login: customer accounts are refused with the usual "incorrect" message."""
+    """Console login (e-mail + password): customer accounts are refused with the usual "incorrect" message."""
+
+    username = forms.EmailField(widget=forms.EmailInput(attrs={"autocomplete": "email", "autofocus": True}))
 
     def confirm_login_allowed(self, user):
         super().confirm_login_allowed(user)
