@@ -13,6 +13,8 @@ class Airport(models.Model):
     city = models.CharField("Ville", max_length=80)
     name = models.CharField("Aéroport", max_length=120)
     country = models.CharField("Pays", max_length=60)
+    country_code = models.CharField("Code pays (ISO)", max_length=2, blank=True, db_index=True,
+                                    help_text="Ex. FR, CM. Rempli par seed_airports ; sert au carnet de voyage.")
     is_active = models.BooleanField("Actif", default=True)
     priority = models.PositiveSmallIntegerField(
         "Priorité", default=0,

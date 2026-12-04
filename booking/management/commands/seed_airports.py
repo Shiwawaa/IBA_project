@@ -49,11 +49,12 @@ class Command(BaseCommand):
             city = (a.get("city") or "").strip() or name.replace(" Airport", "").strip()
             country = countries.get(a["country"], a["country"])
             objs.append(Airport(code=code.upper(), city=city, name=name, country=country,
+                                country_code=(a["country"] or "").upper()[:2],
                                 search_text=Airport.make_search_text(code, city, name, country)))
         # is_active and priority are not overwritten for airports that already exist.
         Airport.objects.bulk_create(
             objs, batch_size=500, update_conflicts=True, unique_fields=["code"],
-            update_fields=["city", "name", "country", "search_text"],
+            update_fields=["city", "name", "country", "country_code", "search_text"],
         )
         for code, city, name, country in PRIORITY:
             Airport.objects.update_or_create(
