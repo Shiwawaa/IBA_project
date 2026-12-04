@@ -181,3 +181,60 @@ class PageTests(VisaTestCase):
         self.assertEqual(app.documents.count(), 0)
         self.client.logout()
         self.assertEqual(self.client.get(reverse("visas:application", args=[app.reference])).status_code, 302)
+
+
+class ConsoleTests(VisaTestCase):
+    def setUp(self):
+        super().setUp()
+        from django.contrib.auth.models import Group
+        self.app = self.complete(self.create())
+        payment_services.confirm_payment(self.pay(self.app))
+        self.agent = get_user_model().objects.create_user("agent@iba.test", password="pw-not-used-123")
+        self.agent.groups.add(Group.objects.get(name="Agent"))
+
+    def test_agent_processes_an_application(self):
+        from django.urls import reverse
+        url = reverse("console:visa_detail", args=[self.app.reference])
+        self.client.force_login(self.customer)
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.client.force_login(self.agent)
+        self.assertContains(self.client.get(reverse("console:visas")), self.app.reference)
+        doc = self.app.documents.first()
+        response = self.client.get(reverse("console:visa_document", args=[self.app.reference, doc.pk]))
+        self.assertEqual(b"".join(response.streaming_content), PDF)
+        response.close()
+        self.client.post(url, {"action": "docs", "message": ""})
+        self.app.refresh_from_db()
+        self.assertEqual(self.app.status, S.SUBMITTED)                       # message required
+        self.client.post(url, {"action": "filed", "message": ""})
+        self.client.post(url, {"action": "granted", "message": "Bon voyage", "visa_file": pdf("visa.pdf")})
+        self.app.refresh_from_db()
+        self.assertEqual((self.app.status, self.app.customer_message), (S.GRANTED, "Bon voyage"))
+        self.client.post(url, {"action": "note", "staff_note": "Dossier déposé au consulat le 3."})
+        self.app.refresh_from_db()
+        self.assertIn("consulat", self.app.staff_note)
+
+    def test_fake_visa_file_is_refused(self):
+        from django.urls import reverse
+        self.client.force_login(self.agent)
+        url = reverse("console:visa_detail", args=[self.app.reference])
+        self.client.post(url, {"action": "granted", "visa_file": SimpleUploadedFile("v.pdf", b"<html>",
+                                                                                  content_type="application/pdf")})
+        self.app.refresh_from_db()
+        self.assertEqual(self.app.status, S.SUBMITTED)
+
+
+class ConsolePaymentPageTests(VisaTestCase):
+    def test_visa_fee_payment_page_and_queue_render(self):
+        from django.contrib.auth.models import Group
+        from django.urls import reverse
+        app = self.complete(self.create())
+        payment = self.pay(app)
+        accountant = get_user_model().objects.create_user("compta@iba.test", password="pw-not-used-123")
+        accountant.groups.add(Group.objects.get(name="Comptabilité"))
+        self.client.force_login(accountant)
+        self.assertContains(self.client.get(reverse("console:payments")), app.reference)
+        self.assertContains(self.client.get(reverse("console:payment_detail", args=[payment.pk])), "demande de visa")
+        self.client.post(reverse("console:payment_confirm", args=[payment.pk]), {"note": ""})
+        app.refresh_from_db()
+        self.assertEqual(app.status, S.SUBMITTED)

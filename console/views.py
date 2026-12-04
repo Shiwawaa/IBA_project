@@ -53,11 +53,12 @@ def payments(request):
 @staff_required()
 def payment_detail(request, pk):
     payment = get_object_or_404(Payment.objects.select_related(
-        "booking__outbound__origin", "booking__outbound__destination", "invoice__company", "method",
-        "declared_by", "decided_by"), pk=pk)
+        "booking__outbound__origin", "booking__outbound__destination", "invoice__company",
+        "visa_application__rule__country", "visa_application__customer", "method", "declared_by", "decided_by"), pk=pk)
     return render(request, "console/payment_detail.html", {
         "section": "payments",
-        "p": payment, "b": payment.booking, "i": payment.invoice, "can_decide": _can_handle_money(request.user),
+        "p": payment, "b": payment.booking, "i": payment.invoice, "v": payment.visa_application,
+        "can_decide": _can_handle_money(request.user),
         "confirm_form": ConfirmForm(), "reject_form": RejectForm(),
     })
 
@@ -216,4 +217,72 @@ def passenger_scan(request, pnr, passenger_id, kind):
     if not field:
         return redirect("console:booking_detail", pnr=pnr.upper())
     audit.record("travel.scan_viewed", docs, request=request, after={"kind": kind})
+    return private_file_response(field)
+
+
+# --------------------------------------------------------------------- visas --
+VISA_QUEUE = ("PAYMENT", "SUBMITTED", "DOCS_REQUESTED", "FILED")
+
+
+@staff_required()
+def visas(request):
+    from visas.models import VisaApplication
+    status = request.GET.get("statut", "en-cours")
+    qs = VisaApplication.objects.select_related("rule__country", "customer").order_by("updated_at")
+    if status == "en-cours":
+        qs = qs.filter(status__in=VISA_QUEUE)
+    elif status in VisaApplication.Status.values:
+        qs = qs.filter(status=status)
+    page = Paginator(qs, 30).get_page(request.GET.get("page"))
+    return render(request, "console/visas.html", {"section": "visas", "page": page, "status": status,
+                                                  "statuses": VisaApplication.Status.choices})
+
+
+@staff_required()
+def visa_detail(request, reference):
+    from visas import services as visa_services
+    from visas.models import VisaApplication
+    app = get_object_or_404(VisaApplication.objects.select_related("rule__country", "customer", "booking"),
+                            reference=reference)
+    if request.method == "POST":
+        action = request.POST.get("action")
+        if action == "note":
+            app.staff_note = request.POST.get("staff_note", "")[:5000]
+            app.save(update_fields=["staff_note", "updated_at"])
+            messages.success(request, "Note interne enregistrée.")
+        else:
+            targets = {"docs": "DOCS_REQUESTED", "filed": "FILED", "granted": "GRANTED", "refused": "REFUSED"}
+            uploaded = request.FILES.get("visa_file")
+            if uploaded:
+                from django.core.exceptions import ValidationError
+
+                from core.storage import validate_upload
+                try:
+                    validate_upload(uploaded)
+                except ValidationError as exc:
+                    messages.error(request, " ".join(exc.messages))
+                    return redirect("console:visa_detail", reference=app.reference)
+            try:
+                visa_services.change_status(app, targets.get(action, ""), message=request.POST.get("message", ""),
+                                            visa_file=uploaded, request=request)
+            except visa_services.VisaError as exc:
+                messages.error(request, str(exc))
+            else:
+                messages.success(request, "Statut mis à jour. Le client est prévenu par e-mail.")
+        return redirect("console:visa_detail", reference=app.reference)
+    return render(request, "console/visa_detail.html", {
+        "section": "visas", "a": app, "documents": app.documents.all(),
+        "missing": visa_services.missing_documents(app),
+        "payments": app.payments.select_related("method", "decided_by"),
+    })
+
+
+@staff_required()
+def visa_file(request, reference, document_id=None):
+    from visas.models import VisaApplication
+    app = get_object_or_404(VisaApplication, reference=reference)
+    field = get_object_or_404(app.documents, pk=document_id).file if document_id else app.visa_file
+    if not field:
+        return redirect("console:visa_detail", reference=reference)
+    audit.record("visa.file_viewed", app, request=request, after={"document": document_id})
     return private_file_response(field)
