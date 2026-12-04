@@ -36,7 +36,11 @@ Chaque valeur est modifiable sans réécrire le site, sauf mention contraire.
 
 | Question | Valeur par défaut actuelle |
 |---|---|
-| Frais de service IBA par visa ? | Fixés pays par pays par le personnel. |
+| Frais de service IBA par visa ? | Fixés pays par pays par le personnel. Le visa n'est proposé en ligne que si ces frais sont renseignés. |
+| Texte de la mention « le paiement ne garantit pas le visa » | En place (FR/EN), version « visa-2026-12-v1 », acceptée avant paiement et conservée avec la date. **À valider par la direction.** |
+| Frais consulaires / du pays (en plus des frais IBA) | Non gérés : seuls les frais de service IBA sont payés sur le site. À préciser (inclus, payés à part, payés par IBA puis refacturés ?). |
+| Combien de temps garder les documents des demandes de visa ? | **Non défini** : conservés pour l'instant (contrairement aux scans du carnet, supprimés 30 jours après le voyage). À décider avec l'avis juridique. |
+| Visa à l'arrivée et pays sans visa | Pas de demande en ligne (rien à déposer) : la page du pays explique simplement les conditions. |
 | Passeports non camerounais ? | Passeport camerounais seulement, au début. |
 | Validité minimale du passeport quand le pays ne précise rien ? | 6 mois après la date de retour. |
 | Qui, chez IBA, vérifie régulièrement les conditions d'entrée de chaque pays ? | **Personne n'est désigné.** Un pays non vérifié n'est pas proposé aux clients. |

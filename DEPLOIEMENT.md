@@ -205,6 +205,17 @@ Pour lancer la facturation à la main : `python manage.py billing_daily` (sans r
 4. Le client complète son carnet depuis sa réservation ; la console montre l'état de chaque passager et
    les scans envoyés. Les scans sont **supprimés 30 jours après le voyage** (tâche quotidienne).
 
+## Demandes de visa
+
+1. Un visa est proposé en ligne quand le pays est **publié** et que sa condition d'entrée (passeport
+   camerounais) est un **e-Visa** ou un **visa d'ambassade** avec des **frais de service IBA** renseignés,
+   ainsi que la liste des **documents exigés** (administration → *Conditions d'entrée*).
+2. Le client crée sa demande, envoie chaque document (un fichier à la fois, 4 Mo maximum), coche la mention
+   « le paiement ne garantit pas l'obtention du visa… frais non remboursables », puis paie les frais.
+3. La comptabilité confirme le paiement (*Paiements à vérifier*) ; la demande arrive dans *Visas* de la console.
+4. Le personnel traite : documents demandés au client, déposée auprès du pays, visa accordé (déposer le visa :
+   le client le télécharge) ou refusé (motif). Chaque étape envoie un e-mail au client.
+
 ## Bon à savoir
 
 - **Offre Vercel** : l'offre gratuite *Hobby* est réservée à un usage personnel et non commercial. Pour le site d'une agence, prévoyez l'offre **Pro** (qui permet aussi les tâches planifiées quotidiennes).
