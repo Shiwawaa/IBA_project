@@ -1,0 +1,1 @@
+{% load i18n %}{% blocktrans with number=i.number %}IBA — Facture {{ number }} en retard de paiement{% endblocktrans %}

@@ -1,0 +1,45 @@
+{% load static i18n booking_extras %}{% get_current_language as LANGUAGE_CODE %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{% trans "Facture" %} {{ i.number }} — IBA</title>
+  <link rel="icon" href="{% static 'website/img/IBA-logo.png' %}" />
+  <link rel="stylesheet" href="{% static 'payments/css/receipt.css' %}" />
+</head>
+<body>
+<article class="rc">
+  <header class="rc-head">
+    <img src="{% static 'website/img/IBA-logo.png' %}" alt="IBA" />
+    <div>
+      <strong>IBA — International Business Aviation</strong>
+      {% if iba.address %}<span>{{ iba.address }}</span>{% endif %}
+      <span>{% if iba.phone %}{{ iba.phone }}{% endif %}{% if iba.email %} · {{ iba.email }}{% endif %}</span>
+    </div>
+  </header>
+  <h1>{% trans "Facture" %} {{ i.number }}</h1>
+  <dl class="rc-dl">
+    <dt>{% trans "Client" %}</dt><dd><strong>{{ i.company.name }}</strong>{% if i.company.tax_number %}<br />{% trans "NIU" %} {{ i.company.tax_number }}{% endif %}{% if i.company.address %}<br />{{ i.company.address|linebreaksbr }}{% endif %}</dd>
+    <dt>{% trans "Période" %}</dt><dd>{{ i.period_start|date:"d/m/Y" }} – {{ i.period_end|date:"d/m/Y" }}</dd>
+    <dt>{% trans "Date d'émission" %}</dt><dd>{{ i.issued_on|date:"d/m/Y" }}</dd>
+    <dt>{% trans "Échéance" %}</dt><dd><strong>{{ i.due_on|date:"d/m/Y" }}</strong>{% if i.is_overdue %} — {% trans "en retard" %}{% endif %}</dd>
+  </dl>
+  <table class="rc-lines">
+    <thead><tr><th scope="col">{% trans "Réservation" %}</th><th scope="col" class="num">{% trans "Montant" %}</th></tr></thead>
+    <tbody>
+    {% for line in lines %}<tr><td>{{ line.description }}</td><td class="num">{{ line.amount_xaf|price:"XAF" }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <p class="rc-total"><span>{% trans "Total" %}</span><strong>{{ i.total_xaf|price:"XAF" }}</strong></p>
+  {% if payments %}
+  <dl class="rc-dl" style="margin-top:14px">
+    {% for p in payments %}<dt>{% trans "Payé le" %} {{ p.decided_at|date:"d/m/Y" }}</dt><dd>{{ p.amount_xaf|price:"XAF" }} · {{ p.receipt_number }}</dd>{% endfor %}
+    <dt>{% trans "Reste à payer" %}</dt><dd><strong>{{ i.remaining_xaf|price:"XAF" }}</strong></dd>
+  </dl>
+  {% endif %}
+  <p class="rc-note">{% trans "Montants en francs CFA (XAF). Merci d'indiquer le numéro de facture dans le motif de votre paiement." %}</p>
+</article>
+<p class="rc-actions"><button type="button" onclick="window.print()">{% trans "Imprimer / enregistrer en PDF" %}</button> <a href="{% url 'billing:invoices' %}">{% trans "Toutes mes factures" %}</a></p>
+</body>
+</html>

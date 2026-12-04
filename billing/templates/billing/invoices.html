@@ -1,0 +1,31 @@
+{% extends "accounts/_layout.html" %}{% load i18n booking_extras %}
+{% block title %}{% trans "Mes factures" %} — IBA{% endblock %}
+{% block heading %}{% trans "Mes factures" %}{% endblock %}
+{% block intro %}<p>{{ company.name }}</p>{% endblock %}
+{% block wrap_class %} acc-wrap--wide{% endblock %}
+{% block body %}
+<div class="acc-grid">
+  <div class="acc-tile"><strong>{{ balance|price:"XAF" }}</strong>{% trans "Montant dû (factures non payées et réservations à facturer)" %}</div>
+  <div class="acc-tile"><strong>{{ available|price:"XAF" }}</strong>{% blocktrans with limit=company.credit_limit_xaf|price:"XAF" %}Crédit disponible (plafond {{ limit }}){% endblocktrans %}</div>
+</div>
+<h2 class="section-title" style="margin:32px 0 16px">{% trans "Factures" %}</h2>
+{% if invoices %}
+<table class="acc-table">
+  <thead><tr><th scope="col">{% trans "Facture" %}</th><th scope="col">{% trans "Période" %}</th><th scope="col">{% trans "Montant" %}</th><th scope="col">{% trans "Échéance" %}</th><th scope="col">{% trans "Statut" %}</th></tr></thead>
+  <tbody>
+  {% for i in invoices %}
+    <tr>
+      <td data-label="{% trans 'Facture' %}"><a href="{% url 'billing:invoice' i.number %}">{{ i.number }}</a></td>
+      <td data-label="{% trans 'Période' %}">{{ i.period_start|date:"d/m" }} – {{ i.period_end|date:"d/m/Y" }}</td>
+      <td data-label="{% trans 'Montant' %}">{{ i.total_xaf|price:"XAF" }}</td>
+      <td data-label="{% trans 'Échéance' %}">{{ i.due_on|date:"d/m/Y" }}</td>
+      <td data-label="{% trans 'Statut' %}">{% if i.status == "PAID" %}<span class="acc-badge acc-badge--ok">{% trans "Payée" %}</span>{% elif i.is_overdue %}<span class="acc-badge acc-badge--off">{% trans "En retard" %}</span>{% elif i.status == "PARTIAL" %}<span class="acc-badge acc-badge--wait">{% trans "Partiellement payée" %}</span>{% else %}<span class="acc-badge acc-badge--wait">{% trans "À payer" %}</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="acc-text">{% trans "Aucune facture pour le moment. Les réservations facturées à votre entreprise sont regroupées sur une facture à la fin de chaque période." %}</p>
+{% endif %}
+<p class="acc-links"><a href="{% url 'accounts:dashboard' %}">{% trans "Retour à mon espace" %}</a></p>
+{% endblock %}

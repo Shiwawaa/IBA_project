@@ -5,5 +5,11 @@
     "config/wsgi.py": {
       "maxDuration": 30
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/cron/facturation/",
+      "schedule": "0 6 * * *"
+    }
+  ]
 }

@@ -64,7 +64,7 @@ def iba(request):
 TEMPLATE_ICONS = {
     "add_circle", "arrow_drop_down", "arrow_forward", "arrow_right_alt", "calendar_month", "call", "close",
     "confirmation_number", "error", "event_repeat", "expand_more", "flight", "flight_takeoff",
-    "info", "location_on", "lock", "loyalty", "mail", "menu", "open_in_new", "person",
+    "info", "location_on", "lock", "loyalty", "mail", "menu", "open_in_new", "person", "receipt_long",
     "schedule", "search", "shield", "shop", "smartphone", "support_agent", "sync_alt", "verified",
 }
 ICON_NAME = re.compile(r"^[a-z0-9_]+$")

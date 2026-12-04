@@ -72,3 +72,114 @@ class CreditTests(CreditTestCase):
             "out": self.out.pk, "adults": 1, "currency": "XAF", "first_name_0": "Jean", "last_name_0": "Mbarga",
             "email": "solo@example.cm", "phone": "+237 655 00 11 22", "payment_mode": "CREDIT"})
         self.assertEqual((Booking.objects.get().status, Booking.objects.get().payment_mode), ("PENDING", "PREPAID"))
+
+
+class InvoiceGenerationTests(CreditTestCase):
+    def setUp(self):
+        super().setUp()
+        from datetime import date, datetime, time
+        from zoneinfo import ZoneInfo
+        self.tz = ZoneInfo("Africa/Douala")
+        self.date, self.datetime, self.time = date, datetime, time
+
+    def book_on(self, day, n=1):
+        booking = self.book(n)
+        Booking.objects.filter(pk=booking.pk).update(
+            created_at=self.datetime.combine(day, self.time(12), tzinfo=self.tz))
+        return booking
+
+    def test_periods(self):
+        from .services import period_for
+        d = self.date
+        self.assertEqual(period_for(d(2026, 2, 15), "FORTNIGHT"), (d(2026, 2, 1), d(2026, 2, 15)))
+        self.assertEqual(period_for(d(2026, 2, 16), "FORTNIGHT"), (d(2026, 2, 16), d(2026, 2, 28)))
+        self.assertEqual(period_for(d(2028, 2, 20), "MONTH"), (d(2028, 2, 1), d(2028, 2, 29)))
+
+    def test_monthly_invoice_groups_the_period_once_and_numbers_without_gaps(self):
+        from .models import Invoice
+        from .services import generate_invoices
+        d = self.date
+        a = self.book_on(d(2026, 3, 2))
+        b = self.book_on(d(2026, 3, 30), n=2)
+        april = self.book_on(d(2026, 4, 1))
+        self.assertEqual(generate_invoices(today=d(2026, 3, 31)), [])          # March not over yet
+        created = generate_invoices(today=d(2026, 4, 1))
+        self.assertEqual(len(created), 1)
+        invoice = created[0]
+        self.assertEqual(invoice.number, "FA-2026-00001")
+        self.assertEqual(invoice.total_xaf, a.total_xaf + b.total_xaf)
+        self.assertEqual(invoice.due_on, d(2026, 4, 16))                        # 15 days terms
+        self.assertEqual({line.booking_id for line in invoice.lines.all()}, {a.pk, b.pk})
+        self.assertEqual(generate_invoices(today=d(2026, 4, 2)), [])            # safe to run twice
+        self.assertEqual(generate_invoices(today=d(2026, 5, 1))[0].number, "FA-2026-00002")
+        self.assertEqual(Invoice.objects.get(number="FA-2026-00002").lines.get().booking, april)
+
+    def test_balance_moves_from_bookings_to_invoice(self):
+        from .services import generate_invoices
+        self.book_on(self.date(2026, 3, 2), n=2)
+        before = credit.open_balance(self.company)
+        generate_invoices(today=self.date(2026, 4, 1))
+        self.assertEqual(credit.open_balance(self.company), before)
+
+    def test_invoice_e_mailed_once_to_billing_and_managers_then_reminders(self):
+        from django.core import mail
+
+        from .services import generate_invoices, send_new_invoices, send_reminders
+        d = self.date
+        self.book_on(d(2026, 3, 2))
+        invoice = generate_invoices(today=d(2026, 4, 1))[0]
+        self.assertEqual(send_new_invoices(), 1)
+        self.assertEqual(send_new_invoices(), 0)
+        self.assertEqual(sorted(mail.outbox[0].to), ["achats@client.test", "factures@client.test"])
+        self.assertIn(invoice.number, mail.outbox[0].subject)
+        self.assertEqual(send_reminders(today=d(2026, 4, 13)), 1)               # 3 days before 16/04
+        self.assertEqual(send_reminders(today=d(2026, 4, 13)), 0)               # once a day
+        self.assertEqual(send_reminders(today=d(2026, 4, 17)), 1)               # overdue
+        self.assertEqual(send_reminders(today=d(2026, 4, 20)), 0)               # weekly only
+        self.assertEqual(send_reminders(today=d(2026, 4, 24)), 1)
+        self.assertIn("retard", mail.outbox[-1].subject)
+
+    def test_cannot_cancel_an_invoiced_booking(self):
+        from .services import generate_invoices
+        booking = self.book_on(self.date(2026, 3, 2))
+        generate_invoices(today=self.date(2026, 4, 1))
+        with self.assertRaises(booking_services.BookingError):
+            booking_services.cancel_booking(booking)
+
+
+class InvoicePageTests(CreditTestCase):
+    def setUp(self):
+        super().setUp()
+        from datetime import date, datetime, time
+        from zoneinfo import ZoneInfo
+
+        from .services import generate_invoices
+        booking = self.book()
+        Booking.objects.filter(pk=booking.pk).update(
+            created_at=datetime.combine(date(2026, 3, 2), time(12), tzinfo=ZoneInfo("Africa/Douala")))
+        self.invoice = generate_invoices(today=date(2026, 4, 1))[0]
+        self.booker = get_user_model().objects.create_user("booker@client.test", password="pw-not-used-123")
+        CompanyMember.objects.create(user=self.booker, company=self.company, role="BOOKER")
+        self.url = reverse("billing:invoice", args=[self.invoice.number])
+
+    def test_manager_sees_invoices_booker_and_other_company_do_not(self):
+        self.client.force_login(self.member)
+        self.assertContains(self.client.get(reverse("billing:invoices")), self.invoice.number)
+        self.assertContains(self.client.get(self.url), "Client SARL")
+        self.client.force_login(self.booker)
+        self.assertEqual(self.client.get(self.url).status_code, 403)
+        other = Company.objects.create(name="Autre SA", billing_email="x@autre.test", credit_limit_xaf=1)
+        boss = get_user_model().objects.create_user("boss@autre.test", password="pw-not-used-123")
+        CompanyMember.objects.create(user=boss, company=other, role="MANAGER")
+        self.client.force_login(boss)
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+
+    def test_cron_needs_the_secret(self):
+        from django.test import override_settings
+        url = reverse("cron_billing")
+        self.assertEqual(self.client.get(url).status_code, 404)                  # no secret configured
+        with override_settings(CRON_SECRET="s3cret-value"):
+            self.assertEqual(self.client.get(url, HTTP_AUTHORIZATION="Bearer wrong").status_code, 404)
+            ok = self.client.get(url, HTTP_AUTHORIZATION="Bearer s3cret-value")
+            self.assertEqual(ok.status_code, 200)
+            self.assertIn("invoices", ok.json())

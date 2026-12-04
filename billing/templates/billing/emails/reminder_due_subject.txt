@@ -1,0 +1,1 @@
+{% load i18n %}{% blocktrans with number=i.number %}IBA — Rappel : facture {{ number }} à payer bientôt{% endblocktrans %}

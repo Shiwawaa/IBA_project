@@ -115,6 +115,9 @@ msgstr "At least 10 characters, not too common."
 msgid "Aucun aéroport trouvé"
 msgstr "No airport found"
 
+msgid "Aucune facture pour le moment. Les réservations facturées à votre entreprise sont regroupées sur une facture à la fin de chaque période."
+msgstr "No invoices yet. Bookings billed to your company are grouped on one invoice at the end of each period."
+
 msgid "Aucune réservation ne correspond à ces informations."
 msgstr "No booking matches this information."
 
@@ -214,6 +217,9 @@ msgstr "Tours"
 msgid "Circuits touristiques"
 msgstr "Sightseeing tours"
 
+msgid "Client"
+msgstr "Customer"
+
 msgid "Code alphanumérique de 5 à 50 caractères"
 msgstr "Alphanumeric code, 5 to 50 characters"
 
@@ -247,6 +253,9 @@ msgstr "Sign-in temporarily blocked"
 msgid "Console IBA"
 msgstr "IBA Console"
 
+msgid "Consulter et payer la facture (virement, chèque, Orange Money, MoMo) depuis votre espace client :"
+msgstr "View and pay the invoice (transfer, cheque, Orange Money, MoMo) from your customer area:"
+
 msgid "Contact"
 msgstr "Contact"
 
@@ -262,6 +271,9 @@ msgstr "Contact details, language, password."
 msgid "Croisières"
 msgstr "Cruises"
 
+msgid "Crédit disponible (plafond %(limit)s)"
+msgstr "Available credit (limit %(limit)s)"
+
 msgid "Crédit disponible : %(amount)s."
 msgstr "Available credit: %(amount)s."
 
@@ -273,6 +285,9 @@ msgstr "Create an account"
 
 msgid "Date"
 msgstr "Date"
+
+msgid "Date d'émission"
+msgstr "Issue date"
 
 msgid "Date de départ invalide."
 msgstr "Invalid departure date."
@@ -346,6 +361,9 @@ msgstr "Email"
 msgid "En attente de paiement"
 msgstr "Awaiting payment"
 
+msgid "En retard"
+msgstr "overdue"
+
 msgid "Enregistrer"
 msgstr "Save"
 
@@ -373,8 +391,17 @@ msgstr "Explore the African coast differently, with complete peace of mind."
 msgid "Facturation à %(company)s impossible : crédit disponible %(amount)s, insuffisant pour cette réservation."
 msgstr "Cannot bill %(company)s: available credit %(amount)s is not enough for this booking."
 
+msgid "Facture"
+msgstr "Invoice"
+
 msgid "Facturer à %(company)s (facture de fin de période)"
 msgstr "Bill %(company)s (end-of-period invoice)"
+
+msgid "Factures"
+msgstr "Invoices"
+
+msgid "Factures de l'entreprise, crédit disponible."
+msgstr "Company invoices, available credit."
 
 msgid "Faite sans être connecté."
 msgstr "Made without being signed in."
@@ -433,6 +460,12 @@ msgstr "IBA — Choose a new password"
 msgid "IBA — Confirmez votre adresse e-mail"
 msgstr "IBA — Confirm your email address"
 
+msgid "IBA — Facture %(number)s (%(company)s)"
+msgstr "IBA — Invoice %(number)s (%(company)s)"
+
+msgid "IBA — Facture %(number)s en retard de paiement"
+msgstr "IBA — Invoice %(number)s is overdue"
+
 msgid "IBA — International Business Aviation. Flights, hotels, tours and more: we organise your whole trip."
 msgstr "IBA — International Business Aviation. Flights, hotels, tours and more: we organise your whole trip."
 
@@ -444,6 +477,9 @@ msgstr "IBA — Payment confirmed, booking %(pnr)s"
 
 msgid "IBA — Paiement non confirmé, réservation %(pnr)s"
 msgstr "IBA — Payment not confirmed, booking %(pnr)s"
+
+msgid "IBA — Rappel : facture %(number)s à payer bientôt"
+msgstr "IBA — Reminder: invoice %(number)s due soon"
 
 msgid "IBA — Votre accès à l'espace client"
 msgstr "IBA — Your access to the customer area"
@@ -516,6 +552,12 @@ msgstr "Trusted by thousands of travellers"
 
 msgid "La date de départ est déjà passée"
 msgstr "The departure date is in the past"
+
+msgid "La facture %(number)s arrive à échéance le %(date)s. Reste à payer : %(amount)s."
+msgstr "Invoice %(number)s is due on %(date)s. Amount outstanding: %(amount)s."
+
+msgid "La facture %(number)s était à payer le %(date)s. Reste à payer : %(amount)s."
+msgstr "Invoice %(number)s was due on %(date)s. Amount outstanding: %(amount)s."
 
 msgid "La marketplace de voyage qui connecte l'Afrique au monde — vols, hôtels, circuits et plus, payables en Mobile Money ou en miles."
 msgstr "The travel marketplace connecting Africa to the world — flights, hotels, tours and more, payable with Mobile Money or miles."
@@ -637,6 +679,9 @@ msgstr "Please contact me again."
 msgid "Merci,"
 msgstr "Thank you,"
 
+msgid "Mes factures"
+msgstr "My invoices"
+
 msgid "Mes réservations"
 msgstr "My bookings"
 
@@ -664,11 +709,17 @@ msgstr "My profile"
 msgid "Montant"
 msgstr "Amount"
 
+msgid "Montant dû (factures non payées et réservations à facturer)"
+msgstr "Amount owed (unpaid invoices and bookings not yet invoiced)"
+
 msgid "Montant reçu"
 msgstr "Amount received"
 
 msgid "Montant à payer"
 msgstr "Amount to pay"
+
+msgid "Montants en francs CFA (XAF). Merci d'indiquer le numéro de facture dans le motif de votre paiement."
+msgstr "Amounts in CFA francs (XAF). Please quote the invoice number in your payment reference."
 
 msgid "Mot de passe"
 msgstr "Password"
@@ -690,6 +741,9 @@ msgstr "Reason:"
 
 msgid "Moyen de paiement"
 msgstr "Payment method"
+
+msgid "NIU"
+msgstr "Tax ID (NIU)"
 
 msgid "Navigation mobile"
 msgstr "Mobile navigation"
@@ -799,6 +853,9 @@ msgstr "Secure payment"
 msgid "Paris"
 msgstr "Paris"
 
+msgid "Partiellement payée"
+msgstr "Partly paid"
+
 msgid "Passager %(n)s (adulte)"
 msgstr "Passenger %(n)s (adult)"
 
@@ -825,6 +882,12 @@ msgstr "Pay however you like"
 
 msgid "Pays desservis"
 msgstr "Countries served"
+
+msgid "Payé le"
+msgstr "Paid on"
+
+msgid "Payée"
+msgstr "Paid"
 
 msgid "Plage de Kribi"
 msgstr "Kribi beach"
@@ -859,6 +922,9 @@ msgstr "Gate 08"
 msgid "Pour toute modification ou annulation, contactez l'agence à"
 msgstr "For any change or cancellation, contact the agency at"
 
+msgid "Pour toute question, contactez la comptabilité d'IBA."
+msgstr "For any question, contact IBA accounting."
+
 msgid "Pour un paiement en espèces à l'agence, la preuve n'est pas nécessaire : l'agent confirme sur place."
 msgstr "For a cash payment at the agency, no proof is needed: the agent confirms on the spot."
 
@@ -883,6 +949,9 @@ msgstr "Previous"
 msgid "Prénom"
 msgstr "First name"
 
+msgid "Période"
+msgstr "Period"
+
 msgid "Quelqu'un (peut-être vous) a essayé de créer un compte IBA avec cette adresse e-mail, qui en possède déjà un."
 msgstr "Someone (perhaps you) tried to create an IBA account with this email address, which already has one."
 
@@ -894,6 +963,9 @@ msgstr "Search and book a ticket."
 
 msgid "Rechercher un vol"
 msgstr "Search a flight"
+
+msgid "Reste à payer"
+msgstr "Outstanding"
 
 msgid "Retour"
 msgstr "Return"
@@ -985,6 +1057,9 @@ msgstr "Only a pending booking can be marked as paid."
 msgid "Si l'adresse indiquée peut être utilisée, un e-mail vient d'y être envoyé. Cliquez sur le lien qu'il contient (valable 3 jours) pour continuer."
 msgstr "If this address can be used, an email has just been sent to it. Click the link it contains (valid for 3 days) to continue."
 
+msgid "Si le paiement est déjà parti, merci de ne pas tenir compte de ce message."
+msgstr "If the payment has already been sent, please ignore this message."
+
 msgid "Si un compte existe avec cette adresse, un lien pour choisir un nouveau mot de passe vient d'y être envoyé (valable 3 jours)."
 msgstr "If an account exists with this address, a link to choose a new password has just been sent to it (valid for 3 days)."
 
@@ -1032,6 +1107,9 @@ msgstr "Estimated total"
 
 msgid "Tous vos voyages, une seule agence"
 msgstr "All your travel, one agency"
+
+msgid "Toutes mes factures"
+msgstr "All my invoices"
 
 msgid "Trajet"
 msgstr "Route"
@@ -1098,6 +1176,9 @@ msgstr "A team that listens, before, during and after your trip."
 
 msgid "Visa & pèlerinage"
 msgstr "Visa & pilgrimage"
+
+msgid "Voici la facture %(number)s des billets réservés du %(start)s au %(end)s."
+msgstr "Here is invoice %(number)s for the tickets booked from %(start)s to %(end)s."
 
 msgid "Voir mon reçu"
 msgstr "See my receipt"
@@ -1225,6 +1306,9 @@ msgstr "Yaoundé"
 msgid "en indiquant votre numéro de réservation."
 msgstr "quoting your booking number."
 
+msgid "en retard"
+msgstr "overdue"
+
 msgid "ex.: Pierre Martin"
 msgstr "e.g. John Smith"
 
@@ -1261,8 +1345,14 @@ msgstr "\" Booked in 3 minutes from my phone, paid with Orange Money, instant e-
 msgid "À l'heure"
 msgstr "On time"
 
+msgid "À payer"
+msgstr "To pay"
+
 msgid "À payer avant le"
 msgstr "To pay before"
+
+msgid "Échéance"
+msgstr "Due date"
 
 msgid "Écrire sur WhatsApp"
 msgstr "Write on WhatsApp"

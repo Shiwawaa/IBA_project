@@ -1,0 +1,12 @@
+{% load i18n booking_extras %}{% autoescape off %}{% trans "Bonjour," %}
+
+{% blocktrans with number=i.number start=i.period_start|date:"d/m/Y" end=i.period_end|date:"d/m/Y" %}Voici la facture {{ number }} des billets réservés du {{ start }} au {{ end }}.{% endblocktrans %}
+
+{% trans "Montant" %} : {{ i.total_xaf|price:"XAF" }}
+{% trans "Échéance" %} : {{ i.due_on|date:"d/m/Y" }}
+
+{% trans "Consulter et payer la facture (virement, chèque, Orange Money, MoMo) depuis votre espace client :" %}
+{{ invoice_url }}
+
+{% trans "L'équipe IBA" %}
+{% endautoescape %}

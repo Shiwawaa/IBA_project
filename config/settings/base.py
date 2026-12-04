@@ -221,6 +221,8 @@ IBA_EMAIL = os.environ.get("IBA_EMAIL", "ibatouring@gmail.com").strip()
 IBA_ADDRESS = "BP 14228, Yaoundé"          # shown on the Contact page
 # Public address of the site, used in e-mails sent without a visitor request (e.g. https://www.iba.cm).
 IBA_SITE_URL = os.environ.get("IBA_SITE_URL", "").strip()
+# Shared secret of the daily billing job (Vercel Cron sends "Authorization: Bearer <CRON_SECRET>").
+CRON_SECRET = os.environ.get("CRON_SECRET", "").strip()
 IBA_HOURS = "Lun–Ven : 8h–18h, le samedi : 9h-15h"
 IBA_MAP_QUERY = "IBA, Yaoundé, Cameroun"   # what Google Maps should search for
 # (optional, more precise) "src" URL from Google Maps' "Embed a map" code.
