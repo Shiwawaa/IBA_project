@@ -10,7 +10,7 @@ from core.permissions import customer_required, public
 
 from . import services
 from .forms import DeclareInvoicePaymentForm, DeclarePaymentForm
-from .models import Payment, PaymentMethod
+from .models import IN_PROGRESS, Payment, PaymentMethod
 
 
 def _methods_for_display():
@@ -29,7 +29,7 @@ def pay(request, pnr):
     detail = redirect("booking:detail", pnr=booking.pnr)
     if booking.status != Booking.Status.PENDING:
         return detail
-    if booking.payments.filter(status=Payment.Status.DECLARED).exists():
+    if booking.payments.filter(status__in=IN_PROGRESS).exists():
         messages.info(request, _("Votre paiement est en cours de vérification par IBA."))
         return detail
     form = DeclarePaymentForm(request.POST or None, request.FILES or None)
@@ -73,7 +73,7 @@ def pay_invoice(request, number):
     back = redirect("billing:invoice", number=invoice.number)
     if invoice.status == Invoice.Status.PAID:
         return back
-    if invoice.payments.filter(status=Payment.Status.DECLARED).exists():
+    if invoice.payments.filter(status__in=IN_PROGRESS).exists():
         messages.info(request, _("Un paiement de cette facture est déjà en cours de vérification."))
         return redirect("billing:invoices")
     form = DeclareInvoicePaymentForm(request.POST or None, request.FILES or None,

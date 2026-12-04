@@ -18,13 +18,18 @@ from booking.models import Booking
 from core import audit
 
 from .emails import send_payment_decision
-from .models import Payment, ReceiptCounter
+from .models import IN_PROGRESS, Payment, ReceiptCounter
 
 EXTRA_TIME_AFTER_REJECTION = timedelta(hours=2)
 
 
 class PaymentError(Exception):
     """Message safe to show to the user."""
+
+
+def _before(payment):
+    """Status before the decision, for the audit log (declared by the customer, or online pending)."""
+    return {"status": getattr(payment, "previous_status", Payment.Status.DECLARED)}
 
 
 def _user(request):
@@ -40,7 +45,7 @@ def declare_payment(booking, method, *, reference="", proof=None, request=None):
             raise PaymentError(_("Cette réservation ne peut plus être payée."))
         if not method.is_active:
             raise PaymentError(_("Ce moyen de paiement n'est pas disponible."))
-        if booking.payments.filter(status=Payment.Status.DECLARED).exists():
+        if booking.payments.filter(status__in=IN_PROGRESS).exists():
             raise PaymentError(_("Un paiement est déjà en cours de vérification pour cette réservation."))
         reference = (reference or "").strip()
         if method.requires_proof and not proof:
@@ -74,8 +79,9 @@ def confirm_payment(payment, *, request=None, note=""):
         payment = Payment.objects.select_for_update().select_related("booking").get(pk=payment.pk)
         if payment.status == Payment.Status.CONFIRMED:
             return payment                                   # idempotent
-        if payment.status != Payment.Status.DECLARED:
+        if payment.status not in IN_PROGRESS:
             raise PaymentError(_("Ce paiement a déjà été refusé."))
+        payment.previous_status = payment.status             # for the audit log below
         if payment.invoice_id:
             return _confirm_invoice_payment(payment, request=request, note=note)
         if payment.visa_application_id:
@@ -93,7 +99,7 @@ def confirm_payment(payment, *, request=None, note=""):
         payment.save(update_fields=["status", "decided_by", "decided_at", "decision_note", "receipt_number"])
         booking_services.mark_paid(booking, request=request)
         audit.record("payment.confirmed", payment, request=request,
-                     before={"status": "DECLARED"},
+                     before=_before(payment),
                      after={"status": "CONFIRMED", "receipt": payment.receipt_number,
                             "amount_xaf": payment.amount_xaf, "booking": booking.pnr})
         transaction.on_commit(lambda: send_payment_decision(payment, request))
@@ -127,7 +133,7 @@ def reject_payment(payment, *, reason, request=None):
             if new_expiry != booking.expires_at:
                 booking.expires_at = new_expiry
                 booking.save(update_fields=["expires_at"])
-        audit.record("payment.rejected", payment, request=request, before={"status": "DECLARED"},
+        audit.record("payment.rejected", payment, request=request, before=_before(payment),
                      after={"status": "REJECTED", "reason": reason, "booking": booking.pnr})
         transaction.on_commit(lambda: send_payment_decision(payment, request))
     return payment
@@ -139,7 +145,7 @@ def record_counter_payment(booking, method, *, reference="", request=None, note=
         booking = Booking.objects.select_for_update().get(pk=booking.pk)
         if booking.status != Booking.Status.PENDING:
             raise PaymentError(_("Cette réservation ne peut plus être payée."))
-        if booking.payments.filter(status=Payment.Status.DECLARED).exists():
+        if booking.payments.filter(status__in=IN_PROGRESS).exists():
             raise PaymentError(_("Un paiement est déjà en cours de vérification pour cette réservation."))
         payment = Payment.objects.create(booking=booking, method=method, amount_xaf=booking.total_xaf,
                                          payer_reference=(reference or "").strip()[:80], declared_by=_user(request))
@@ -172,7 +178,7 @@ def declare_invoice_payment(invoice, method, amount_xaf, *, reference="", proof=
         _check_invoice_amount(invoice, amount_xaf)
         if not method.is_active or method.kind == method.Kind.CASH:
             raise PaymentError(_("Ce moyen de paiement n'est pas disponible."))
-        if invoice.payments.filter(status=Payment.Status.DECLARED).exists():
+        if invoice.payments.filter(status__in=IN_PROGRESS).exists():
             raise PaymentError(_("Un paiement de cette facture est déjà en cours de vérification."))
         reference = (reference or "").strip()
         if method.requires_proof and not proof:
@@ -203,7 +209,7 @@ def _confirm_invoice_payment(payment, *, request, note):
     before = invoice.status
     invoice.status = invoice.Status.PAID if invoice.remaining_xaf == 0 else invoice.Status.PARTIAL
     invoice.save(update_fields=["status"])
-    audit.record("payment.confirmed", payment, request=request, before={"status": "DECLARED"},
+    audit.record("payment.confirmed", payment, request=request, before=_before(payment),
                  after={"status": "CONFIRMED", "receipt": payment.receipt_number, "amount_xaf": payment.amount_xaf,
                         "invoice": invoice.number, "invoice_status": f"{before} -> {invoice.status}"})
     transaction.on_commit(lambda: send_payment_decision(payment, request))
@@ -217,7 +223,7 @@ def _reject_invoice_payment(payment, *, reason, request):
     payment.decided_at = timezone.now()
     payment.decision_note = reason
     payment.save(update_fields=["status", "decided_by", "decided_at", "decision_note"])
-    audit.record("payment.rejected", payment, request=request, before={"status": "DECLARED"},
+    audit.record("payment.rejected", payment, request=request, before=_before(payment),
                  after={"status": "REJECTED", "reason": reason, "invoice": payment.invoice.number})
     transaction.on_commit(lambda: send_payment_decision(payment, request))
     return payment
@@ -228,7 +234,7 @@ def record_counter_invoice_payment(invoice, method, amount_xaf, *, reference="",
     with transaction.atomic():
         invoice = _locked_invoice(invoice)
         _check_invoice_amount(invoice, amount_xaf)
-        if invoice.payments.filter(status=Payment.Status.DECLARED).exists():
+        if invoice.payments.filter(status__in=IN_PROGRESS).exists():
             raise PaymentError(_("Un paiement de cette facture est déjà en cours de vérification."))
         payment = Payment.objects.create(invoice=invoice, method=method, amount_xaf=amount_xaf,
                                          payer_reference=(reference or "").strip()[:80], declared_by=_user(request))
@@ -281,7 +287,7 @@ def _confirm_visa_payment(payment, *, request, note):
     payment.decision_note = (note or "").strip()
     payment.receipt_number = _next_receipt_number(now)
     payment.save(update_fields=["status", "decided_by", "decided_at", "decision_note", "receipt_number"])
-    audit.record("payment.confirmed", payment, request=request, before={"status": "DECLARED"},
+    audit.record("payment.confirmed", payment, request=request, before=_before(payment),
                  after={"status": "CONFIRMED", "receipt": payment.receipt_number, "amount_xaf": payment.amount_xaf,
                         "visa": app.reference})
     visa_services.on_payment_confirmed(app, request=request)
@@ -298,7 +304,7 @@ def _reject_visa_payment(payment, *, reason, request):
     payment.decided_at = timezone.now()
     payment.decision_note = reason
     payment.save(update_fields=["status", "decided_by", "decided_at", "decision_note"])
-    audit.record("payment.rejected", payment, request=request, before={"status": "DECLARED"},
+    audit.record("payment.rejected", payment, request=request, before=_before(payment),
                  after={"status": "REJECTED", "reason": reason, "visa": app.reference})
     if app.status == VisaApplication.Status.PAYMENT:
         visa_services.on_payment_rejected(app, reason, request=request)

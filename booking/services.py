@@ -98,7 +98,7 @@ def cancel_booking(booking, allowed=(Booking.Status.PENDING, Booking.Status.CONF
             raise BookingError(_("Cette réservation ne peut plus être annulée."))
         if hasattr(booking, "invoice_line"):
             raise BookingError(_("Cette réservation est déjà facturée : contactez la comptabilité."))
-        if booking.payments.filter(status="DECLARED").exists():
+        if booking.payments.filter(status__in=["DECLARED", "PENDING"]).exists():   # payment in progress
             raise BookingError(_("Un paiement est en cours de vérification : il doit d'abord être confirmé ou refusé."))  # noqa: E501
         before = booking.status
         _release(booking)

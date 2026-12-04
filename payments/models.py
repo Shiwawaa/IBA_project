@@ -24,6 +24,10 @@ class PaymentMethod(models.Model):
         CASH = "CASH", "Espèces à l'agence"
 
     kind = models.CharField("Type", max_length=10, choices=Kind.choices)
+    provider = models.CharField(
+        "Prestataire", max_length=30, default="manual",
+        help_text="« manual » : le client paie hors du site et IBA vérifie. Sinon, code d'un prestataire en ligne "
+                  "configuré (voir docs/PAYMENT_PROVIDERS.md), ex. cinetpay, campay.")
     label_fr = models.CharField("Nom affiché (FR)", max_length=80)
     label_en = models.CharField("Nom affiché (EN)", max_length=80)
     account_details = models.TextField(
@@ -57,8 +61,10 @@ class PaymentMethod(models.Model):
 class Payment(models.Model):
     class Status(models.TextChoices):
         DECLARED = "DECLARED", "Déclaré, à vérifier"
+        PENDING = "PENDING", "En ligne, en attente du prestataire"
         CONFIRMED = "CONFIRMED", "Confirmé"
         REJECTED = "REJECTED", "Refusé"
+        FAILED = "FAILED", "Échoué / abandonné (en ligne)"
 
     # What is paid: a booking, a company invoice (credit) or a visa application fee. Exactly one.
     booking = models.ForeignKey("booking.Booking", on_delete=models.PROTECT, related_name="payments",
@@ -85,19 +91,23 @@ class Payment(models.Model):
     decided_at = models.DateTimeField("Vérifié le", null=True, blank=True)
     decision_note = models.TextField("Motif / remarque", blank=True)
     receipt_number = models.CharField("N° de reçu", max_length=20, unique=True, null=True, blank=True)
+    # Set when something needs a human (e.g. money received online for a booking that has expired meanwhile,
+    # or an amount that does not match). Shown in the console; never resolved automatically.
+    needs_review = models.BooleanField("À examiner par IBA", default=False, db_index=True)
+    review_note = models.TextField("Pourquoi examiner", blank=True)
 
     class Meta:
         ordering = ["-declared_at"]
         verbose_name = "paiement"
         verbose_name_plural = "paiements"
         constraints = [
-            # A booking has at most one payment waiting for verification.
-            models.UniqueConstraint(fields=["booking"], condition=models.Q(status="DECLARED"),
-                                    name="one_declared_payment_per_booking"),
-            models.UniqueConstraint(fields=["invoice"], condition=models.Q(status="DECLARED"),
-                                    name="one_declared_payment_per_invoice"),
-            models.UniqueConstraint(fields=["visa_application"], condition=models.Q(status="DECLARED"),
-                                    name="one_declared_payment_per_visa"),
+            # At most one payment in progress (declared, or online waiting for the provider) per subject.
+            models.UniqueConstraint(fields=["booking"], condition=models.Q(status__in=["DECLARED", "PENDING"]),
+                                    name="one_payment_in_progress_per_booking"),
+            models.UniqueConstraint(fields=["invoice"], condition=models.Q(status__in=["DECLARED", "PENDING"]),
+                                    name="one_payment_in_progress_per_invoice"),
+            models.UniqueConstraint(fields=["visa_application"], condition=models.Q(status__in=["DECLARED", "PENDING"]),
+                                    name="one_payment_in_progress_per_visa"),
             models.CheckConstraint(
                 condition=(models.Q(booking__isnull=False, invoice__isnull=True, visa_application__isnull=True)
                            | models.Q(booking__isnull=True, invoice__isnull=False, visa_application__isnull=True)
@@ -114,6 +124,76 @@ class Payment(models.Model):
         if self.booking_id:
             return self.booking.pnr
         return self.invoice.number if self.invoice_id else self.visa_application.reference
+
+
+IN_PROGRESS = (Payment.Status.DECLARED, Payment.Status.PENDING)
+
+
+class ProviderTransaction(models.Model):
+    """One online payment attempt at a provider (CinetPay, Campay, Orange Money API…).
+
+    `reference` is OUR id, sent to the provider; `external_id` is theirs. A provider's transaction can
+    only ever be linked to one attempt (unique), so a replayed notification cannot pay twice.
+    """
+
+    class Status(models.TextChoices):
+        STARTED = "STARTED", "Démarrée"
+        SUCCESS = "SUCCESS", "Réussie (confirmée par le prestataire)"
+        FAILED = "FAILED", "Échouée"
+        EXPIRED = "EXPIRED", "Expirée / abandonnée"
+
+    payment = models.OneToOneField(Payment, on_delete=models.PROTECT, related_name="provider_tx",
+                                   verbose_name="Paiement")
+    provider = models.CharField("Prestataire", max_length=30, db_index=True)
+    reference = models.CharField("Notre référence", max_length=40, unique=True)
+    external_id = models.CharField("Référence du prestataire", max_length=120, null=True, blank=True)
+    status = models.CharField("Statut", max_length=10, choices=Status.choices, default=Status.STARTED, db_index=True)
+    amount_xaf = models.PositiveBigIntegerField("Montant (XAF)")
+    currency = models.CharField("Devise", max_length=3, default="XAF")
+    checkout_url = models.URLField("Page de paiement", max_length=1000, blank=True)
+    provider_status = models.CharField("Statut brut du prestataire", max_length=60, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    last_checked_at = models.DateTimeField("Dernière vérification", null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "transaction en ligne"
+        verbose_name_plural = "transactions en ligne"
+        constraints = [
+            models.UniqueConstraint(fields=["provider", "external_id"], condition=models.Q(external_id__isnull=False),
+                                    name="one_attempt_per_provider_transaction"),
+        ]
+
+    def __str__(self):
+        return self.reference
+
+
+class ProviderEvent(models.Model):
+    """Append-only log of what each provider told us (start, notifications, status checks). No secrets."""
+
+    class Kind(models.TextChoices):
+        START = "START", "Démarrage"
+        NOTIFICATION = "NOTIFICATION", "Notification reçue"
+        STATUS_CHECK = "STATUS_CHECK", "Vérification du statut"
+
+    transaction = models.ForeignKey(ProviderTransaction, on_delete=models.PROTECT, related_name="events",
+                                    null=True, blank=True, verbose_name="Transaction")
+    provider = models.CharField("Prestataire", max_length=30)
+    kind = models.CharField("Type", max_length=14, choices=Kind.choices)
+    accepted = models.BooleanField("Acceptée", default=True)
+    detail = models.JSONField("Détail", default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        verbose_name = "événement prestataire"
+        verbose_name_plural = "événements prestataires"
+
+    def save(self, *args, **kwargs):
+        if self.pk is not None:
+            raise PermissionError("Le journal des prestataires est en ajout seul.")
+        super().save(*args, **kwargs)
 
 
 class ReceiptCounter(models.Model):
