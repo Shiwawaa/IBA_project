@@ -71,7 +71,7 @@ class PrivateStorageTests(TestCase):
 class AuditLogTests(TestCase):
     def setUp(self):
         from django.contrib.auth import get_user_model
-        self.user = get_user_model().objects.create_user("agent", password="correct-horse-battery")
+        self.user = get_user_model().objects.create_user("agent@iba.test", password="correct-horse-battery")
 
     def test_entries_cannot_be_edited_or_deleted(self):
         from .audit import record
@@ -90,10 +90,10 @@ class AuditLogTests(TestCase):
 
     def test_login_success_and_failure_are_recorded(self):
         from .models import AuditLog
-        self.client.post("/console/login/", {"username": "agent", "password": "wrong-password"})
-        self.client.post("/console/login/", {"username": "agent", "password": "correct-horse-battery"})
+        self.client.post("/console/login/", {"username": "agent@iba.test", "password": "wrong-password"})
+        self.client.post("/console/login/", {"username": "agent@iba.test", "password": "correct-horse-battery"})
         actions = list(AuditLog.objects.order_by("id").values_list("action", "actor_label"))
-        self.assertEqual(actions, [("auth.login_failed", "agent"), ("auth.login", "agent")])
+        self.assertEqual(actions, [("auth.login_failed", "agent@iba.test"), ("auth.login", "agent@iba.test")])
         self.assertNotIn("password", str(AuditLog.objects.values_list("changes", flat=True)))
 
     def test_admin_cannot_add_edit_or_delete_entries(self):
@@ -102,7 +102,7 @@ class AuditLogTests(TestCase):
 
         from .audit import record
         entry = record("test.action", actor=self.user)
-        self.client.force_login(get_user_model().objects.create_superuser("boss", "b@x.cm", "pw-not-used-12"))
+        self.client.force_login(get_user_model().objects.create_superuser("boss@iba.test", "pw-not-used-12"))
         self.assertEqual(self.client.get(reverse("admin:core_auditlog_changelist")).status_code, 200)
         self.assertEqual(self.client.get(reverse("admin:core_auditlog_add")).status_code, 403)
         delete = reverse("admin:core_auditlog_delete", args=[entry.pk])
@@ -112,19 +112,20 @@ class AuditLogTests(TestCase):
 class LoginProtectionTests(TestCase):
     def setUp(self):
         from django.contrib.auth import get_user_model
-        get_user_model().objects.create_user("agent", password="correct-horse-battery")
+        get_user_model().objects.create_user("agent@iba.test", password="correct-horse-battery")
 
     def test_five_failures_block_even_the_right_password(self):
         for _ in range(5):
-            self.client.post("/console/login/", {"username": "agent", "password": "wrong"})
-        response = self.client.post("/console/login/", {"username": "agent", "password": "correct-horse-battery"})
+            self.client.post("/console/login/", {"username": "agent@iba.test", "password": "wrong"})
+        response = self.client.post(
+            "/console/login/", {"username": "Agent@IBA.test", "password": "correct-horse-battery"})
         self.assertEqual(response.status_code, 429)
         self.assertContains(response, "15 minutes", status_code=429)
         self.assertNotIn("_auth_user_id", self.client.session)
 
     def test_same_message_for_unknown_user_and_wrong_password(self):
-        unknown = self.client.post("/console/login/", {"username": "nobody", "password": "x"})
-        wrong = self.client.post("/console/login/", {"username": "agent", "password": "x"})
+        unknown = self.client.post("/console/login/", {"username": "nobody@iba.test", "password": "x"})
+        wrong = self.client.post("/console/login/", {"username": "agent@iba.test", "password": "x"})
         self.assertEqual(unknown.status_code, wrong.status_code)
         self.assertEqual(unknown.context["form"].errors, wrong.context["form"].errors)
 

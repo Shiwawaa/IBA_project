@@ -7,6 +7,7 @@ staticfiles/
 # Contenu du site : website/fixtures/site_content.json ; aéroports : manage.py seed_airports
 db.sqlite3
 db.sqlite3-journal
+db.sqlite3.bak
 
 # Secrets et exports de données : ne jamais les versionner
 .env

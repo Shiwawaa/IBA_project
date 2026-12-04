@@ -99,7 +99,7 @@ class AdminTests(TestCase):
         self.booking = services.create_booking(
             outbound_id=self.out.pk, inbound_id=None, passengers=PAX,
             email="a@b.cm", phone="+237600000000")
-        self.client.force_login(get_user_model().objects.create_superuser("admin", "a@b.cm", "pw"))
+        self.client.force_login(get_user_model().objects.create_superuser("admin@iba.test", "pw"))
 
     def test_booking_cannot_be_added_or_deleted_by_hand(self):
         self.assertEqual(self.client.get(reverse("admin:booking_booking_add")).status_code, 403)

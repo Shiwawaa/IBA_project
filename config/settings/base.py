@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     'axes',   # login lockout (keep after the Django apps)
 
     # Project apps
+    'accounts',
     'core',
     'website',
     'console',
@@ -126,6 +127,9 @@ if DATABASE_URL:
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
 
+# Users log in with their e-mail address (accounts.User, no username).
+AUTH_USER_MODEL = "accounts.User"
+
 # --- Login protection (django-axes) ---------------------------------------------
 # 5 failed logins for the same username from the same IP -> blocked 15 minutes.
 AUTHENTICATION_BACKENDS = [
@@ -135,6 +139,8 @@ AUTHENTICATION_BACKENDS = [
 AXES_FAILURE_LIMIT = 5
 AXES_COOLOFF_TIME = timedelta(minutes=15)
 AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
+AXES_USERNAME_FORM_FIELD = "username"   # login forms post the e-mail in "username"
+AXES_USERNAME_CALLABLE = "accounts.auth.axes_username"   # the e-mail, lower-case
 AXES_RESET_ON_SUCCESS = True
 AXES_CLIENT_IP_CALLABLE = "core.audit.client_ip"   # same IP rule as the audit log
 AXES_LOCKOUT_TEMPLATE = "core/locked_out.html"
