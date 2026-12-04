@@ -705,6 +705,11 @@ TRANSLATIONS = {
     "paiement recu : iba le verifie et vous contacte rapidement.": "Payment received: IBA is checking it and will contact you shortly.",
     "paiement recu : merci ! votre recu est disponible.": "Payment received: thank you! Your receipt is available.",
     "votre paiement est en cours de confirmation par le prestataire. rechargez la page dans quelques instants.": "Your payment is being confirmed by the provider. Reload the page in a few moments.",
+    "continuer le paiement": "Continue the payment",
+    "paiement en ligne securise : vous serez redirige vers le prestataire.": "Secure online payment: you will be sent to the provider.",
+    "un paiement en ligne est en cours (commence a %(time)s). terminez-le sur la page du prestataire, ou reessayez dans quelques minutes.": "An online payment is in progress (started at %(time)s). Finish it on the provider's page, or try again in a few minutes.",
+    "un paiement en ligne est en cours pour cette reservation.": "An online payment is in progress for this booking.",
+    "voir ou il en est": "See its progress",
 }
 
 

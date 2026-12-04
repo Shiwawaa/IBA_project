@@ -6,7 +6,8 @@ refresh_transaction()   ask the provider (server to server) and apply the answer
                           SUCCESS with the exact amount -> services.confirm_payment() (idempotent)
                           SUCCESS but something is wrong -> payment flagged "to review" for IBA staff
                           FAILED -> payment FAILED (a visa application goes back to the customer)
-reconcile_pending()     daily job: re-check forgotten attempts, abandon those pending for too long
+reconcile_pending()     daily job: re-check forgotten attempts, abandon those pending for too long,
+                        and catch late successes of abandoned ones (flagged "to review")
 
 The customer's return from the provider's page NEVER confirms anything by itself.
 """
@@ -47,12 +48,27 @@ def subject_url(payment):
     return reverse("visas:application", args=[payment.visa_application.reference])
 
 
-def _abandon_stale(subject_payments):
-    """A previous online attempt still pending: ask its provider first, then give it up if still pending."""
-    for old in subject_payments.filter(status=Payment.Status.PENDING).select_related("provider_tx"):
+# An attempt is given up only after this long: the customer may still be on the provider's page.
+ABANDON_AFTER = timedelta(minutes=15)
+
+
+def settle_stale_attempts(subject):
+    """Ask the provider about pending attempts of `subject`; give up those older than ABANDON_AFTER."""
+    now = timezone.now()
+    for old in subject.payments.filter(status=Payment.Status.PENDING).select_related("provider_tx"):
         tx = getattr(old, "provider_tx", None)
         if tx is not None:
-            refresh_transaction(tx, abandon_if_pending=True)
+            try:
+                refresh_transaction(tx, abandon_if_pending=tx.created_at <= now - ABANDON_AFTER)
+            except providers.ProviderError:
+                log.warning("Provider %s not configured: attempt %s left as is", tx.provider, tx.reference)
+
+
+def pending_attempt(subject):
+    """The online attempt still running for `subject` (after asking the provider), or None."""
+    settle_stale_attempts(subject)
+    return (ProviderTransaction.objects.filter(payment__in=subject.payments.all(), status=TX.STARTED)
+            .order_by("-created_at").first())
 
 
 def _check_subject(subject, amount_xaf):
@@ -84,7 +100,7 @@ def start_online_payment(subject, method, *, request, amount_xaf=None):
         provider = providers.get(method.provider)
     except providers.ProviderError:
         raise services.PaymentError(_("Le paiement en ligne est momentanément indisponible. Réessayez plus tard ou choisissez un autre moyen de paiement.")) from None  # noqa: E501
-    _abandon_stale(subject.payments)
+    settle_stale_attempts(subject)
     with transaction.atomic():
         subject = type(subject).objects.select_for_update().get(pk=subject.pk)
         fields = _check_subject(subject, amount_xaf)
@@ -149,9 +165,13 @@ def handle_notification(code, request):
 
 # ------------------------------------------------------------------ status
 def refresh_transaction(tx, *, abandon_if_pending=False, request=None):
-    """Ask the provider and apply its answer. Safe to call any number of times."""
-    if tx.status != TX.STARTED:
-        return tx                                                   # already settled: nothing to do
+    """Ask the provider and apply its answer. Safe to call any number of times.
+
+    An attempt WE gave up (EXPIRED) is still checked: if the customer paid late after all, the money is
+    flagged for IBA instead of being ignored.
+    """
+    if tx.status not in (TX.STARTED, TX.EXPIRED):
+        return tx                                                   # settled by the provider: nothing to do
     provider = providers.get(tx.provider)
     try:
         result = provider.fetch_status(tx)                          # network call, outside any lock
@@ -169,6 +189,10 @@ def refresh_transaction(tx, *, abandon_if_pending=False, request=None):
         if result.external_id and not tx.external_id:
             tx.external_id = result.external_id
         tx.save(update_fields=["last_checked_at", "provider_status", "external_id", "updated_at"])
+        if tx.status == TX.EXPIRED:
+            if result.status == providers.SUCCESS:
+                _late_success(tx, result)
+            return tx
         if tx.status != TX.STARTED:
             return tx                                               # settled by a concurrent call
         if result.status == providers.SUCCESS:
@@ -204,6 +228,18 @@ def _succeed(tx, result, *, request=None):
     audit.record("payment.needs_review", payment, after={"reasons": problems, "provider": tx.provider})
 
 
+def _late_success(tx, result):
+    """Money received for an attempt we had given up: never lost, always shown to IBA staff."""
+    tx.status = TX.SUCCESS
+    tx.save(update_fields=["status", "updated_at"])
+    payment = tx.payment
+    payment.needs_review = True
+    payment.review_note = (f"Paiement en ligne réussi APRÈS abandon de la tentative ({result.amount_xaf} XAF chez "
+                           f"{tx.provider}) : vérifier puis confirmer à la main ou rembourser.")
+    payment.save(update_fields=["needs_review", "review_note"])
+    audit.record("payment.needs_review", payment, after={"reason": "late_success", "provider": tx.provider})
+
+
 def _fail(tx, reason, *, raw="", tx_status=TX.FAILED):
     with transaction.atomic():
         tx = ProviderTransaction.objects.select_for_update().select_related("payment").get(pk=tx.pk)
@@ -227,6 +263,12 @@ def reconcile_pending(now=None):
     now = now or timezone.now()
     timeout = timedelta(minutes=getattr(settings, "PAYMENT_PENDING_TIMEOUT_MINUTES", 120))
     checked = 0
+    recent_abandoned = ProviderTransaction.objects.filter(status=TX.EXPIRED, created_at__gte=now - timedelta(days=2))
+    for tx in recent_abandoned:                                     # catch late successes
+        try:
+            refresh_transaction(tx)
+        except providers.ProviderError:
+            pass
     for tx in ProviderTransaction.objects.filter(status=TX.STARTED, created_at__lte=now - timedelta(minutes=2)):
         try:
             refresh_transaction(tx, abandon_if_pending=tx.created_at <= now - timeout)

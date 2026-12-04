@@ -127,10 +127,25 @@ class FailureTests(OnlineTestCase):
         self.start()
         self.assertEqual(Payment.objects.filter(status="PENDING").count(), 1)
 
-    def test_abandoned_attempt_is_given_up_when_paying_again(self):
+    def test_running_attempt_blocks_then_is_given_up_after_15_minutes(self):
         self.start()                                     # customer closed the provider page
-        self.start()                                     # and tries again later
+        with self.assertRaises(services.PaymentError):
+            self.start()                                 # may still be paying in another tab
+        ProviderTransaction.objects.update(created_at=timezone.now() - timedelta(minutes=20))
+        self.start()                                     # later: the old attempt is given up
         self.assertEqual(sorted(Payment.objects.values_list("status", flat=True)), ["FAILED", "PENDING"])
+
+    def test_late_success_after_abandon_is_never_lost(self):
+        self.start()
+        ProviderTransaction.objects.update(created_at=timezone.now() - timedelta(hours=3))
+        online.reconcile_pending()                       # abandoned
+        tx = self.tx()
+        self.assertEqual(tx.status, "EXPIRED")
+        self.provider.settle(tx.reference, providers.SUCCESS, self.booking.total_xaf)   # paid late after all
+        online.reconcile_pending()
+        payment = Payment.objects.get()
+        self.assertEqual((self.tx().status, payment.needs_review), ("SUCCESS", True))
+        self.assertIn("APRÈS abandon", payment.review_note)
 
     def test_daily_job_rechecks_and_abandons_old_attempts(self):
         self.start()
@@ -182,3 +197,30 @@ class OtherSubjectsTests(OnlineTestCase):
         online.refresh_transaction(tx)
         app.refresh_from_db()
         self.assertEqual(app.status, VisaApplication.Status.SUBMITTED)
+
+
+class PayPageTests(OnlineTestCase):
+    def verify(self):
+        from booking.access import SESSION_KEY
+        session = self.client.session
+        session[SESSION_KEY] = [self.booking.pnr]
+        session.save()
+
+    def test_online_method_sends_to_provider_then_return_confirms_nothing_alone(self):
+        self.verify()
+        url = reverse("payments:pay", args=[self.booking.pnr])
+        page = self.client.get(url)
+        self.assertContains(page, 'data-online="1"')
+        response = self.client.post(url, {"method": self.method.pk})
+        tx = self.tx()
+        self.assertRedirects(response, reverse("payments:test_provider_page", args=[tx.reference]))
+        self.assertContains(self.client.get(url), "Continuer le paiement")       # running attempt
+        self.client.post(reverse("payments:test_provider_page", args=[tx.reference]), {"outcome": "pay"})
+        self.booking.refresh_from_db()
+        self.assertEqual(self.booking.status, "CONFIRMED")
+        self.assertEqual(Payment.objects.get().receipt_number[:3], "RC-")
+
+    def test_test_provider_page_does_not_exist_without_the_test_provider(self):
+        self.start()
+        with override_settings(PAYMENT_PROVIDERS={"manual": {}}):
+            self.assertEqual(self.client.get(reverse("payments:test_provider_page", args=[self.tx().reference])).status_code, 404)

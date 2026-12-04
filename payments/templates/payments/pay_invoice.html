@@ -1,5 +1,5 @@
 {% extends "booking/base.html" %}
-{% load booking_extras i18n %}
+{% load booking_extras i18n static %}
 {% block title %}{% trans "Payer la facture" %} {{ i.number }} — IBA{% endblock %}
 {% block content %}
 <div class="bkp-panel pay">
@@ -9,7 +9,9 @@
   </div>
   <p class="bkp-warn">{% trans "Échéance" %} : <strong>{{ i.due_on|date:"d/m/Y" }}</strong>. {% blocktrans with number=i.number %}Indiquez toujours le numéro de facture {{ number }} dans le motif du paiement.{% endblocktrans %}</p>
 
-  {% if not methods %}
+  {% if running %}
+    {% include "payments/_running.html" %}
+  {% elif not methods %}
     <p class="bkp-warn">{% trans "Le paiement en ligne n'est pas encore disponible. Contactez IBA pour payer votre réservation." %}</p>
   {% else %}
   <form method="post" enctype="multipart/form-data" novalidate>
@@ -19,9 +21,9 @@
       <legend>{% trans "1. Choisissez comment payer" %}</legend>
       {% for m in methods %}
       <label class="pay-method">
-        <input type="radio" name="method" value="{{ m.obj.pk }}"{% if form.method.value|stringformat:"s" == m.obj.pk|stringformat:"s" %} checked{% endif %} required />
+        <input type="radio" name="method" value="{{ m.obj.pk }}"{% if m.online %} data-online="1"{% endif %}{% if form.method.value|stringformat:"s" == m.obj.pk|stringformat:"s" %} checked{% endif %} required />
         <span class="pay-method-body">
-          <strong>{{ m.label }}</strong>
+          <strong>{{ m.label }}</strong>{% if m.online %}<span class="pay-online">{% trans "Paiement en ligne sécurisé : vous serez redirigé vers le prestataire." %}</span>{% endif %}
           {% if m.obj.account_details %}<span class="pay-details">{{ m.obj.account_details|linebreaksbr }}</span>{% endif %}
           {% if m.instructions %}<span class="pay-help">{{ m.instructions }}</span>{% endif %}
         </span>
@@ -29,12 +31,14 @@
       {% endfor %}
       {% for e in form.method.errors %}<p class="pay-error" role="alert">{{ e }}</p>{% endfor %}
     </fieldset>
-    <fieldset class="pay-proof">
-      <legend>{% trans "2. Une fois le paiement fait, dites-le-nous" %}</legend>
+    <div class="pay-proof">
       <label for="id_amount_xaf">{{ form.amount_xaf.label }}</label>
       <input id="id_amount_xaf" name="amount_xaf" type="text" inputmode="numeric" value="{{ form.amount_xaf.value|default_if_none:'' }}" />
       <p class="pay-help">{% trans "Vous pouvez payer la facture en plusieurs fois." %}</p>
       {% for e in form.amount_xaf.errors %}<p class="pay-error" role="alert">{{ e }}</p>{% endfor %}
+    </div>
+    <fieldset class="pay-proof pay-proof--manual">
+      <legend>{% trans "2. Une fois le paiement fait, dites-le-nous" %}</legend>
       <label for="id_reference">{{ form.reference.label }}</label>
       <input id="id_reference" name="reference" type="text" maxlength="80" value="{{ form.reference.value|default_if_none:'' }}" placeholder="{% trans 'Ex. : identifiant reçu par SMS, référence du virement' %}" />
       {% for e in form.reference.errors %}<p class="pay-error" role="alert">{{ e }}</p>{% endfor %}
@@ -47,4 +51,5 @@
   {% endif %}
   <p><a class="bkp-link" href="{% url 'billing:invoice' i.number %}">{% trans "Voir la facture" %}</a></p>
 </div>
+<script src="{% static 'payments/js/pay.js' %}" defer></script>
 {% endblock %}

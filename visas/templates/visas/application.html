@@ -1,4 +1,4 @@
-{% extends "visas/_layout.html" %}{% load i18n booking_extras %}
+{% extends "visas/_layout.html" %}{% load i18n booking_extras static %}
 {% block title %}{% trans "Demande de visa" %} {{ a.reference }} — IBA{% endblock %}
 {% block heading %}{{ country_name }} · {{ a.reference }}{% endblock %}
 {% block intro %}<p>{{ a.first_name }} {{ a.last_name }} · {{ a.travel_from|date:"d/m/Y" }} – {{ a.travel_to|date:"d/m/Y" }}</p>{% endblock %}
@@ -39,7 +39,9 @@
       <p class="pg-flash pg-flash--err">{% trans "Envoyez d'abord tous les documents obligatoires." %}</p>
     {% elif pay_form %}
       <h2>{% blocktrans with fee=a.fee_xaf|price:"XAF" %}Payer les frais IBA : {{ fee }}{% endblocktrans %}</h2>
-      {% if not methods %}
+      {% if running %}
+    {% include "payments/_running.html" %}
+  {% elif not methods %}
         <p class="pg-flash pg-flash--err">{% trans "Le paiement en ligne n'est pas encore disponible. Contactez IBA pour payer votre réservation." %}</p>
       {% else %}
       <form class="pay" method="post" enctype="multipart/form-data" novalidate>
@@ -49,13 +51,13 @@
           <legend>{% trans "1. Choisissez comment payer" %}</legend>
           {% for m in methods %}
           <label class="pay-method">
-            <input type="radio" name="method" value="{{ m.obj.pk }}"{% if pay_form.method.value|stringformat:"s" == m.obj.pk|stringformat:"s" %} checked{% endif %} required />
-            <span class="pay-method-body"><strong>{{ m.label }}</strong>{% if m.obj.account_details %}<span class="pay-details">{{ m.obj.account_details|linebreaksbr }}</span>{% endif %}{% if m.instructions %}<span class="pay-help">{{ m.instructions }}</span>{% endif %}</span>
+            <input type="radio" name="method" value="{{ m.obj.pk }}"{% if m.online %} data-online="1"{% endif %}{% if pay_form.method.value|stringformat:"s" == m.obj.pk|stringformat:"s" %} checked{% endif %} required />
+            <span class="pay-method-body"><strong>{{ m.label }}</strong>{% if m.online %}<span class="pay-online">{% trans "Paiement en ligne sécurisé : vous serez redirigé vers le prestataire." %}</span>{% endif %}{% if m.obj.account_details %}<span class="pay-details">{{ m.obj.account_details|linebreaksbr }}</span>{% endif %}{% if m.instructions %}<span class="pay-help">{{ m.instructions }}</span>{% endif %}</span>
           </label>
           {% endfor %}
           {% for e in pay_form.method.errors %}<p class="pay-error" role="alert">{{ e }}</p>{% endfor %}
         </fieldset>
-        <fieldset class="pay-proof">
+        <fieldset class="pay-proof pay-proof--manual">
           <legend>{% trans "2. Une fois le paiement fait, dites-le-nous" %}</legend>
           <label for="id_reference">{{ pay_form.reference.label }}</label>
           <input id="id_reference" name="reference" type="text" maxlength="80" value="{{ pay_form.reference.value|default_if_none:'' }}" />
@@ -74,4 +76,5 @@
   {% endif %}
 </div>
 <p class="acc-links"><a href="{% url 'visas:mine' %}">{% trans "Mes demandes de visa" %}</a></p>
+<script src="{% static 'payments/js/pay.js' %}" defer></script>
 {% endblock %}

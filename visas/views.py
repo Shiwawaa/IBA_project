@@ -10,6 +10,7 @@ from django.views.decorators.http import require_POST
 from accounts.services import visible_bookings
 from core.permissions import customer_required, public
 from core.storage import private_file_response
+from payments import online
 from payments import services as payment_services
 from payments.models import PaymentMethod
 from travel.models import Country, EntryRule, RequiredDocument
@@ -99,12 +100,18 @@ def application(request, reference):
     sent = {d.required_id: d for d in app.documents.all()}
     documents = [{"req": req, "label": req.label(language), "sent": sent.get(req.pk)} for req in app.rule.documents.all()]
     pay_form = None
+    running = None
+    if app.status == VisaApplication.Status.PAYMENT:      # an online attempt may have ended meanwhile
+        running = online.pending_attempt(app)
+        app.refresh_from_db()
     if app.status == VisaApplication.Status.DRAFT and not services.missing_documents(app):
         pay_form = PayVisaForm(request.POST or None, request.FILES or None) if request.method == "POST" else PayVisaForm()
         if request.method == "POST" and pay_form.is_valid():
             data = pay_form.cleaned_data
             try:
                 services.accept_conditions(app, request=request)
+                if data["method"].is_online:
+                    return redirect(online.start_online_payment(app, data["method"], request=request))
                 payment_services.declare_visa_payment(app, data["method"], reference=data["reference"],
                                                       proof=data["proof"], request=request)
             except payment_services.PaymentError as exc:
@@ -112,12 +119,12 @@ def application(request, reference):
             else:
                 messages.success(request, _("Merci ! IBA vérifie votre paiement puis traite votre demande."))
                 return redirect("visas:application", reference=app.reference)
-    methods = [{"obj": m, "label": m.label(language), "instructions": m.instructions(language)}
+    methods = [{"obj": m, "label": m.label(language), "instructions": m.instructions(language), "online": m.is_online}
                for m in PaymentMethod.objects.filter(is_active=True).exclude(kind=PaymentMethod.Kind.CASH)]
     return render(request, "visas/application.html", {
         "a": app, "documents": documents, "missing": services.missing_documents(app),
         "country_name": app.rule.country.name(language), "pay_form": pay_form, "methods": methods,
-        "doc_form": DocumentForm(),
+        "doc_form": DocumentForm(), "running": running,
     })
 
 

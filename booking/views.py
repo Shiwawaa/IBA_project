@@ -269,6 +269,7 @@ def detail(request, pnr):
         "declared_method": declared.method.label(translation.get_language()) if declared else "",
         "rejected": last if last and last.status == "REJECTED" else None,
         "has_receipt": booking.payments.filter(status="CONFIRMED").exists(),
+        "online_running": last if last and last.status == "PENDING" else None,
     })
 
 

@@ -313,6 +313,9 @@ msgstr "Contact"
 msgid "Continuer"
 msgstr "Continue"
 
+msgid "Continuer le paiement"
+msgstr "Continue the payment"
+
 msgid "Contrat d'utilisation"
 msgstr "User agreement"
 
@@ -1108,6 +1111,9 @@ msgstr "Payment being checked"
 msgid "Paiement en ligne abandonné."
 msgstr "Online payment abandoned."
 
+msgid "Paiement en ligne sécurisé : vous serez redirigé vers le prestataire."
+msgstr "Secure online payment: you will be sent to the provider."
+
 msgid "Paiement impossible."
 msgstr "Payment not possible."
 
@@ -1522,6 +1528,12 @@ msgstr "One file per document: PDF, JPG or PNG, 4 MB maximum."
 msgid "Un paiement de cette facture est déjà en cours de vérification."
 msgstr "A payment for this invoice is already being checked."
 
+msgid "Un paiement en ligne est en cours (commencé à %(time)s). Terminez-le sur la page du prestataire, ou réessayez dans quelques minutes."
+msgstr "An online payment is in progress (started at %(time)s). Finish it on the provider's page, or try again in a few minutes."
+
+msgid "Un paiement en ligne est en cours pour cette réservation."
+msgstr "An online payment is in progress for this booking."
+
 msgid "Un paiement est déjà en cours de vérification pour cette réservation."
 msgstr "A payment for this booking is already being checked."
 
@@ -1587,6 +1599,9 @@ msgstr "See the invoice"
 
 msgid "Voir mon reçu"
 msgstr "See my receipt"
+
+msgid "Voir où il en est"
+msgstr "See its progress"
 
 msgid "Voir toutes mes réservations"
 msgstr "See all my bookings"

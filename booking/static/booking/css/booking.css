@@ -170,3 +170,4 @@
 .nb-form .nb-inline { display: flex; gap: 10px; align-items: flex-start; }
 .nb-form .nb-inline input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--navy); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.pay-online { display: block; margin-top: 2px; color: #1d6b40; font: 700 12.5px/1.4 var(--font-body); }

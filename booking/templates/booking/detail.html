@@ -22,6 +22,7 @@
       {% if declared %}
       <p class="pay-status" role="status">{% blocktrans with method=declared_method date=declared.declared_at|date:"j F Y H:i" %}Paiement déclaré le {{ date }} ({{ method }}) : IBA le vérifie. Votre réservation reste bloquée pendant la vérification.{% endblocktrans %}</p>
       {% else %}
+      {% if online_running %}<p class="pay-status" role="status">{% trans "Un paiement en ligne est en cours pour cette réservation." %} <a class="bkp-link" href="{% url 'payments:pay' b.pnr %}">{% trans "Voir où il en est" %}</a></p>{% endif %}
       {% if rejected %}<p class="pay-error" role="alert">{% trans "Votre dernier paiement n'a pas pu être confirmé :" %} {{ rejected.decision_note }}</p>{% endif %}
       <p class="bkp-warn">{% trans "À payer avant le" %} <strong>{{ b.expires_at|date:"j F Y H:i" }}</strong>. {% trans "Passé ce délai, la réservation est annulée automatiquement et les places sont libérées." %}</p>
       <div class="pay-actions">

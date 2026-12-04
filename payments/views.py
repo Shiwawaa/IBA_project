@@ -13,12 +13,12 @@ from core.permissions import customer_required, public
 
 from . import online, providers, services
 from .forms import DeclareInvoicePaymentForm, DeclarePaymentForm
-from .models import IN_PROGRESS, Payment, PaymentMethod, ProviderTransaction
+from .models import Payment, PaymentMethod, ProviderTransaction
 
 
 def _methods_for_display():
     language = translation.get_language()
-    return [{"obj": m, "label": m.label(language), "instructions": m.instructions(language)}
+    return [{"obj": m, "label": m.label(language), "instructions": m.instructions(language), "online": m.is_online}
             for m in PaymentMethod.objects.filter(is_active=True).exclude(kind=PaymentMethod.Kind.CASH)]
 
 
@@ -32,13 +32,16 @@ def pay(request, pnr):
     detail = redirect("booking:detail", pnr=booking.pnr)
     if booking.status != Booking.Status.PENDING:
         return detail
-    if booking.payments.filter(status__in=IN_PROGRESS).exists():
+    running = online.pending_attempt(booking)
+    if booking.payments.filter(status=Payment.Status.DECLARED).exists():
         messages.info(request, _("Votre paiement est en cours de vérification par IBA."))
         return detail
     form = DeclarePaymentForm(request.POST or None, request.FILES or None)
-    if request.method == "POST" and form.is_valid():
+    if request.method == "POST" and form.is_valid() and not running:
         data = form.cleaned_data
         try:
+            if data["method"].is_online:
+                return redirect(online.start_online_payment(booking, data["method"], request=request))
             services.declare_payment(booking, data["method"], reference=data["reference"], proof=data["proof"],
                                      request=request)
         except services.PaymentError as exc:
@@ -47,7 +50,8 @@ def pay(request, pnr):
             thanks = _("Merci ! IBA vérifie votre paiement et vous confirme la réservation par e-mail.")
             messages.success(request, thanks)
             return detail
-    return render(request, "payments/pay.html", {"b": booking, "form": form, "methods": _methods_for_display()})
+    return render(request, "payments/pay.html", {"b": booking, "form": form, "methods": _methods_for_display(),
+                                                 "running": running})
 
 
 @public
@@ -76,14 +80,18 @@ def pay_invoice(request, number):
     back = redirect("billing:invoice", number=invoice.number)
     if invoice.status == Invoice.Status.PAID:
         return back
-    if invoice.payments.filter(status__in=IN_PROGRESS).exists():
+    running = online.pending_attempt(invoice)
+    if invoice.payments.filter(status=Payment.Status.DECLARED).exists():
         messages.info(request, _("Un paiement de cette facture est déjà en cours de vérification."))
         return redirect("billing:invoices")
     form = DeclareInvoicePaymentForm(request.POST or None, request.FILES or None,
                                      initial={"amount_xaf": invoice.remaining_xaf})
-    if request.method == "POST" and form.is_valid():
+    if request.method == "POST" and form.is_valid() and not running:
         data = form.cleaned_data
         try:
+            if data["method"].is_online:
+                return redirect(online.start_online_payment(invoice, data["method"], request=request,
+                                                            amount_xaf=data["amount_xaf"]))
             services.declare_invoice_payment(invoice, data["method"], data["amount_xaf"], reference=data["reference"],
                                              proof=data["proof"], request=request)
         except services.PaymentError as exc:
@@ -91,7 +99,8 @@ def pay_invoice(request, number):
         else:
             messages.success(request, _("Merci ! IBA vérifie votre paiement et vous confirme sa réception par e-mail."))
             return redirect("billing:invoices")
-    return render(request, "payments/pay_invoice.html", {"i": invoice, "form": form, "methods": _methods_for_display()})
+    return render(request, "payments/pay_invoice.html", {"i": invoice, "form": form, "methods": _methods_for_display(),
+                                                         "running": running})
 
 
 # ------------------------------------------------------------- online providers
