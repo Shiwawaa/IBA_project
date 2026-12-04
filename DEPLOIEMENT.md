@@ -172,7 +172,28 @@ Les erreurs du site sont visibles dans Vercel → projet → **Logs**.
 Pendant la vérification d'un paiement, la réservation n'expire pas : traitez les paiements au plus vite.
 Les preuves et les billets vont dans le **bucket privé** (`MEDIA_PRIVATE_S3_BUCKET`), obligatoire.
 
+## Entreprises à crédit et factures
+
+1. Dans l'administration, fiche de l'entreprise : renseignez le **plafond de crédit** (0 = pas de crédit),
+   la **facturation** (tous les 15 jours ou tous les mois) et le **délai de paiement**.
+2. Ses membres voient alors « Facturer à <entreprise> » au moment de réserver, tant que le crédit disponible
+   suffit. La réservation est confirmée tout de suite.
+3. **Chaque matin** (Vercel Cron, 7 h heure de Douala), les factures des périodes terminées sont émises,
+   envoyées par e-mail à l'adresse de facturation et aux responsables de l'entreprise, puis relancées
+   3 jours avant l'échéance et chaque semaine en cas de retard.
+4. L'entreprise paie depuis « Mes factures » (en une ou plusieurs fois) ; la comptabilité confirme dans la
+   console, ou enregistre un chèque / un virement reçu sur la page de la facture.
+
+Variables nécessaires (Vercel → Settings → Environment Variables) :
+
+| Variable | Valeur |
+|---|---|
+| `CRON_SECRET` | Une longue clé aléatoire (`python -c "import secrets; print(secrets.token_urlsafe(32))"`). Vercel l'envoie automatiquement à la tâche quotidienne ; sans elle, la facturation automatique ne tourne pas. |
+| `IBA_SITE_URL` | L'adresse publique du site, ex. `https://www.iba.cm`. **Obligatoire** : les e-mails de factures partent sans visiteur, les liens seraient incomplets sans elle. |
+
+Pour lancer la facturation à la main : `python manage.py billing_daily` (sans risque de doublon).
+
 ## Bon à savoir
 
-- **Offre Vercel** : l'offre gratuite *Hobby* est réservée à un usage personnel et non commercial. Pour le site d'une agence, prévoyez l'offre **Pro**.
+- **Offre Vercel** : l'offre gratuite *Hobby* est réservée à un usage personnel et non commercial. Pour le site d'une agence, prévoyez l'offre **Pro** (qui permet aussi les tâches planifiées quotidiennes).
 - **Offre Supabase gratuite** : un projet sans activité pendant 7 jours est mis en pause (réactivation depuis le tableau de bord Supabase).

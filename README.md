@@ -85,7 +85,11 @@ python manage.py runserver
 
 - Site: http://127.0.0.1:8000/
 - Customer area ("Mon espace"): http://127.0.0.1:8000/compte/ (sign up, log in, my bookings, profile)
-- Staff console: http://127.0.0.1:8000/console/login/ (payments to check, counter payments, e-tickets)
+- Staff console: http://127.0.0.1:8000/console/login/ (payments to check, counter payments, e-tickets, invoices)
+- Company invoices (managers): http://127.0.0.1:8000/compte/factures/
+
+Daily billing job (issue invoices of finished periods, e-mail them, send reminders):
+`python manage.py billing_daily` (safe to run several times).
 - Django admin: http://127.0.0.1:8000/gestion-iba/ (set `IBA_ADMIN_URL` to change it)
 
 In development, e-mails (sign-up confirmation, password reset, invitations, payment and ticket

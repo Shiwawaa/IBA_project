@@ -20,7 +20,13 @@ Chaque valeur est modifiable sans réécrire le site, sauf mention contraire.
 
 | Question | Valeur par défaut actuelle |
 |---|---|
-| Que se passe-t-il quand une entreprise dépasse son plafond de crédit ? | Réservation bloquée, sauf accord d'IBA (phase 3). |
+| Que se passe-t-il quand une entreprise dépasse son plafond de crédit ? | La réservation à crédit est refusée : le membre peut payer tout de suite, ou IBA augmente le plafond. |
+| Qui, dans l'entreprise, peut réserver à crédit ? Qui voit et paie les factures ? | Tous les membres actifs réservent à crédit ; seuls les *Responsables* voient et paient les factures. |
+| Une réservation est facturée sur quelle période ? | Celle où elle a été **faite** (pas celle du vol). Facture émise le lendemain de la fin de période. |
+| Paiement d'une facture en plusieurs fois ? | Oui, chaque versement au plus égal au reste dû. |
+| Relances ? | 3 jours avant l'échéance, puis chaque semaine en cas de retard, à l'adresse de facturation et aux responsables. |
+| Facture en PDF joint à l'e-mail ? | Pas encore : l'e-mail contient le lien vers la facture, imprimable / enregistrable en PDF. |
+| Annuler une réservation déjà facturée, ou corriger une facture (avoir) ? | Non prévu : la réservation facturée ne peut plus être annulée en ligne ; la comptabilité traite le cas. À définir. |
 | Délai de paiement des factures ? | 15 jours (réglable par entreprise). |
 | Facturation tous les 15 jours ou tous les mois ? | Mensuelle (réglable par entreprise). |
 | TVA ou frais de service sur les factures ? Format du numéro de facture ? | Aucun : le montant est le prix du billet. Numéro `FA-2026-00001`. |
